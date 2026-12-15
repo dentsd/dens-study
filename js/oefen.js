@@ -65,19 +65,21 @@ function overview(){R=null;C.running(false);const w=$('v-ex');w.innerHTML='';con
  pk.appendChild(box);w.appendChild(pk);
  // lijst van de gekozen modules en labs
  const lp=el('div','tpanel exlist');
- if(!cur.length)lp.appendChild(el('p','tnote','Kies hierboven één of meer modules of labs. Studeren = na elke vraag uitleg. Examen = zoals het echte examen, de uitslag pas op het einde. De vragen zijn zelf geschreven op basis van je samenvatting, geen officiële Cisco-vragen.'));
+ if(!cur.length)lp.appendChild(el('p','tnote','Kies hierboven één of meer modules of labs. Studeren = quiz met uitleg na elke vraag. Examen = zoals het echte examen, de uitslag pas op het einde. Een lab start je met de knop in de lijst. De vragen zijn zelf geschreven op basis van je samenvatting, geen officiële Cisco-vragen.'));
  cur.filter(k=>mk.includes(k)).forEach(k=>{const o=E.q[k],r=el('div','exrow'+(o?(o.b>=pass?' ok':' no'):''));const t=el('div');t.append(el('b',null,mnum(k)+' · '+mname(k)),el('span',null,s.ex.quiz[k].length+' vragen'+(GEN[k]?' + 5 rekenvragen':'')));
   const sc=el('div','exsc');sc.textContent=o?'beste '+o.b+'% · laatst '+o.l+'%':'nog niet gedaan';r.append(t,sc);lp.appendChild(r)});
  cur.filter(k=>lk.includes(k)).forEach(k=>{const L=s.ex.labs.find(x=>'lab:'+x.id===k),o=E.lab[L.id],r=el('div','exrow lab'+(o?(o.b>=pass?' ok':' no'):''));const t=el('div');t.append(el('b',null,'Lab · '+L.t),el('span',null,L.s.length+' commando\'s · '+L.i));
-  const sc=el('div','exsc');sc.textContent=o?'beste '+o.b+'%':'nog niet gedaan';r.append(t,sc);lp.appendChild(r)});
+  const sc=el('div','exsc');sc.textContent=o?'beste '+o.b+'%':'nog niet gedaan';sc.appendChild(btn('pri small','Start lab',()=>{Q=[];startLab(L)}));r.append(t,sc);lp.appendChild(r)});
  w.appendChild(lp);
  actions(cur,mk,lk);sideOverview()}
-function actions(cur,mk,lk){const a=$('exacts');a.innerHTML='';const hasM=cur.some(k=>mk.includes(k)),has=cur.length>0;
- const st=btn('pri big','Studeren',startStudy);st.disabled=!has;const exb=btn('big','Examen',()=>startFinal());exb.disabled=!hasM;if(!hasM&&has)exb.title='Kies minstens één module';
- const o=el('div','exset');const sizes=[20,40,60,0];let size=+(localStorage.getItem('dse-exsize')||40);
- const sz=el('div','seg');sizes.forEach(n=>{const b=el('button','dur',n?String(n):'Alle');b.type='button';b.title=n?n+' vragen':'Alle vragen';b.setAttribute('aria-pressed',String(n===size));b.onclick=()=>{localStorage.setItem('dse-exsize',n);sz.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};sz.appendChild(b)});
- const tl=el('label','fchk');const cb=el('input');cb.type='checkbox';cb.checked=localStorage.getItem('dse-extime')==='1';cb.onchange=()=>localStorage.setItem('dse-extime',cb.checked?'1':'0');tl.append(cb,' Tijdslimiet');
- o.append(el('span','exl','Examen:'),sz,tl);a.append(st,exb,o)}
+function actions(cur,mk,lk){const a=$('exacts');a.innerHTML='';const hasM=cur.some(k=>mk.includes(k));
+ const st=btn('pri big','Studeren',startStudy);st.disabled=!hasM;const exb=btn('big','Examen',()=>startFinal());exb.disabled=!hasM;
+ const gear=el('button','btn ico exgear');gear.type='button';gear.setAttribute('aria-label','Examen-instellingen');gear.innerHTML=$('t-set').innerHTML;
+ const pop=el('div','expop');pop.hidden=true;pop.appendChild(el('h3',null,'Examen'));pop.appendChild(el('div','exl','Aantal vragen'));
+ const size=+(localStorage.getItem('dse-exsize')||40),sz=el('div','seg');[20,40,60,0].forEach(n=>{const b=el('button','dur',n?String(n):'Alle');b.type='button';b.setAttribute('aria-pressed',String(n===size));b.onclick=()=>{localStorage.setItem('dse-exsize',n);sz.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};sz.appendChild(b)});
+ const tl=el('label','fchk');const cb=el('input');cb.type='checkbox';cb.checked=localStorage.getItem('dse-extime')==='1';cb.onchange=()=>localStorage.setItem('dse-extime',cb.checked?'1':'0');tl.append(cb,' Tijdslimiet (1 min per vraag)');
+ pop.append(sz,tl);gear.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden};
+ a.append(st,exb,gear,pop)}
 function sideOverview(){const s=$('side');s.innerHTML='';const E=ex(),sub=C.sub(),pass=sub.ex.pass;s.appendChild(el('h2',null,'Voortgang'));
  const ks=Object.keys(sub.ex.quiz),ok=ks.filter(k=>E.q[k]&&E.q[k].b>=pass);
  s.appendChild(C.barRow('Modules geslaagd',ok.length,ks.length));
@@ -90,7 +92,7 @@ function sideOverview(){const s=$('side');s.innerHTML='';const E=ex(),sub=C.sub(
 let Q=[]; // labs die nog volgen na de quiz
 function selMods(){const s=C.sub();return sel().filter(k=>s.ex.quiz[k])}
 function selLabs(){const s=C.sub();return sel().filter(k=>k.startsWith('lab:')).map(k=>s.ex.labs.find(L=>'lab:'+L.id===k)).filter(Boolean)}
-function startStudy(){const ms=selMods();Q=selLabs();if(ms.length){let qs=[];ms.forEach(k=>{qs=qs.concat(fromData(k));if(GEN[k])for(let i=0;i<5;i++)qs.push(gen(k))});
+function startStudy(){const ms=selMods();Q=[];if(ms.length){let qs=[];ms.forEach(k=>{qs=qs.concat(fromData(k));if(GEN[k])for(let i=0;i<5;i++)qs.push(gen(k))});
   run({kind:'q',key:ms.join(','),title:ms.length===1?mnum(ms[0])+' · '+mname(ms[0]):'Studeren · '+ms.length+' modules',qs:shuf(qs),fb:true})}
  else nextLab()}
 function nextLab(){const L=Q.shift();if(L)startLab(L);else overview()}
@@ -210,5 +212,6 @@ document.addEventListener('keydown',e=>{if(!R||R.over||$('v-ex').hidden||!$('sdl
   else if(e.key==='Enter'&&(tg!=='BUTTON')){e.preventDefault();if(R.st)next();else if(x.multi)submit()}}});
 function stop(){clearInterval(tmr);tmr=null;Q=[];overview()}
 
+document.addEventListener('pointerdown',e=>{const pop=document.querySelector('.expop');if(pop&&!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('.exgear'))pop.hidden=true});
 window.DSE_OEF={open(ctx){C=ctx;overview()},stop,refresh(){if(!R||R.over)overview()},busy:()=>!!R&&!R.over};
 }

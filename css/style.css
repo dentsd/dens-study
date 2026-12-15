@@ -458,3 +458,11 @@ body.has-fw main{padding-bottom:180px}body.has-fw.fw-small main{padding-bottom:9
 .exh3{font:700 15px "Inter Tight",sans-serif;margin:14px 0 6px}
 #side .exhist{margin-top:0}
 @media(max-width:760px){.exacts{order:-1;position:sticky;top:8px;z-index:5}.exrow{flex-direction:column;align-items:flex-start}.exsc{text-align:left}}
+/* v17: examen-instellingen achter het tandwiel */
+.exacts{grid-template-columns:1fr auto;position:relative}.exacts>.pri{grid-column:1/-1}
+.exacts>.btn:not(.pri){grid-column:auto;grid-row:auto}.exgear{width:52px;padding:0;min-height:52px;margin:0}
+.expop{position:absolute;top:calc(100% + 8px);right:0;z-index:12;width:250px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 20px 50px -20px #000c;display:grid;gap:8px}
+.expop[hidden]{display:none}.expop h3{margin:0;font:700 16px "Inter Tight",sans-serif}.expop .exl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.expop .seg .dur{padding:6px 12px;font-size:14px}.expop .fchk{margin:4px 0 0;font-size:14px}
+.exsc{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.exsc .btn{margin:0}
+@media(max-width:760px){.exsc{align-items:flex-start}}
