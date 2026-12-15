@@ -109,7 +109,7 @@ function side(){
  if(view==='exam'&&EX){s.appendChild(el('h2',null,'Examen'));s.appendChild(el('p',null,'Enkel de uitleg, geen hints. Fouten tellen niet mee als gekend en komen terug bij Studeren.'));
   s.appendChild(barRow('Beantwoord',EX.done,EX.total));s.appendChild(barRow('Juist',EX.right,EX.done||0));return}
  s.appendChild(el('h2',null,view==='learn'?'Studeren':'Voortgang'));
- s.appendChild(el('p',null,'Elke term gaat door deze stappen. De volgorde pas je aan via Instellingen.'));
+ s.appendChild(el('p',null,'Eerst doe je stap 1 voor alle gekozen termen, dan stap 2, dan stap 3. De volgorde pas je aan via Instellingen.'));
  s.appendChild(pipe(view==='learn'&&L?L.step:null));
  if(!tl.length){s.appendChild(el('p',null,'Kies eerst één of meer lessen.'));return}
  steps().forEach(k=>s.appendChild(barRow(STEPS[k],tl.filter(c=>doneStep(c,k)).length,tl.length)));
@@ -121,7 +121,7 @@ function side(){
 /* ---------- termenlijst ---------- */
 function hl(txt,q){const e=esc(txt);if(!q)return e;const i=txt.toLowerCase().indexOf(q);if(i<0)return e;return esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+q.length))+'</mark>'+esc(txt.slice(i+q.length))}
 function showList(){
- view='list';L=null;EX=null;W=null;$('pick').hidden=false;$('v-terms').hidden=false;$('v-card').hidden=true;chips();side();
+ view='list';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=false;$('v-terms').hidden=false;$('v-card').hidden=true;chips();side();
  const q=$('t-search').value.trim().toLowerCase(),w=$('t-list');w.innerHTML='';const ks=selKeys();
  $('t-hide').textContent=thide?'Uitleg tonen':'Uitleg verbergen';$('t-hide').setAttribute('aria-pressed',String(thide));
  $('t-learn').disabled=$('t-exam').disabled=!ks.length;
@@ -165,21 +165,30 @@ function maskDef(d,t){let out=d;new Set([t,...t.split(/\s\/\s/),t.replace(/\s*\(
 function hintOf(t){const w=el('div','hintw');t.split(/(\s+)/).forEach(p=>{if(!p.trim()){w.append(' ');return}
  const s=el('span','hw');[...p].forEach((ch,i)=>{if(i===0||!/[\p{L}\p{N}]/u.test(ch))s.append(el('b',null,ch));else s.append(el('i',null,'_'))});w.appendChild(s)});return w}
 
-/* ---------- Studeren: per ronde elke stap na elkaar ---------- */
-let L=null; // {round, step, si, q, cur, ans, opts, rnr, rtot}
+/* ---------- Studeren: eerst alle kies-kaarten, dan alle hints, dan alles uit je hoofd ---------- */
+let L=null; // {all, step, si, q, cur, ans, opts, tmr}
 function learnStart(){const tl=selTerms();if(!tl.length)return;view='learn';$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
- const todo=tl.filter(c=>!known(c));
- if(!todo.length){L=null;learnDone(true);return}
- const R=+SET.round||8,round=todo.slice(0,R);
- L={round,si:-1,rnr:Math.floor((tl.length-todo.length)/R)+1,rtot:Math.ceil(tl.length/R)};nextStep()}
-function nextStep(){L.si++;const ss=steps();if(L.si>=ss.length){learnDone(false);return}
- L.step=ss[L.si];L.q=shuf(L.round.filter(c=>!doneStep(c,L.step)));side();
- if(!L.q.length){nextStep();return}
- if(L.step==='kies')knext();else wbegin(L.q,L.step==='hint',nextStep)}
+ if(!tl.some(c=>!known(c))){L=null;learnDone(true);return}
+ L={all:tl,si:-1};nextStep(false)}
+/* volgende stap die nog werk heeft; tussen twee stappen een korte overgang die vanzelf doorgaat */
+function nextStep(trans){if(!L)return;const ss=steps(),prev=L.step;
+ do{L.si++}while(L.si<ss.length&&!L.all.some(c=>!doneStep(c,ss[L.si])));
+ if(L.si>=ss.length){learnDone(false);return}
+ L.step=ss[L.si];L.q=shuf(L.all.filter(c=>!doneStep(c,L.step)));side();
+ if(trans&&prev){transition(prev,()=>runStep());return}
+ runStep()}
+function runStep(){if(!L)return;if(L.step==='kies')knext();else wbegin(L.q,L.step==='hint',()=>nextStep(true))}
+function transition(prev,go){const c=$('card');c.className='card';c.innerHTML='';const d=el('div','done trans'),a=el('div','acts');
+ d.appendChild(el('div','tick','✓'));d.appendChild(el('div','big',STEPS[prev]+' klaar'));
+ d.appendChild(el('p',null,'Alle '+L.all.length+' termen zijn door deze stap. Nu: '+STEPS[L.step]+' ('+L.q.length+' te gaan).'));
+ const bar=el('div','prog tbar2'),x=el('span');bar.appendChild(x);d.appendChild(bar);
+ let done=false;const fire=()=>{if(done)return;done=true;clearTimeout(L&&L.tmr);go()};
+ a.appendChild(btn('pri','Verder (Enter)',fire));a.appendChild(btn('','Pauze, terug naar de lijst',()=>{done=true;clearTimeout(L.tmr);showList()}));d.appendChild(a);c.appendChild(d);
+ requestAnimationFrame(()=>{x.style.width='100%'});L.tmr=setTimeout(fire,3200);a.querySelector('.pri').focus({preventScroll:true})}
 function lmeta(c,x,label,left){const m=el('div','cmeta'),l=el('span');l.append(el('span','step',label),' '+unitName(sub,x.k).split(' · ')[0]+' · '+sub.terms[x.k][x.si][0]);m.append(l,el('span','num',left));c.appendChild(m);
- if(L){const p=el('div','prog'),s=el('span');const ss=steps(),pts=L.round.reduce((n,y)=>n+ss.filter(k=>doneStep(y,k)).length,0);s.style.width=(100*pts/(L.round.length*ss.length))+'%';p.appendChild(s);c.appendChild(p)}}
-const stepLabel=()=>'Ronde '+L.rnr+' van '+L.rtot+' · '+STEPS[L.step];
-function knext(){L.cur=L.q.shift()||null;L.ans=null;if(!L.cur){nextStep();return}
+ if(L){const p=el('div','prog'),s=el('span');const tot=L.all.length,dn=L.all.filter(y=>doneStep(y,L.step)).length;s.style.width=(100*dn/tot)+'%';p.appendChild(s);p.title=dn+' van '+tot+' termen door deze stap';c.appendChild(p)}}
+const stepLabel=()=>'Stap '+(steps().indexOf(L.step)+1)+' van '+steps().length+' · '+STEPS[L.step];
+function knext(){L.cur=L.q.shift()||null;L.ans=null;if(!L.cur){nextStep(true);return}
  const pool=selTerms().filter(x=>x.id!==L.cur.id&&x.q!==L.cur.q),same=shuf(pool.filter(x=>x.k===L.cur.k&&x.si===L.cur.si));
  let o=same.slice(0,3);if(o.length<3)o=o.concat(shuf(pool.filter(x=>x.k===L.cur.k&&!o.includes(x))).slice(0,3-o.length));
  if(o.length<3)o=o.concat(shuf(pool.filter(x=>!o.includes(x))).slice(0,3-o.length));
@@ -201,8 +210,8 @@ function learnDone(all){const c=$('card');c.className='card';c.innerHTML='';side
  const tl=selTerms(),left=tl.filter(x=>!known(x)).length;
  if(all||!left){d.appendChild(el('div','big','Alles gekend'));d.appendChild(el('p',null,'Je kent alle '+tl.length+' termen van deze lessen. Test jezelf nu met Examen.'));
   a.appendChild(btn('pri','Naar het examen',examStart));a.appendChild(btn('','Terug naar de lijst',showList))}
- else{d.appendChild(el('div','big','Ronde '+(L?L.rnr:'')+' klaar'));d.appendChild(el('p',null,'Goed bezig. Nog '+left+(left===1?' term':' termen')+' te gaan.'));
-  a.appendChild(btn('pri','Volgende ronde (Enter)',learnStart));a.appendChild(btn('','Terug naar de lijst',showList))}
+ else{d.appendChild(el('div','big','Alle stappen doorlopen'));d.appendChild(el('p',null,'Nog '+left+(left===1?' term':' termen')+' niet helemaal gekend. Studeer verder of test jezelf met Examen.'));
+  a.appendChild(btn('pri','Verder studeren (Enter)',learnStart));a.appendChild(btn('','Examen',()=>examStart()));a.appendChild(btn('','Terug naar de lijst',showList))}
  d.appendChild(a);c.appendChild(d);L=null;W=null;a.querySelector('.btn').focus({preventScroll:true})}
 
 /* ---------- typen (met of zonder hint) ---------- */
@@ -266,9 +275,8 @@ function drawSet(){const w=$('s-steps');w.innerHTML='';
   const up=btn('ico2','↑',()=>{if(i>0){[SET.order[i-1],SET.order[i]]=[SET.order[i],SET.order[i-1]];saveSet();drawSet()}});up.disabled=i===0;up.setAttribute('aria-label',STEPS[k]+' omhoog');
   const dn=btn('ico2','↓',()=>{if(i<SET.order.length-1){[SET.order[i+1],SET.order[i]]=[SET.order[i],SET.order[i+1]];saveSet();drawSet()}});dn.disabled=i===SET.order.length-1;dn.setAttribute('aria-label',STEPS[k]+' omlaag');
   r.append(cb,lb,up,dn);w.appendChild(r)});
- $('s-round').value=String(SET.round)}
+ }
 $('t-set').onclick=()=>{drawSet();$('sdlg').hidden=false;$('s-close').focus()};
-$('s-round').onchange=()=>{SET.round=+$('s-round').value;saveSet()};
 $('s-reset').onclick=()=>{SET=JSON.parse(JSON.stringify(DEF_SET));saveSet();drawSet()};
 const closeSet=()=>{$('sdlg').hidden=true;if(sub&&view==='list')side()};
 $('s-close').onclick=closeSet;$('sdlg').addEventListener('click',e=>{if(e.target.id==='sdlg')closeSet()});

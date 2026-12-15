@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <header class="top">
@@ -22,6 +22,7 @@
    </div>
    <div class="tr">
     <button class="ibtn" id="theme" type="button" aria-label="Lichte modus"><svg id="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg id="ic-moon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"/></svg></button>
+    <button class="ibtn fbtn" id="fbtn" type="button" aria-label="Focus-timer" title="Focus-timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4 0-7-3-7-7 0-3.5 2.6-6.4 6-6.9V5"/><path d="M12 21c4 0 7-3 7-7 0-1.9-.8-3.7-2-5"/><path d="M12 14V10"/><path d="M12 5c0-1.7 1.3-3 3-3 0 1.7-1.3 3-3 3zM12 5c0-1.7-1.3-3-3-3 0 1.7 1.3 3 3 3z"/></svg><span id="ftime" hidden></span></button>
     <div class="acct" id="acct"></div>
    </div>
   </div>
@@ -73,13 +74,33 @@
   </div>
  </div>
 </main>
+<aside class="fpanel" id="fpanel" hidden aria-label="Focus-timer">
+ <div class="fhead"><h2>Focus</h2><button class="btn ico2" type="button" id="fclose" aria-label="Sluiten">✕</button></div>
+ <div class="fstage">
+  <svg class="fring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="ftrack"/><circle cx="60" cy="60" r="54" id="fring" class="fbar"/></svg>
+  <div class="fplant" id="fplant"></div>
+ </div>
+ <div class="fclock" id="fclock">25:00</div>
+ <div class="fstate" id="fstate"></div>
+ <div class="acts fact"><button class="btn pri" type="button" id="fstart">Start focus</button><button class="btn pri" type="button" id="fpause" hidden>Pauze</button><button class="btn" type="button" id="fskip" hidden>Overslaan</button><button class="btn" type="button" id="fstop" hidden>Stop</button></div>
+ <div id="fopts">
+  <h3>Duur (focus/pauze in minuten)</h3>
+  <div class="chips" id="fpresets"></div>
+  <div class="fcustom" id="fcustom" hidden><label>Focus <input type="number" id="ff" min="1" max="180"></label><label>Pauze <input type="number" id="fb" min="1" max="60"></label></div>
+  <div class="frow"><label for="fn">Aantal sessies</label><input type="number" id="fn" min="1" max="12"></div>
+  <p class="tnote">Na elke 4 sessies krijg je een lange pauze van 15 minuten (als je meer dan 4 sessies kiest).</p>
+  <h3>Wat laat je groeien?</h3>
+  <div class="kinds" id="fkinds"></div>
+  <label class="fchk"><input type="checkbox" id="fsound"> Geluidje aan het einde</label>
+ </div>
+ <h3>Je tuin vandaag</h3>
+ <div id="fgarden"></div>
+</aside>
 <div class="dlg" id="sdlg" hidden>
  <div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="s-title">
   <h2 id="s-title">Instellingen</h2>
-  <p>Kies welke stappen je doorloopt bij Studeren en in welke volgorde. Examen vraagt altijd alleen de uitleg en jij typt de term uit je hoofd.</p>
+  <p>Kies welke stappen je doorloopt bij Studeren en in welke volgorde. Je werkt eerst stap 1 af voor al je gekozen termen, dan stap 2, enzovoort. Examen vraagt altijd alleen de uitleg en jij typt de term uit je hoofd.</p>
   <div id="s-steps"></div>
-  <label for="s-round">Termen per ronde</label>
-  <select id="s-round"><option>5</option><option>8</option><option>10</option><option>15</option><option>20</option></select>
   <div class="acts"><button class="btn" type="button" id="s-reset">Standaard</button><button class="btn pri" type="button" id="s-close">Klaar</button></div>
  </div>
 </div>
@@ -102,11 +123,12 @@
  </div>
 </div>
 <!-- Vakken: één bestand per vak. Nieuw vak? Kopieer subjects/_voorbeeld.js, pas het aan en voeg hier een regel toe. -->
-<script src="js/config.js?v=8"></script>
-<script src="js/sync.js?v=8"></script>
+<script src="js/config.js?v=9"></script>
+<script src="js/sync.js?v=9"></script>
 <script>window.DSE_SUBJECTS=[];</script>
-<script src="subjects/netwerken.js?v=8"></script>
-<script src="subjects/itessentials.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="subjects/netwerken.js?v=9"></script>
+<script src="subjects/itessentials.js?v=9"></script>
+<script src="js/focus.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>
