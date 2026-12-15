@@ -1,7 +1,7 @@
 /* VOORBEELD VAN EEN VAK
    Zo voeg je een nieuw vak toe:
    1. Kopieer dit bestand en geef het een nieuwe naam, bv. subjects/linux.js
-   2. Pas id, name, color en de inhoud aan
+   2. Pas id, name, hue en de inhoud aan
    3. Zet in index.html een regel bij, boven js/app.js:
         <script src="subjects/linux.js"></script>
    Dit voorbeeldbestand zelf wordt niet geladen.
@@ -13,7 +13,7 @@ DSE_SUBJECTS.push({
 id:"linux",                 // uniek, kleine letters, geen spaties (komt in de link: #linux)
 name:"Linux",               // naam op de startpagina
 full:"Linux Essentials",    // optioneel: volledige naam van het vak
-color:"#1f3b73",            // kleur van de band bovenaan (donker, zodat witte tekst leesbaar is)
+hue:310,                    // kleurtint 0-360: de site maakt er zelf een donkere band en passende accenten van
 tools:[],                   // extra tools; "subnet" = subnet-trainer (enkel voor netwerken)
 
 /* LESSEN: per deel [naam, [hoofdstukken]]

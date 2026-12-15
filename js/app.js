@@ -12,8 +12,8 @@ const MODES={termen:'Termen',leren:'Leren',kaart:'Herhalen',quiz:'Quiz',subnet:'
 /* opslag per vak, in deze browser */
 const keyOf=id=>'dse:'+id;
 function loadState(id){
- const d={box:{},sel:[],quiz:[0,0],sub:[0,0],les:null,chap:{},seen:{},tles:null};
- try{const r=JSON.parse(localStorage.getItem(keyOf(id))||'null');if(r)return Object.assign(d,r);
+ const d={box:{},sel:[],quiz:[0,0],sub:[0,0],les:null,chap:{},seen:{},tles:null,tmc:{}};
+ try{const r=JSON.parse(localStorage.getItem(keyOf(id))||'null');if(r){const o=Object.assign(d,r);o.tmc=o.tmc||{};return o}
   if(id==='netwerken'){const o=JSON.parse(localStorage.getItem('netstudy-v2')||'null');if(o)return Object.assign(d,o)}}catch(e){}
  return d}
 const unitsOf=s=>{const ks=Object.keys(s.lessons||{});Object.keys(s.terms||{}).forEach(k=>{if(!ks.includes(k))ks.push(k)});return ks};
@@ -39,15 +39,26 @@ const chCards=(k,ci)=>ALL.filter(c=>c.k===k&&c.ci===ci);
 function route(){const id=location.hash.slice(1);const s=SUBJ.find(x=>x.id===id);if(s)openSubject(s);else home()}
 window.addEventListener('hashchange',route);
 
-function setColor(c){document.documentElement.style.setProperty('--green',c||'#00463c')}
+/* kleuren: de site is groen (tint 179), elk vak krijgt een eigen tint met dezelfde diepte.
+   In een vakbestand kun je hue: 250 zetten; zonder hue kiest de site er zelf een. */
+const SITE_HUE=179,PAL=[250,310,35,95,210,345,140,280];
+function hexHue(h){const f=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)};const r=f(parseInt(h.slice(1,3),16)),g=f(parseInt(h.slice(3,5),16)),b=f(parseInt(h.slice(5,7),16));
+ const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),q=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+ return Math.round((Math.atan2(.0259040371*l+.7827717662*m-.808675766*q,1.9779984951*l-2.428592205*m+.4505937099*q)*180/Math.PI+360)%360)}
+const hueOf=s=>s.hue!=null?s.hue:(s.color&&/^#[0-9a-f]{6}$/i.test(s.color)?hexHue(s.color):PAL[SUBJ.indexOf(s)%PAL.length]);
+function setHue(h){document.documentElement.style.setProperty('--h',h);requestAnimationFrame(()=>{const t=$('tcolor');if(t)t.content=getComputedStyle(document.querySelector('.top')).backgroundColor})}
+/* donker (standaard) of licht */
+function theme(t){const r=document.documentElement;if(t){r.dataset.theme=t;try{localStorage.setItem('dse-theme',t)}catch(e){}}
+ const dark=r.dataset.theme!=='light';$('ic-sun').hidden=!dark;$('ic-moon').hidden=dark;$('theme').setAttribute('aria-label',dark?'Lichte modus':'Donkere modus');$('theme').title=dark?'Lichte modus':'Donkere modus'}
+$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='light'?'dark':'light');theme();
 function home(){
- sub=null;setColor('#00463c');document.title="Den's study environment";
+ sub=null;setHue(SITE_HUE);document.title="Den's study environment";
  $('crumb').hidden=true;$('modes').innerHTML='';$('stat').textContent='';
  ['chips','stage'].forEach(i=>$(i).hidden=true);$('home').hidden=false;
  const w=$('subjects');w.innerHTML='';
  if(!SUBJ.length){w.appendChild(el('p','homenote','Nog geen vakken. Voeg een bestand toe in de map subjects (zie README).'));return}
  SUBJ.forEach(s=>{const st=loadState(s.id),{ALL:a,TALL:t}=buildCards(s);const n=[...a,...t].filter(c=>(st.box[c.id]||0)>=2).length,tot=a.length+t.length;
-  const b=el('button','subj');b.style.setProperty('--c',s.color||'#00463c');
+  const b=el('button','subj');b.style.setProperty('--h',hueOf(s));
   b.append(el('h2',null,s.name));if(s.full)b.appendChild(el('span','num',s.full));
   const parts=[];if(t.length)parts.push(t.length+' termen');if(a.length)parts.push(a.length+' kaarten');{const u=unitsOf(s).length;parts.push(u+(u===1?' deel':' delen'))};
   b.appendChild(el('span','num',parts.join(' · ')));
@@ -55,7 +66,7 @@ function home(){
   b.onclick=()=>{location.hash=s.id};w.appendChild(b)});
 }
 function openSubject(s){
- sub=s;({ALL,TALL}=buildCards(s));KEYS=unitsOf(s);S=loadState(s.id);setColor(s.color);document.title=s.name+" · Den's study environment";
+ sub=s;({ALL,TALL}=buildCards(s));KEYS=unitsOf(s);S=loadState(s.id);setHue(hueOf(s));document.title=s.name+" · Den's study environment";
  if(!S.les||!lessonKeys().includes(S.les))S.les=lessonKeys()[0]||null;
  if(!S.tles||!termKeys().includes(S.tles))S.tles=termKeys()[0]||null;
  ALL.forEach(c=>{if(bx(c.id)>0)S.seen[c.k+':'+c.ci]=1});
@@ -80,7 +91,8 @@ function barRow(label,n,tot){const r=el('div','row');r.append(el('span',null,lab
 function side(){
  const s=$('side');s.innerHTML='';s.hidden=mode==='subnet';
  if(mode==='termen'){const k=S.tles,tl=TALL.filter(c=>c.k===k);
-  s.appendChild(el('h2',null,'Termen: '+unitName(sub,k).split(' · ')[0]));s.appendChild(el('p',null,'Een term telt als gekend als je hem bij het oefenen juist typt.'));
+  s.appendChild(el('h2',null,'Termen: '+unitName(sub,k).split(' · ')[0]));s.appendChild(el('p',null,'Een term telt als gekend als je hem juist typt. Kiezen uit 4 is de eerste stap.'));
+  s.appendChild(barRow('Gekozen (stap 1)',tl.filter(c=>S.tmc[c.id]||bx(c.id)>=2).length,tl.length));s.appendChild(barRow('Getypt en gekend',tl.filter(c=>bx(c.id)>=2).length,tl.length));s.appendChild(el('p',null,'Per onderdeel'));
   sub.terms[k].forEach((sec,si)=>{const cs=tl.filter(c=>c.si===si);s.appendChild(barRow(sec[0],cs.filter(c=>bx(c.id)>=2).length,cs.length))});return}
  if(mode==='leren'){const k=S.les;s.appendChild(el('h2',null,unitName(sub,k)));s.appendChild(el('p',null,'Werk de hoofdstukken in volgorde af. Elk hoofdstuk begint met een korte uitleg, dan lees je de kaarten en oefen je ze.'));
   chapters(k).forEach((ch,ci)=>{const cs=chCards(k,ci),n=cs.filter(c=>bx(c.id)>=2).length;
@@ -88,16 +100,16 @@ function side(){
    b.append(el('span','n',n===cs.length?'✓':String(ci+1)),el('span',null,ch[0]),el('span','num',n+'/'+cs.length));b.onclick=()=>openChap(ci,'lees');s.appendChild(b)});return}
  s.appendChild(el('h2',null,'Gekend per deel'));s.appendChild(el('p',null,'Hier komen enkel hoofdstukken die je al gelezen hebt. Een kaart telt als gekend na twee keer Gekend.'));
  lessonKeys().forEach(k=>{const cs=ALL.filter(c=>c.k===k);s.appendChild(barRow(unitName(sub,k),cs.filter(c=>bx(c.id)>=2).length,cs.length))});
- const rs=btn('','Voortgang van dit vak wissen',()=>{if(rs.dataset.c){S.box={};S.seen={};S.quiz=[0,0];S.sub=[0,0];save();stat();side();restart()}else{rs.dataset.c=1;rs.textContent='Zeker? Klik nog eens'}});
+ const rs=btn('','Voortgang van dit vak wissen',()=>{if(rs.dataset.c){S.box={};S.seen={};S.tmc={};S.quiz=[0,0];S.sub=[0,0];save();stat();side();restart()}else{rs.dataset.c=1;rs.textContent='Zeker? Klik nog eens'}});
  rs.style.cssText='font-size:14px;padding:8px 12px;min-height:40px;margin-top:6px';s.appendChild(rs);
 }
 
 /* termen: lijst, zoeken, verbergen */
 function hl(txt,q){const e=esc(txt);if(!q)return e;const i=txt.toLowerCase().indexOf(q);if(i<0)return e;return esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+q.length))+'</mark>'+esc(txt.slice(i+q.length))}
 function showTerms(){
- tprac=false;$('v-terms').hidden=false;$('v-card').hidden=true;side();
+ tprac=false;L=null;wdone=null;$('v-terms').hidden=false;$('v-card').hidden=true;side();
  const k=S.tles,q=$('t-search').value.trim().toLowerCase(),w=$('t-list');w.innerHTML='';const tl=TALL.filter(c=>c.k===k);
- $('t-note').textContent=tl.length+' termen in '+unitName(sub,k)+'. '+(thide?'Bedenk de uitleg zelf en tik dan om ze te tonen.':'Lees ze eerst door. Klik dan op Oefenen: je krijgt telkens de uitleg te zien en typt zelf de term, zoals in Quizlet.');
+ $('t-note').textContent=tl.length+' termen in '+unitName(sub,k)+'. '+(thide?'Bedenk de uitleg zelf en tik dan om ze te tonen.':'Lees ze eerst door. Klik dan op Start met leren: per ronde van '+RONDE+' termen kies je eerst de juiste term uit 4, daarna typ je ze zelf.');
  $('t-hide').textContent=thide?'Uitleg tonen':'Uitleg verbergen';$('t-hide').setAttribute('aria-pressed',String(thide));
  let shown=0;
  sub.terms[k].forEach((sec,si)=>{const rows=tl.filter(c=>c.si===si&&(!q||c.q.toLowerCase().includes(q)||c.a.toLowerCase().includes(q)));if(!rows.length)return;
@@ -111,39 +123,101 @@ function showTerms(){
 $('t-search').oninput=showTerms;
 $('t-hide').onclick=()=>{thide=!thide;trev={};showTerms()};
 
-/* termen typen, zoals Quizlet Schrijven */
+/* typfouten herkennen */
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'');
-const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
-function variants(t){const v=new Set([t]);t.split(/\s\/\s/).forEach(p=>v.add(p));
+// afstand met verwisselde letters als één fout (Damerau)
+const dist=(a,b)=>{const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]};
+function variants(t){const v=new Set([t]);t.split(/\s\/\s|,\s/).forEach(p=>v.add(p.trim()));
  [...v].forEach(p=>{const no=p.replace(/\s*\([^)]*\)/g,'').trim();if(no)v.add(no);(p.match(/\(([^)]*)\)/g)||[]).forEach(m=>{const inner=m.slice(1,-1);if(inner.length>1&&!/^\d+$/.test(inner))v.add(inner)})});
- return [...v].map(norm).filter(Boolean)}
-function judge(inp,t){const n=norm(inp);if(!n)return 0;const vs=variants(t);if(vs.includes(n))return 2;return vs.some(x=>x.length>=5&&lev(n,x)<=Math.max(1,Math.floor(x.length*.12)))?1:0}
-function maskDef(d,t){let out=d;new Set([t,...t.split(/\s\/\s/),t.replace(/\s*\([^)]*\)/g,'').trim()]).forEach(p=>{if(p.length>2)out=out.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'___')});return out}
-let WQ=[],wc=null,wst=null,wn=0;
-function wstart(){tprac='write';$('v-terms').hidden=true;$('v-card').hidden=false;$('rate').hidden=true;
- WQ=shuf(TALL.filter(c=>c.k===S.tles)).sort((a,b)=>Math.min(bx(a.id),2)-Math.min(bx(b.id),2));wn=0;wnext()}
-function wnext(){wc=WQ.shift()||null;wst=null;wdraw()}
+ return [...v].filter(x=>norm(x)).map(x=>({raw:x,n:norm(x),abbr:/^[A-Z0-9][A-Z0-9.\-\/]{1,6}$/.test(x.trim())}))}
+const allowed=n=>n.length<4?0:n.length<8?1:n.length<14?2:3;
+/* 2 = juist, 1 = juist met een typfout, 0 = fout. Afkortingen (DHCP, ARP) moeten exact,
+   en wie een andere bestaande term typt (RARP i.p.v. ARP) krijgt geen typfout-bonus. */
+function judge(inp,t,others){const n=norm(inp);if(!n)return {ok:0};const vs=variants(t);
+ if(vs.some(v=>v.n===n))return {ok:2};
+ const other=(others||[]).find(o=>o.q!==t&&variants(o.q).some(v=>v.n===n));if(other)return {ok:0,other};
+ const hit=vs.find(v=>!v.abbr&&dist(n,v.n)<=allowed(v.n));if(hit)return {ok:1};
+ // woorden in een andere volgorde of één woord vergeten bij lange termen
+ const words=x=>x.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join('');
+ if(vs.some(v=>!v.abbr&&v.raw.split(/\s+/).length>1&&words(v.raw)===words(inp)))return {ok:1};
+ return {ok:0,near:vs.some(v=>v.abbr&&dist(n,v.n)<=1)}}
+function maskDef(d,t){let out=d;new Set([t,...t.split(/\s\/\s/),t.replace(/\s*\([^)]*\)/g,'').trim(),...(t.match(/\(([^)]*)\)/g)||[]).map(m=>m.slice(1,-1))]).forEach(p=>{if(p.length>2)out=out.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'___')});return out}
+
+/* termen leren, zoals Quizlet Leren: per ronde eerst kiezen uit 4, dan typen */
+const RONDE=8;
+let L=null; // {round:[], mq:[], wq:[], phase:'kies'|'typ', cur, ans, n, rnr, rtot}
+const unitTerms=()=>TALL.filter(c=>c.k===S.tles);
+const known=c=>bx(c.id)>=2;
+function learnStart(again){tprac='learn';$('v-terms').hidden=true;$('v-card').hidden=false;$('rate').hidden=true;
+ const tl=unitTerms();if(again){tl.forEach(c=>{delete S.tmc[c.id];S.box[c.id]=Math.min(bx(c.id),1)});save();stat()}
+ const todo=tl.filter(c=>!known(c));
+ if(!todo.length){L=null;learnDone(true);return}
+ const round=todo.slice(0,RONDE);
+ L={round,mq:shuf(round.filter(c=>!S.tmc[c.id])),wq:[],phase:'kies',cur:null,ans:null,
+  rnr:Math.floor((tl.length-todo.length)/RONDE)+1,rtot:Math.ceil(tl.length/RONDE)};
+ if(!L.mq.length)toWrite();else lnext()}
+function toWrite(){L.phase='typ';L.wq=shuf(L.round.filter(c=>!known(c)));if(!L.wq.length){learnDone(false);return}wbegin(L.wq,()=>learnDone(false),'Ronde '+L.rnr+' van '+L.rtot+' · Stap 2 · typen')}
+function lnext(){L.cur=L.mq.shift()||null;L.ans=null;if(!L.cur){toWrite();return}
+ const same=unitTerms().filter(x=>x.id!==L.cur.id),sec=shuf(same.filter(x=>x.si===L.cur.si));
+ let o=sec.slice(0,3);if(o.length<3)o=o.concat(shuf(same.filter(x=>!o.includes(x))).slice(0,3-o.length));
+ L.opts=shuf([L.cur,...o]);ldraw()}
+function ldraw(){const c=$('card');c.className='card';c.innerHTML='';const x=L.cur;
+ const m=el('div','cmeta'),left=el('span');left.append(el('span','step','Ronde '+L.rnr+' van '+L.rtot+' · Stap 1 · kies'),' '+sub.terms[x.k][x.si][0]);
+ m.append(left,el('span','num','nog '+(L.mq.length+1)));c.appendChild(m);c.appendChild(lprog());
+ c.appendChild(el('div','q def',maskDef(x.a,x.q)));
+ const o=el('div','opts');L.opts.forEach((t,i)=>{const b=el('button','opt term');b.append(el('span','k',String(i+1)),t.q);
+  if(L.ans){if(t.id===x.id)b.classList.add('right');else if(t.id===L.ans)b.classList.add('wrong')}
+  b.onclick=()=>lpick(t.id);o.appendChild(b)});c.appendChild(o);
+ const a=el('div','acts');
+ if(L.ans&&L.ans!==x.id){const fb=el('div','fb no');fb.append(el('b',null,'Niet juist. '),'Het juiste antwoord is ',el('b',null,x.q),'. Deze komt straks terug.');c.appendChild(fb);a.appendChild(btn('pri','Volgende (Enter)',lnext))}
+ else if(!L.ans)a.appendChild(btn('','Weet ik niet',()=>lpick('?')));
+ a.appendChild(btn('','Terug naar de lijst',showTerms));c.appendChild(a);
+ if(L.ans&&L.ans!==x.id)a.querySelector('.pri').focus({preventScroll:true})}
+function lpick(id){if(!L||!L.cur||L.ans)return;L.ans=id;const x=L.cur;
+ if(id===x.id){S.tmc[x.id]=1;save();ldraw();setTimeout(()=>{if(L&&L.cur===x)lnext()},650)}
+ else{L.mq.splice(Math.min(2,L.mq.length),0,x);ldraw()}}
+function lprog(){const p=el('div','prog'),x=el('span');const r=L?L.round:[];
+ const pts=r.reduce((n,c)=>n+(S.tmc[c.id]?1:0)+(known(c)?1:0),0);x.style.width=(r.length?50*pts/r.length:0)+'%';p.appendChild(x);return p}
+function learnDone(all){const c=$('card');c.className='card';c.innerHTML='';side();const d=el('div','done'),a=el('div','acts');
+ const tl=unitTerms(),left=tl.filter(x=>!known(x)).length;
+ if(all||!left){d.appendChild(el('div','big','Alle termen gekend'));d.appendChild(el('p',null,'Je kent alle '+tl.length+' termen van '+unitName(sub,S.tles)+'. Je kunt ze nog eens doorlopen of naar het volgende deel gaan.'));
+  const ks=termKeys(),i=ks.indexOf(S.tles);if(i<ks.length-1)a.appendChild(btn('pri','Volgende: '+unitName(sub,ks[i+1]).split(' · ')[0],()=>{S.tles=ks[i+1];save();chips();showTerms()}));
+  a.appendChild(btn('','Alles opnieuw leren',()=>learnStart(true)))}
+ else{d.appendChild(el('div','big','Ronde '+(L?L.rnr:'')+' klaar'));d.appendChild(el('p',null,'Goed bezig. Nog '+left+(left===1?' term':' termen')+' te gaan in dit deel.'));a.appendChild(btn('pri','Volgende ronde (Enter)',()=>learnStart()))}
+ a.appendChild(btn('','Terug naar de lijst',showTerms));d.appendChild(a);c.appendChild(d);L=null;tprac='done';a.querySelector('.btn').focus({preventScroll:true})}
+
+/* typen, zoals Quizlet Schrijven (ook als los oefenmiddel) */
+let WQ=[],wc=null,wst=null,wn=0,wdone=null,wlabel='';
+function wbegin(list,done,label){tprac='write';$('v-terms').hidden=true;$('v-card').hidden=false;$('rate').hidden=true;WQ=list.slice();wn=0;wdone=done;wlabel=label||'Typ de term';wnext()}
+function wstart(){wbegin(shuf(unitTerms()).sort((a,b)=>Math.min(bx(a.id),2)-Math.min(bx(b.id),2)),null,'Typ de term')}
+function wnext(){wc=WQ.shift()||null;wst=null;if(!wc&&wdone){const f=wdone;wdone=null;f();return}wdraw()}
 function wdraw(){const c=$('card');c.className='card';c.innerHTML='';
  if(!wc){const d=el('div','done'),a=el('div','acts');d.appendChild(el('div','big','Alles juist getypt'));d.appendChild(el('p',null,'Je typte alle '+wn+' termen van '+unitName(sub,S.tles)+' juist. Termen die je fout had, kwamen terug tot je ze kende.'));
   a.appendChild(btn('pri','Terug naar de lijst',showTerms));a.appendChild(btn('','Nog eens',wstart));d.appendChild(a);c.appendChild(d);side();return}
- const m=el('div','cmeta'),left=el('span');left.append(el('span','step','Typ de term'),' '+sub.terms[wc.k][wc.si][0]);m.append(left,el('span','num','nog '+(WQ.length+1)));c.appendChild(m);
- c.appendChild(el('div','q',maskDef(wc.a,wc.q)));
- const wrap=el('div','win'),lab=el('label',null,'Welke term is dit?'),inp=el('input');lab.htmlFor='w-in';inp.id='w-in';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocapitalize','off');wrap.append(lab,inp);c.appendChild(wrap);
+ const m=el('div','cmeta'),left=el('span');left.append(el('span','step',wlabel),' '+sub.terms[wc.k][wc.si][0]);m.append(left,el('span','num','nog '+(WQ.length+1)));c.appendChild(m);
+ if(L)c.appendChild(lprog());
+ c.appendChild(el('div','q def',maskDef(wc.a,wc.q)));
+ const wrap=el('div','win'),lab=el('label',null,'Welke term is dit?'),inp=el('input');lab.htmlFor='w-in';inp.id='w-in';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocapitalize','off');inp.setAttribute('autocorrect','off');wrap.append(lab,inp);c.appendChild(wrap);
  const a=el('div','acts');
  if(!wst){a.appendChild(btn('pri','Controleer (Enter)',wcheck));a.appendChild(btn('','Weet ik niet',()=>{inp.value='';wcheck()}))}
  else{inp.value=wst.inp;inp.disabled=true;const fb=el('div','fb '+(wst.ok?'ok':'no'));
-  if(wst.ok===2)fb.append(el('b',null,'Juist! '),wc.q);else if(wst.ok===1)fb.append(el('b',null,'Bijna, telt als juist. '),'Juiste schrijfwijze: '+wc.q);
-  else fb.append(el('b',null,wst.inp?'Niet juist. ':'Het antwoord is: '),wst.inp?'Het antwoord is: ':'',el('b',null,wc.q));
+  if(wst.ok===2)fb.append(el('b',null,'Juist! '),wc.q);
+  else if(wst.ok===1){fb.append(el('b',null,'Bijna, telt als juist. '),'Je typte ',el('span','typed',wst.inp),', de juiste schrijfwijze is ',el('b',null,wc.q),'.')}
+  else if(!wst.inp)fb.append(el('b',null,'Het antwoord is: '),el('b',null,wc.q));
+  else{fb.append(el('b',null,'Niet juist. '),'Het antwoord is ',el('b',null,wc.q),'.');if(wst.other)fb.append(' Jij typte '+wst.other.q+', dat is een andere term.');else if(wst.near)fb.append(' Bijna, maar bij een afkorting telt elke letter.')}
   c.appendChild(fb);a.appendChild(btn('pri','Volgende (Enter)',wnext));
-  if(!wst.ok&&wst.inp)a.appendChild(btn('','Ik had het juist',()=>{WQ=WQ.filter(x=>x!==wc);S.box[wc.id]=Math.max(2,bx(wc.id)+1);wn++;save();stat();wnext()}))}
+  if(!wst.ok&&wst.inp)a.appendChild(btn('','Ik had het juist',()=>{WQ=WQ.filter(x=>x!==wc);S.box[wc.id]=Math.max(2,bx(wc.id)+1);wn++;save();stat();side();wnext()}))}
  a.appendChild(btn('','Terug naar de lijst',showTerms));c.appendChild(a);
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wst?wnext():wcheck()}});
  if(wst){const n=a.querySelector('.pri');n&&n.focus({preventScroll:true})}else inp.focus({preventScroll:true});
 }
-function wcheck(){if(!wc||wst)return;const v=$('w-in').value.trim(),ok=judge(v,wc.q);wst={inp:v,ok};
- const b=bx(wc.id);if(ok){S.box[wc.id]=Math.max(2,b+1);wn++}else{S.box[wc.id]=0;WQ.splice(Math.min(3,WQ.length),0,wc)}
+function wcheck(){if(!wc||wst)return;const v=$('w-in').value.trim(),r=judge(v,wc.q,unitTerms());wst={inp:v,ok:r.ok,other:r.other,near:r.near};
+ const b=bx(wc.id);if(r.ok){S.box[wc.id]=Math.max(2,b+1);wn++}else{S.box[wc.id]=0;WQ.splice(Math.min(3,WQ.length),0,wc)}
  save();stat();side();wdraw()}
 $('t-write').onclick=wstart;
+$('t-learn').onclick=()=>learnStart();
 
 /* leren: per hoofdstuk uitleg, lezen, dan oefenen */
 let lc=0,step='lees',li=-1;
@@ -232,6 +306,7 @@ function setMode(m){mode=m;tprac=false;document.querySelectorAll('#modes button'
  chips();side();if(m==='subnet'){sp=null;snew()}else restart()}
 document.addEventListener('keydown',e=>{if(!sub)return;const tg=e.target.tagName;if(tg==='INPUT'||tg==='BUTTON'&&e.key==='Enter')return;
  if(mode==='termen'&&tprac==='write'&&wst&&e.key==='Enter'){e.preventDefault();wnext();return}
+ if(mode==='termen'&&tprac==='learn'&&L&&L.cur){if(!L.ans&&['1','2','3','4'].includes(e.key))lpick(L.opts[+e.key-1].id);else if(L.ans&&L.ans!==L.cur.id&&e.key==='Enter'){e.preventDefault();lnext()}return}
  if(mode==='leren'&&step==='lees'){const n=chCards(S.les,lc).length;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(li<n-1){li++;drawLees()}else openChap(lc,'oefen')}else if(e.key==='ArrowLeft'&&li>-1){li--;drawLees()}}
  else if(flipping()){if(e.key===' '||e.key==='Enter'){if(!shown&&cur){e.preventDefault();flip()}}else if(['1','2','3'].includes(e.key))rate(+e.key-1)}
  else if(mode==='quiz'){if(!qa&&['1','2','3','4'].includes(e.key)&&qq&&qq.opts[+e.key-1])qpick(qq.opts[+e.key-1].id);else if(qa&&e.key==='Enter')qnext()}});

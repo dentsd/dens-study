@@ -3,7 +3,7 @@ DSE_SUBJECTS.push({
 id:"netwerken",
 name:"Netwerken",
 full:"Networks Essentials",
-color:"#00463c",
+hue:250,                 // kleurtint van dit vak (0-360), zie README
 tools:["subnet"],
 lessons:{
 L1:["Les 1 · DHCP, APIPA en ping",[

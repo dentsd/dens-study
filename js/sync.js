@@ -21,6 +21,7 @@ function merge(a,b){if(!a)return b;if(!b)return a;
  const n=(a._t||0)>=(b._t||0)?a:b,o=n===a?b:a,out=JSON.parse(JSON.stringify(n));
  out.box=Object.assign({},o.box||{},n.box||{});for(const k in (o.box||{}))out.box[k]=Math.max(o.box[k]||0,(n.box||{})[k]||0);
  out.seen=Object.assign({},o.seen||{},n.seen||{});
+ out.tmc=Object.assign({},o.tmc||{},n.tmc||{});
  ['quiz','sub'].forEach(k=>{const x=n[k]||[0,0],y=o[k]||[0,0];out[k]=x[1]>=y[1]?x:y});
  out._t=Math.max(a._t||0,b._t||0);return out}
 
@@ -70,18 +71,21 @@ async function login(user,pw,newAcc){const email=toMail(user);
 function logout(){if(ses&&navigator.onLine)api('/auth/v1/logout',{method:'POST'}).catch(()=>{});ses=null;localStorage.removeItem(SK);setStatus('');ui()}
 
 /* knoppen en venster */
-function setStatus(s){status=s;const e=$('syncstat');if(e)e.textContent=s}
+function setStatus(s){status=s;dot();const e=$('a-stat');if(e)e.textContent=s}
+function dot(){const d=$('sdot');if(!d)return;d.className='dot'+(/mislukt/i.test(status)?' err':/^synchron|niet|bezig|offline/i.test(status)?' wait':'');d.parentNode.title=status||''}
 function ui(){const a=$('acct');if(!a)return;a.innerHTML='';
  if(!enabled)return;
- if(ses){a.append(el('span',null,ses.user||userOf(ses.email)),el('span','sync',' · '));const st=el('span','sync',status);st.id='syncstat';a.appendChild(st);
-  const o=el('button','lnk','Uitloggen');o.onclick=logout;a.appendChild(o)}
- else{const b=el('button','lnk','Inloggen');b.onclick=openDlg;a.appendChild(b)}}
+ if(ses){const b=el('button','pill');b.type='button';const d=el('span','dot');d.id='sdot';b.append(d,el('span','u',ses.user||userOf(ses.email)));b.setAttribute('aria-label','Account: '+(ses.user||userOf(ses.email)));b.onclick=openAcc;a.appendChild(b);dot()}
+ else{const b=el('button','pill','Inloggen');b.type='button';b.onclick=openDlg;a.appendChild(b)}}
 function openDlg(){$('dlg').hidden=false;$('l-msg').textContent='';$('l-user').focus()}
-function closeDlg(){$('dlg').hidden=true}
+function closeDlg(){$('dlg').hidden=true;$('adlg')&&($('adlg').hidden=true)}
+function openAcc(){$('a-user').textContent=ses?(ses.user||userOf(ses.email)):'';$('a-stat').textContent=status||'';$('adlg').hidden=false;$('a-close').focus()}
 function wire(){
  if(!$('dlg'))return;
- $('l-close').onclick=closeDlg;$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)closeDlg()});
+ $('l-close').onclick=closeDlg;['dlg','adlg'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i)closeDlg()}));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
+ $('a-close').onclick=closeDlg;$('a-out').onclick=()=>{logout();closeDlg()};
+ $('a-sync').onclick=async()=>{setStatus('Bezig…');dirty=new Set([...dirty,...Object.keys(localStorage).filter(k=>k.startsWith('dse:')).map(k=>k.slice(4))]);await push();await pull()};
  const go=async newAcc=>{const em=$('l-user').value.trim(),pw=$('l-pw').value;
   if(!/^[a-zA-Z0-9._-]{3,30}$/.test(em)){$('l-msg').textContent='Gebruikersnaam: 3 tot 30 tekens, enkel letters, cijfers, punt, - of _.';return}
   if(pw.length<6){$('l-msg').textContent='Je wachtwoord moet minstens 6 tekens hebben.';return}
