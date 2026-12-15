@@ -445,3 +445,16 @@ body.has-fw main{padding-bottom:180px}body.has-fw.fw-small main{padding-bottom:9
 .term .tl.bad{color:#ff9b8f}.term .to{color:#8d9a92;font-size:13px;margin:0 0 4px}
 .term .in input{flex:1;background:transparent;border:0;outline:0;color:#fff;font:inherit;padding:0;margin:0;min-width:0;box-shadow:none!important}
 .stage.exmode #pick{display:none}
+/* ---------- Cisco-oefeningen als Studeren (v16) ---------- */
+.exacts{grid-template-columns:1fr 1fr}.exacts .btn.big{min-height:52px;font-size:17px}.exacts>.pri{grid-column:1/-1}
+.exacts .btn:disabled{opacity:.5;cursor:not-allowed}
+.exset{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:6px;justify-content:center;font-size:13px}
+.exacts>.btn:not(.pri){grid-column:1;grid-row:2}
+.exset .exl{display:none}.exset .seg{gap:4px}.exset .seg .dur{padding:4px 8px;font-size:12.5px;min-height:0}.exset .fchk{margin:0;font-size:13px}.exset .fchk input{width:15px;height:15px}
+.exlist{margin-top:4px}
+.exrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.exrow:last-child{border-bottom:0}.exrow b{display:block}.exrow span{color:var(--mute);font-size:14px}
+.exsc{font-size:13.5px;color:var(--mute);white-space:nowrap;text-align:right}.exrow.ok .exsc{color:var(--ok)}.exrow.no .exsc{color:var(--bad)}
+.exh3{font:700 15px "Inter Tight",sans-serif;margin:14px 0 6px}
+#side .exhist{margin-top:0}
+@media(max-width:760px){.exacts{order:-1;position:sticky;top:8px;z-index:5}.exrow{flex-direction:column;align-items:flex-start}.exsc{text-align:left}}

@@ -88,7 +88,7 @@ function home(){
 const fmtMin=min=>{const h=Math.floor(min/60),m=Math.round(min%60);return h?h+' u '+m+' min':m+' min'};
 function openSubject(s){
  sub=s;S=loadState(s.id);setHue(hueOf(s));document.title=s.name+" · Den's study environment";
- $('home').hidden=true;$('v-tuin').hidden=true;$('crumb').hidden=false;$('brandt').textContent=s.name;$('subjname').textContent=s.full||'';$('stage').hidden=false;
+ $('home').hidden=true;$('v-tuin').hidden=true;$('crumb').hidden=false;$('brandt').textContent=s.title||s.name;$('subjname').textContent='';$('stage').hidden=false;
  const nav=$('modes');nav.innerHTML='';
  mode='termen';D=s.terms;TALL=termsOf(s);stat();
  const tabs=[];if(s.abbr)tabs.push(['abbr','Afkortingen']);tabs.push(['termen','Termen']);if(s.ex)tabs.push(['oef','Cisco-oefeningen']);if((s.tools||[]).includes('subnet'))tabs.push(['subnet','Extra: subnet-trainer']);
@@ -98,8 +98,8 @@ function openSubject(s){
 function setTab(m){tab=m;$('v-ex').hidden=m!=='oef';$('stage').classList.toggle('exmode',m==='oef');if(m==='oef'||m==='subnet'){if(S.tab!==m&&m==='oef'){S.tab=m;try{localStorage.setItem(keyOf(sub.id),JSON.stringify(S))}catch(e){}}}
  if(m==='abbr'||m==='termen'){mode=m;D=AB()?abbrData(sub):sub.terms;TALL=AB()?abbrOf(sub):termsOf(sub);if(S.tab!==m){S.tab=m;try{localStorage.setItem(keyOf(sub.id),JSON.stringify(S))}catch(e){}}stat();$('t-search').value='';thide=false;trev={}}
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===m)));
- if(m==='oef'){view='oef';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=true;['v-terms','v-card','v-sub'].forEach(i=>$(i).hidden=true);$('rcol').hidden=false;$('sacts').hidden=true;$('sstop').hidden=true;
-  if(window.DSE_OEF)DSE_OEF.open({sub:()=>sub,S:()=>S,save,barRow,running:v=>{$('sstop').hidden=v!==true;$('sstop').firstChild.textContent=v==='done'?'Terug ':'Stoppen '}})}
+ $('exacts').hidden=true;if(m==='oef'){view='oef';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=true;['v-terms','v-card','v-sub'].forEach(i=>$(i).hidden=true);$('rcol').hidden=false;$('sacts').hidden=true;$('sstop').hidden=true;
+  if(window.DSE_OEF)DSE_OEF.open({sub:()=>sub,S:()=>S,save,barRow,running:v=>{$('sstop').hidden=v!==true;$('exacts').hidden=v!==false}})}
  else if(m==='subnet'){$('pick').hidden=true;['v-terms','v-card'].forEach(i=>$(i).hidden=true);$('v-sub').hidden=false;$('rcol').hidden=true;sp=null;snew()}
  else{$('v-sub').hidden=true;$('rcol').hidden=false;showList()}}
 

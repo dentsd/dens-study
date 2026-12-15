@@ -3,6 +3,7 @@ DSE_SUBJECTS.push({
 id:"netwerken",
 name:"Netwerken",
 full:"Networks Essentials",
+title:"Networks Essentials",
 hue:250,
 tools:["subnet"],
 strict:["CMD"],

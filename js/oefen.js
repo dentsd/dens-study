@@ -49,44 +49,56 @@ function record(kind,key,p,extra){const E=ex(),t=Date.now();
  else{const o=(kind==='q'?E.q:E.lab)[key]||{b:0,n:0};o.b=Math.max(o.b||0,p);o.l=p;o.n=(o.n||0)+1;o.t=t;(kind==='q'?E.q:E.lab)[key]=o}
  C.save()}
 
-/* ---------- overzicht ---------- */
-function overview(){R=null;C.running(false);const w=$('v-ex');w.innerHTML='';const s=C.sub(),E=ex(),pass=s.ex.pass;
- const head=el('div','exhead');head.append(el('h2',null,'Cisco-oefeningen'),el('p','tnote','Zelf geschreven examenvragen in de stijl van NetAcad, per module en als eindexamen, plus labs waarin je de commando\'s typt zoals in Packet Tracer. Geslaagd vanaf '+pass+'%.'));w.appendChild(head);
- // eindexamen
- const fx=el('section','exsec exfinal');fx.appendChild(el('h3',null,'Eindexamen'));
- fx.appendChild(el('p','tnote','Vragen uit alle modules door elkaar, met rekenvragen die elke keer anders zijn. Je ziet pas op het einde wat juist was.'));
- const opts=el('div','exopts'),sizes=[20,40,60];let size=+(localStorage.getItem('dse-exsize')||40),timed=localStorage.getItem('dse-extime')==='1';
- const sz=el('div','seg');sizes.forEach(n=>{const b=el('button','dur',n+' vragen');b.type='button';b.setAttribute('aria-pressed',String(n===size));b.onclick=()=>{size=n;localStorage.setItem('dse-exsize',n);sz.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};sz.appendChild(b)});
- const tl=el('label','fchk');const cb=el('input');cb.type='checkbox';cb.checked=timed;cb.onchange=()=>{timed=cb.checked;localStorage.setItem('dse-extime',timed?'1':'0')};tl.append(cb,' Met tijdslimiet (1 min per vraag)');
- opts.append(sz,tl);fx.appendChild(opts);
- fx.appendChild(btn('pri big','Start eindexamen',()=>startFinal(size,timed)));
- if(E.f.length){const h=el('div','exhist');E.f.slice(-5).reverse().forEach(r=>{const d=el('div','exh '+(r.p>=pass?'ok':'no'));d.append(el('b',null,r.p+'%'),el('span',null,r.r+'/'+r.n+' · '+new Date(r.t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'})));h.appendChild(d)});fx.appendChild(h)}
- w.appendChild(fx);
- // modules
- const mq=el('section','exsec');mq.appendChild(el('h3',null,'Quiz per module'));mq.appendChild(el('p','tnote','Na elke vraag zie je meteen of het juist was en waarom.'));
- const g=el('div','exgrid');Object.keys(s.ex.quiz).forEach(k=>{const o=E.q[k],n=s.ex.quiz[k].length+(GEN[k]?5:0);const t=el('button','extile'+(o?(o.b>=pass?' ok':' no'):''));t.type='button';
-  t.append(el('span','exk',mnum(k)),el('b',null,mname(k)),el('span','exs',n+' vragen'+(o?' · beste '+o.b+'%':'')));if(o){const bar=el('div','prog'),x=el('span');x.style.width=o.b+'%';bar.appendChild(x);t.appendChild(bar)}
-  t.onclick=()=>startQuiz(k);g.appendChild(t)});mq.appendChild(g);w.appendChild(mq);
- // labs
- const lb=el('section','exsec');lb.appendChild(el('h3',null,'Packet Tracer-labs'));lb.appendChild(el('p','tnote','Typ de commando\'s op de juiste prompt. Afkortingen zoals conf t en sh ip int br mogen.'));
- const lg=el('div','exgrid');s.ex.labs.forEach(L=>{const o=E.lab[L.id];const t=el('button','extile lab'+(o?(o.b>=pass?' ok':' no'):''));t.type='button';
-  t.append(el('span','exk',L.d==='PC'?'PC':'IOS'),el('b',null,L.t),el('span','exs',L.s.length+' stappen'+(o?' · beste '+o.b+'%':'')));t.onclick=()=>startLab(L);lg.appendChild(t)});lb.appendChild(lg);w.appendChild(lb);
- sideOverview()}
-function sideOverview(){const s=$('side');s.innerHTML='';const E=ex(),sub=C.sub(),pass=sub.ex.pass;s.appendChild(el('h2',null,'Jouw resultaten'));
- const ks=Object.keys(sub.ex.quiz),done=ks.filter(k=>E.q[k]),ok=ks.filter(k=>E.q[k]&&E.q[k].b>=pass);
+/* ---------- overzicht: net als Studeren. Kies modules en labs, dan Studeren of Examen ---------- */
+function sel(){const S=C.S();if(!Array.isArray(S.exsel))S.exsel=[];return S.exsel}
+function setSel(v){C.S().exsel=v;C.save();overview()}
+function overview(){R=null;C.running(false);const w=$('v-ex');w.innerHTML='';const s=C.sub(),E=ex(),pass=s.ex.pass,cur=sel();
+ const mk=Object.keys(s.ex.quiz),lk=s.ex.labs.map(L=>'lab:'+L.id),all=mk.concat(lk);
+ const toggleAll=(keys,label)=>{const on=keys.every(k=>cur.includes(k));const a=el('button','chip all',on?label+' uit':label);a.type='button';a.setAttribute('aria-pressed',String(on));a.onclick=()=>setSel(on?cur.filter(k=>!keys.includes(k)):cur.concat(keys.filter(k=>!cur.includes(k))));return a};
+ const chip=(k,label,info)=>{const b=el('button','chip');b.type='button';b.setAttribute('aria-pressed',String(cur.includes(k)));b.append(el('span','ck',cur.includes(k)?'✓':''),label);if(info)b.appendChild(el('span','cn',info));b.onclick=()=>setSel(cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k));return b};
+ const pk=el('section','pick');const ph=el('div','pickhead');ph.append(el('h2',null,'Kies je modules'));const pa=el('span');pa.appendChild(toggleAll(all,'Alles'));ph.appendChild(pa);
+ const nq=cur.filter(k=>mk.includes(k)).reduce((n,k)=>n+s.ex.quiz[k].length+(GEN[k]?5:0),0),nl=cur.filter(k=>lk.includes(k)).length;
+ ph.appendChild(el('span','tnote',cur.length?nq+' vragen'+(nl?' · '+nl+(nl===1?' lab':' labs'):''):''));pk.appendChild(ph);
+ const box=el('div','chips grouped');
+ [['Modules',mk,k=>chip(k,mnum(k).replace('Module ','M')+' · '+mname(k),E.q[k]?E.q[k].b+'%':'')],['Packet Tracer-labs',lk,k=>{const L=s.ex.labs.find(x=>'lab:'+x.id===k);return chip(k,L.t,E.lab[L.id]?E.lab[L.id].b+'%':'')}]].forEach(([name,keys,mkChip])=>{
+  const g=el('div','cgroup'),h=el('div','cghead');h.append(el('h3',null,name),toggleAll(keys,'Alle '+name.toLowerCase()));g.appendChild(h);const r=el('div','chips');keys.forEach(k=>r.appendChild(mkChip(k)));g.appendChild(r);box.appendChild(g)});
+ pk.appendChild(box);w.appendChild(pk);
+ // lijst van de gekozen modules en labs
+ const lp=el('div','tpanel exlist');
+ if(!cur.length)lp.appendChild(el('p','tnote','Kies hierboven één of meer modules of labs. Studeren = na elke vraag uitleg. Examen = zoals het echte examen, de uitslag pas op het einde. De vragen zijn zelf geschreven op basis van je samenvatting, geen officiële Cisco-vragen.'));
+ cur.filter(k=>mk.includes(k)).forEach(k=>{const o=E.q[k],r=el('div','exrow'+(o?(o.b>=pass?' ok':' no'):''));const t=el('div');t.append(el('b',null,mnum(k)+' · '+mname(k)),el('span',null,s.ex.quiz[k].length+' vragen'+(GEN[k]?' + 5 rekenvragen':'')));
+  const sc=el('div','exsc');sc.textContent=o?'beste '+o.b+'% · laatst '+o.l+'%':'nog niet gedaan';r.append(t,sc);lp.appendChild(r)});
+ cur.filter(k=>lk.includes(k)).forEach(k=>{const L=s.ex.labs.find(x=>'lab:'+x.id===k),o=E.lab[L.id],r=el('div','exrow lab'+(o?(o.b>=pass?' ok':' no'):''));const t=el('div');t.append(el('b',null,'Lab · '+L.t),el('span',null,L.s.length+' commando\'s · '+L.i));
+  const sc=el('div','exsc');sc.textContent=o?'beste '+o.b+'%':'nog niet gedaan';r.append(t,sc);lp.appendChild(r)});
+ w.appendChild(lp);
+ actions(cur,mk,lk);sideOverview()}
+function actions(cur,mk,lk){const a=$('exacts');a.innerHTML='';const hasM=cur.some(k=>mk.includes(k)),has=cur.length>0;
+ const st=btn('pri big','Studeren',startStudy);st.disabled=!has;const exb=btn('big','Examen',()=>startFinal());exb.disabled=!hasM;if(!hasM&&has)exb.title='Kies minstens één module';
+ const o=el('div','exset');const sizes=[20,40,60,0];let size=+(localStorage.getItem('dse-exsize')||40);
+ const sz=el('div','seg');sizes.forEach(n=>{const b=el('button','dur',n?String(n):'Alle');b.type='button';b.title=n?n+' vragen':'Alle vragen';b.setAttribute('aria-pressed',String(n===size));b.onclick=()=>{localStorage.setItem('dse-exsize',n);sz.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};sz.appendChild(b)});
+ const tl=el('label','fchk');const cb=el('input');cb.type='checkbox';cb.checked=localStorage.getItem('dse-extime')==='1';cb.onchange=()=>localStorage.setItem('dse-extime',cb.checked?'1':'0');tl.append(cb,' Tijdslimiet');
+ o.append(el('span','exl','Examen:'),sz,tl);a.append(st,exb,o)}
+function sideOverview(){const s=$('side');s.innerHTML='';const E=ex(),sub=C.sub(),pass=sub.ex.pass;s.appendChild(el('h2',null,'Voortgang'));
+ const ks=Object.keys(sub.ex.quiz),ok=ks.filter(k=>E.q[k]&&E.q[k].b>=pass);
  s.appendChild(C.barRow('Modules geslaagd',ok.length,ks.length));
  const ls=sub.ex.labs,lok=ls.filter(L=>E.lab[L.id]&&E.lab[L.id].b>=pass);s.appendChild(C.barRow('Labs geslaagd',lok.length,ls.length));
- if(E.f.length){const l=E.f[E.f.length-1];s.appendChild(el('p',null,'Laatste eindexamen: '+l.p+'% ('+(l.p>=pass?'geslaagd':'niet geslaagd')+').'))}
- const weak=done.filter(k=>E.q[k].b<pass);if(weak.length)s.appendChild(el('p',null,'Nog oefenen: '+weak.map(mnum).join(', ')+'.'));
- else if(!done.length)s.appendChild(el('p',null,'Begin met een module of meteen met het eindexamen.'))}
+ if(E.f.length){s.appendChild(el('h3','exh3','Laatste examens'));const h=el('div','exhist');E.f.slice(-4).reverse().forEach(r=>{const d=el('div','exh '+(r.p>=pass?'ok':'no'));d.append(el('b',null,r.p+'%'),el('span',null,r.r+'/'+r.n+' · '+new Date(r.t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'})));h.appendChild(d)});s.appendChild(h)}
+ const weak=ks.filter(k=>E.q[k]&&E.q[k].b<pass);if(weak.length)s.appendChild(el('p',null,'Nog oefenen: '+weak.map(k=>k).join(', ')+'.'));
+ s.appendChild(el('p','keyhint','Geslaagd vanaf '+pass+'%.'))}
 
 /* ---------- quiz en examen ---------- */
-function startQuiz(k,only){let qs=only?only.map(q=>Object.assign({},q,q.type==='mc'?{opts:shuf(q.opts)}:{})):fromData(k);
- if(!only&&GEN[k])for(let i=0;i<5;i++)qs.push(gen(k));
- run({kind:'q',key:k,title:mnum(k)+' · '+mname(k),qs:shuf(qs),fb:true})}
-function startFinal(n,timed){const s=C.sub(),pool=[];Object.keys(s.ex.quiz).forEach(k=>pool.push(...fromData(k)));
- const gn=Math.round(n*.15),base=shuf(pool).slice(0,n-gn);const gk=Object.keys(GEN);for(let i=0;i<gn;i++)base.push(gen(gk[i%gk.length]));
- run({kind:'f',key:'final',title:'Eindexamen',qs:shuf(base),fb:false,end:timed?Date.now()+n*60000:0})}
+let Q=[]; // labs die nog volgen na de quiz
+function selMods(){const s=C.sub();return sel().filter(k=>s.ex.quiz[k])}
+function selLabs(){const s=C.sub();return sel().filter(k=>k.startsWith('lab:')).map(k=>s.ex.labs.find(L=>'lab:'+L.id===k)).filter(Boolean)}
+function startStudy(){const ms=selMods();Q=selLabs();if(ms.length){let qs=[];ms.forEach(k=>{qs=qs.concat(fromData(k));if(GEN[k])for(let i=0;i<5;i++)qs.push(gen(k))});
+  run({kind:'q',key:ms.join(','),title:ms.length===1?mnum(ms[0])+' · '+mname(ms[0]):'Studeren · '+ms.length+' modules',qs:shuf(qs),fb:true})}
+ else nextLab()}
+function nextLab(){const L=Q.shift();if(L)startLab(L);else overview()}
+function startQuiz(k){Q=[];run({kind:'q',key:k,title:mnum(k),qs:shuf(fromData(k).concat(GEN[k]?[0,1,2,3,4].map(()=>gen(k)):[])),fb:true})}
+function startFinal(){Q=[];const ms=selMods();if(!ms.length)return;const pool=[];ms.forEach(k=>pool.push(...fromData(k)));
+ const want=+(localStorage.getItem('dse-exsize')||40),gk=ms.filter(k=>GEN[k]);let n=want||pool.length+gk.length*3;
+ const gn=gk.length?Math.max(1,Math.round(n*.15)):0;n=Math.min(n,pool.length+gn);const base=shuf(pool).slice(0,n-gn);for(let i=0;i<gn;i++)base.push(gen(gk[i%gk.length]));
+ const timed=localStorage.getItem('dse-extime')==='1';run({kind:'f',key:'final',title:'Examen',qs:shuf(base),fb:false,end:timed?Date.now()+base.length*60000:0})}
 function run(o){R=Object.assign(o,{i:0,ans:[],st:null,sel:new Set()});C.running(true);if(window.DSE_FOCUS)DSE_FOCUS.auto();draw()}
 function cur(){return R.qs[R.i]}
 function draw(){const w=$('v-ex');w.innerHTML='';const c=el('div','card exq');const x=cur();
@@ -120,18 +132,19 @@ function flash(t){const n=document.querySelector('.exq .tnote')||el('p','tnote')
 function result(why){if(!R)return;C.running('done');const ok=R.ans.filter(a=>a.ok).length,n=R.qs.length,p=pct(ok,n),pass=C.sub().ex.pass;
  const by={};R.ans.forEach(a=>{const b=by[a.x.m]=by[a.x.m]||[0,0];b[1]++;if(a.ok)b[0]++});
  R.qs.slice(R.ans.length).forEach(x=>{const b=by[x.m]=by[x.m]||[0,0];b[1]++});
- if(R.kind==='f')record('f','final',p,{r:ok,n,by});else if(R.kind==='q')record('q',R.key,p);
+ if(R.kind==='f')record('f','final',p,{r:ok,n,by,m:selMods()});
+ if(R.kind==='q'||R.kind==='f')Object.keys(by).forEach(k=>{if(by[k][1]>=3||R.kind==='q')record('q',k,pct(...by[k]))});
  const w=$('v-ex');w.innerHTML='';const c=el('div','card exres');
  const top=el('div','done');top.append(el('div','tick '+(p>=pass?'':'bad'),p>=pass?'✓':'✗'),el('div','big',p+'%'),el('p',null,(why==='time'?'De tijd is om. ':'')+ok+' van '+n+' juist · '+(p>=pass?'Geslaagd!':'Niet geslaagd, je hebt '+pass+'% nodig.')));c.appendChild(top);
- if(R.kind==='f'){const bm=el('div','exby');bm.appendChild(el('h3',null,'Per module'));Object.keys(by).sort((a,b)=>+a.slice(1)-+b.slice(1)).forEach(k=>{const r=C.barRow(mnum(k)+' · '+mname(k),by[k][0],by[k][1]);if(pct(...by[k])<pass)r.classList.add('weak');bm.appendChild(r)});c.appendChild(bm)}
+ if(Object.keys(by).length>1){const bm=el('div','exby');bm.appendChild(el('h3',null,'Per module'));Object.keys(by).sort((a,b)=>+a.slice(1)-+b.slice(1)).forEach(k=>{const r=C.barRow(mnum(k)+' · '+mname(k),by[k][0],by[k][1]);if(pct(...by[k])<pass)r.classList.add('weak');bm.appendChild(r)});c.appendChild(bm)}
  const wrong=R.ans.filter(a=>!a.ok);
  if(wrong.length){const wl=el('div','exwrong');wl.appendChild(el('h3',null,'Fout of overgeslagen ('+wrong.length+')'));wrong.forEach(a=>{const r=el('div','exw');r.appendChild(el('div','exwq',a.x.q));
   const yours=a.skip?'(overgeslagen)':a.x.type==='mc'?[...a.pick].map(i=>a.x.opts[i].t).join(' + ')||'(niets)':a.v||'(niets)';
   const right=a.x.type==='mc'?a.x.opts.filter(t=>t.ok).map(t=>t.t).join(' + '):a.x.a;
   r.append(el('div','yt','Jij: '+yours),el('div','rt','Juist: '+right));if(a.x.e)r.appendChild(el('div','exwe',a.x.e));wl.appendChild(r)});c.appendChild(wl)}
  const a=el('div','acts');const kind=R.kind,key=R.key,qs=R.qs;
- if(wrong.length)a.appendChild(btn('pri','Fouten opnieuw oefenen',()=>{run({kind:'x',key,title:'Fouten',qs:shuf(wrong.map(w=>w.x.type==='mc'?Object.assign({},w.x,{opts:shuf(w.x.opts)}):(w.x.id.includes(':g')?gen(w.x.m):w.x))),fb:true})}));
- const wasEnd=!!R.end;a.appendChild(btn(wrong.length?'':'pri','Opnieuw',()=>kind==='f'?startFinal(qs.length,wasEnd):kind==='q'?startQuiz(key):run({kind:'x',key,title:'Fouten',qs:shuf(qs),fb:true})));a.appendChild(btn('','Terug naar het overzicht',overview));
+ if(wrong.length)a.appendChild(btn(Q.length?'':'pri','Fouten opnieuw oefenen',()=>{run({kind:'x',key,title:'Fouten',qs:shuf(wrong.map(w=>w.x.type==='mc'?Object.assign({},w.x,{opts:shuf(w.x.opts)}):(w.x.id.includes(':g')?gen(w.x.m):w.x))),fb:true})}));
+ const wasEnd=!!R.end;if(Q.length)a.prepend(btn('pri','Verder: lab '+Q[0].t,nextLab));a.appendChild(btn(wrong.length||Q.length?'':'pri','Opnieuw',()=>kind==='f'?startFinal():kind==='q'?startStudy():run({kind:'x',key,title:'Fouten',qs:shuf(qs),fb:true})));a.appendChild(btn('','Terug naar het overzicht',()=>{Q=[];overview()}));
  c.appendChild(a);w.appendChild(c);w.scrollIntoView({behavior:'smooth',block:'start'});
  const keep=R;R=Object.assign({},keep,{over:true});sideResult(p,ok,n)}
 function sideRun(){const s=$('side');s.innerHTML='';s.appendChild(el('h2',null,R.title));
@@ -183,7 +196,7 @@ function lresult(){C.running('done');const ok=R.ans.filter(a=>a.ok).length,n=R.a
  const w=$('v-ex');w.innerHTML='';const c=el('div','card exres');const top=el('div','done');
  top.append(el('div','tick '+(p>=pass?'':'bad'),p>=pass?'✓':'✗'),el('div','big',p+'%'),el('p',null,ok+' van '+n+' stappen in één keer juist · '+(p>=pass?'Geslaagd!':'Nog eens proberen.')));c.appendChild(top);
  const sum=el('div','exwrong');sum.appendChild(el('h3',null,'Alle commando\'s'));R.ans.forEach(a=>{const r=el('div','exw '+(a.ok?'good':''));r.append(el('div','exwq',a.x.q),el('div','rt mono',a.x.a));if(!a.ok&&a.v)r.appendChild(el('div','yt','Jij (na '+(a.tries+1)+' pogingen): '+a.v));sum.appendChild(r)});c.appendChild(sum);
- const L=R.L,acts=el('div','acts');acts.append(btn('pri','Opnieuw',()=>startLab(L)),btn('','Terug naar het overzicht',overview));c.appendChild(acts);w.appendChild(c);R=Object.assign({},R,{over:true});
+ const L=R.L,acts=el('div','acts');if(Q.length)acts.appendChild(btn('pri','Verder: lab '+Q[0].t,nextLab));acts.append(btn(Q.length?'':'pri','Opnieuw',()=>startLab(L)),btn('','Terug naar het overzicht',()=>{Q=[];overview()}));c.appendChild(acts);w.appendChild(c);R=Object.assign({},R,{over:true});
  const s=$('side');s.innerHTML='';s.appendChild(el('h2',null,'Resultaat'));s.appendChild(C.barRow('In één keer juist',ok,n))}
 function sideLab(){const s=$('side');s.innerHTML='';s.appendChild(el('h2',null,'Lab'));s.appendChild(C.barRow('Stappen',R.i,R.L.s.length));s.appendChild(C.barRow('In één keer juist',R.ans.filter(a=>a.ok).length,R.ans.length||0));
  s.appendChild(el('p','keyhint','Enter uitvoeren · Tab weet ik niet · Esc stoppen'));s.appendChild(el('p','keyhint','Na 1 fout krijg je een tip, na 3 fouten het antwoord.'))}
@@ -195,7 +208,7 @@ document.addEventListener('keydown',e=>{if(!R||R.over||$('v-ex').hidden||!$('sdl
  const tg=e.target.tagName;if(tg==='INPUT')return;
  if(R.kind!=='lab'){const x=cur();if(!R.st&&x.type==='mc'&&/^[1-9]$/.test(e.key)&&x.opts[+e.key-1]){e.preventDefault();choose(+e.key-1)}
   else if(e.key==='Enter'&&(tg!=='BUTTON')){e.preventDefault();if(R.st)next();else if(x.multi)submit()}}});
-function stop(){clearInterval(tmr);tmr=null;overview()}
+function stop(){clearInterval(tmr);tmr=null;Q=[];overview()}
 
 window.DSE_OEF={open(ctx){C=ctx;overview()},stop,refresh(){if(!R||R.over)overview()},busy:()=>!!R&&!R.over};
 }
