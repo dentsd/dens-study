@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -36,19 +36,17 @@
    <div class="home" id="subjects"></div>
   </section>
   <section id="v-tuin" hidden><div id="tuin"></div></section>
-  <section class="pick" id="pick" hidden>
+  <div class="stage" id="stage" hidden>
+  <div class="lcol">
+   <section class="pick" id="pick" hidden>
    <div class="pickhead"><h2>Kies je lessen</h2><span class="tnote" id="picknote"></span></div>
    <div class="chips" id="chips"></div>
   </section>
-  <div class="stage" id="stage" hidden>
    <section id="v-terms" hidden>
     <div class="tpanel">
      <div class="tbar">
       <input id="t-search" type="search" placeholder="Zoek een term" autocomplete="off" aria-label="Zoek een term">
       <button class="btn" id="t-hide" aria-pressed="false">Uitleg verbergen</button>
-      <button class="btn pri" id="t-learn">Studeren</button>
-      <button class="btn" id="t-exam">Examen</button>
-      <button class="btn ico" id="t-set" aria-label="Instellingen" title="Instellingen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
      </div>
      <p class="tnote" id="t-note"></p>
      <div id="t-list"></div>
@@ -71,22 +69,26 @@
      <div class="acts"><button class="btn pri" id="scheck">Controleer</button><button class="btn" id="snext">Nieuw adres</button></div>
     </div>
    </section>
+  </div>
+  <div class="rcol" id="rcol">
+   <div class="sacts" id="sacts">
+      <button class="btn pri big" id="t-learn">Studeren</button>
+      <button class="btn big" id="t-exam">Examen</button>
+      <button class="btn ico" id="t-set" aria-label="Instellingen" title="Instellingen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+   </div>
    <aside class="side" id="side"></aside>
+  </div>
   </div>
  </div>
 </main>
 <aside class="fpanel" id="fpanel" hidden aria-label="Focus-sessie">
- <div class="fhead"><h2>Focus-sessie</h2><button class="btn ico2" type="button" id="fp-close" aria-label="Sluiten">✕</button></div>
+ <div class="fhead"><h2>Focus</h2><button class="btn ico2" type="button" id="fp-close" aria-label="Sluiten">✕</button></div>
  <div class="fp-hero"><div class="fp-prev" id="fp-prev"></div><div><span class="fp-k">Hier groeit</span><b id="fp-tier"></b><span id="fp-min"></span></div></div>
- <h3>Hoe lang wil je focussen?</h3>
  <div class="durs" id="fp-durs"></div>
- <input type="range" id="fp-range" min="5" max="120" step="5" aria-label="Eigen duur in minuten">
+ <input type="range" id="fp-range" min="5" max="300" step="5" aria-label="Eigen duur in minuten">
  <div class="ftoggles"><label class="fchk"><input type="checkbox" id="fp-brk"> <span id="fp-brkl">Pauze erna</span></label><label class="fchk"><input type="checkbox" id="fp-snd"> Geluidje</label></div>
  <button class="btn pri fp-start" type="button" id="fp-start">Start focus</button>
- <p class="tnote" id="fp-today"></p>
- <h3>Langer focussen = grotere boom</h3>
- <div class="tiers" id="fp-tiers"></div>
- <a class="btn fp-gl" id="fp-garden" href="#tuin">Bekijk je tuin →</a>
+ <div class="fp-foot"><span class="tnote" id="fp-today"></span><a class="fp-gl" id="fp-garden" href="#tuin">Mijn bos →</a></div>
 </aside>
 <div class="fwid" id="fwid" hidden>
  <div class="fw-art"><svg class="fw-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="fw-track"/><circle cx="50" cy="50" r="46" id="fw-ring" class="fw-bar"/></svg><div class="fw-tree" id="fw-tree" title="Groter"></div></div>
@@ -121,12 +123,12 @@
  </div>
 </div>
 <!-- Vakken: één bestand per vak. Nieuw vak? Kopieer subjects/_voorbeeld.js, pas het aan en voeg hier een regel toe. -->
-<script src="js/config.js?v=10"></script>
-<script src="js/sync.js?v=10"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/sync.js?v=11"></script>
 <script>window.DSE_SUBJECTS=[];</script>
-<script src="subjects/netwerken.js?v=10"></script>
-<script src="subjects/itessentials.js?v=10"></script>
-<script src="js/focus.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="subjects/netwerken.js?v=11"></script>
+<script src="subjects/itessentials.js?v=11"></script>
+<script src="js/focus.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>

@@ -29,7 +29,7 @@ function loadState(id){
  return d}
 const unitsOf=s=>Object.keys(s.terms||{});
 const unitName=(s,k)=>(s.units&&s.units[k])||k;
-const termsOf=s=>{const T=[];unitsOf(s).forEach(k=>s.terms[k].forEach((sec,si)=>sec[1].forEach(t=>T.push({id:'T:'+k+':'+hash(t[0]),k,si,q:t[0],a:t[1]}))));return T};
+const termsOf=s=>{const T=[];unitsOf(s).forEach(k=>s.terms[k].forEach((sec,si)=>sec[1].forEach(t=>T.push({id:t[2]||('T:'+k+':'+hash(t[0])),k,si,q:t[0],a:t[1]}))));return T};
 /* afkortingen: zelfde vorm als termen. q = voluit (wat je typt), a = de afkorting (wat je ziet), d = korte uitleg */
 const abbrData=s=>{if(!s.abbr)return null;if(!s._ab){s._ab={};for(const k in s.abbr)s._ab[k]=[['Afkortingen',s.abbr[k].map(x=>[x[1],x[0],x[2]||''])]]}return s._ab};
 const abbrOf=s=>{const D=abbrData(s),T=[];if(!D)return T;for(const k in D)D[k].forEach((sec,si)=>sec[1].forEach(t=>T.push({id:'A:'+k+':'+hash(t[1]+'|'+t[0]),k,si,q:t[0],a:t[1],d:t[2]})));return T};
@@ -64,8 +64,8 @@ const strict=c=>(sub.strict||[]).includes(c.k);
 
 /* ---------- router: # = start, #cisco = vak ---------- */
 function route(){const id=location.hash.slice(1);$('v-tuin').hidden=true;if(id==='tuin'){gardenView();return}const s=SUBJ.find(x=>x.id===id);if(s)openSubject(s);else home()}
-function gardenView(){sub=null;setHue(SITE_HUE);document.title="Mijn tuin · Den's study environment";
- $('crumb').hidden=false;$('modes').innerHTML='';$('stat').textContent='';$('subjname').textContent='Mijn tuin';
+function gardenView(){sub=null;setHue(SITE_HUE);document.title="Mijn bos · Den's study environment";
+ $('crumb').hidden=false;$('modes').innerHTML='';$('stat').textContent='';$('subjname').textContent='Mijn bos';
  ['pick','stage','home'].forEach(i=>$(i).hidden=true);$('v-tuin').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.renderGarden($('tuin'))}
 window.addEventListener('hashchange',route);
 
@@ -75,14 +75,15 @@ function home(){
  ['pick','stage'].forEach(i=>$(i).hidden=true);$('home').hidden=false;
  const w=$('subjects');w.innerHTML='';
  if(!SUBJ.length){w.appendChild(el('p','tnote','Nog geen vakken. Voeg een bestand toe in de map subjects (zie README).'));return}
+ if(window.DSE_FOCUS){const g=el('a','subj tuinc');g.href='#tuin';g.style.setProperty('--h',140);const art=el('div','tc-art');art.innerHTML=DSE_FOCUS.treeSVG('eik',1,false,'mijn-tuin');
+  const tx=el('div');tx.append(el('h2',null,'Mijn bos'),el('span','num','Elke focus-sessie plant een boom in je bos. '),el('span','num tc-tot',fmtMin(DSE_FOCUS.total())+' gestudeerd in totaal'));g.append(art,tx);w.appendChild(g)}
  SUBJ.forEach(s=>{const st=loadState(s.id),t=termsOf(s);const n=t.filter(c=>(st.box[c.id]||0)>=2).length;
   const b=el('button','subj');b.type='button';b.style.setProperty('--h',hueOf(s));
   b.append(el('h2',null,s.name));if(s.full)b.appendChild(el('span','num',s.full));
   const u=unitsOf(s).length,ab=abbrOf(s);b.appendChild(el('span','num',t.length+' termen'+(ab.length?' · '+ab.length+' afkortingen':'')+' · '+u+(u===1?' les':' lessen')));
   b.appendChild(barRow('Termen gekend',n,t.length));if(ab.length)b.appendChild(barRow('Afkortingen gekend',ab.filter(c=>(st.box[c.id]||0)>=2).length,ab.length));
   b.onclick=()=>{location.hash=s.id};w.appendChild(b)});
- if(window.DSE_FOCUS){const g=el('a','subj tuinc');g.href='#tuin';g.style.setProperty('--h',140);const art=el('div','tc-art');art.innerHTML=DSE_FOCUS.treeSVG('boom',1,false);
-  const tx=el('div');tx.append(el('h2',null,'Mijn tuin'),el('span','num','Elke focus-sessie plant iets in je tuin.'),el('span','num tc-tot',fmtMin(DSE_FOCUS.total())+' gestudeerd in totaal'));g.append(art,tx);w.appendChild(g)}
+
 }
 const fmtMin=min=>{const h=Math.floor(min/60),m=Math.round(min%60);return h?h+' u '+m+' min':m+' min'};
 function openSubject(s){
@@ -95,8 +96,8 @@ function openSubject(s){
 }
 function setTab(m){tab=m;if(m!=='subnet'){mode=m;D=AB()?abbrData(sub):sub.terms;TALL=AB()?abbrOf(sub):termsOf(sub);if(S.tab!==m){S.tab=m;try{localStorage.setItem(keyOf(sub.id),JSON.stringify(S))}catch(e){}}stat();$('t-search').value='';thide=false;trev={}}
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===m)));
- if(m==='subnet'){$('pick').hidden=true;['v-terms','v-card'].forEach(i=>$(i).hidden=true);$('v-sub').hidden=false;$('side').hidden=true;sp=null;snew()}
- else{$('v-sub').hidden=true;$('side').hidden=false;showList()}}
+ if(m==='subnet'){$('pick').hidden=true;['v-terms','v-card'].forEach(i=>$(i).hidden=true);$('v-sub').hidden=false;$('rcol').hidden=true;sp=null;snew()}
+ else{$('v-sub').hidden=true;$('rcol').hidden=false;showList()}}
 
 /* ---------- kop, lessen kiezen, zijpaneel ---------- */
 function stat(){const w=$('stat');w.innerHTML='';w.append(el('b',null,TALL.filter(known).length+'/'+TALL.length),' '+nn(2)+' gekend')}
@@ -136,7 +137,7 @@ function side(){
 /* ---------- termenlijst ---------- */
 function hl(txt,q){const e=esc(txt);if(!q)return e;const i=txt.toLowerCase().indexOf(q);if(i<0)return e;return esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+q.length))+'</mark>'+esc(txt.slice(i+q.length))}
 function showList(){
- view='list';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=false;$('v-terms').hidden=false;$('v-card').hidden=true;chips();side();
+ view='list';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=false;$('v-terms').hidden=false;$('v-card').hidden=true;$('sacts').hidden=false;chips();side();
  const q=$('t-search').value.trim().toLowerCase(),w=$('t-list');w.innerHTML='';const ks=selKeys();
  const w2=AB()?'Voluit':'Uitleg';$('t-hide').textContent=thide?w2+' tonen':w2+' verbergen';$('t-search').placeholder=AB()?'Zoek een afkorting':'Zoek een term';$('t-hide').setAttribute('aria-pressed',String(thide));
  $('t-learn').disabled=$('t-exam').disabled=!ks.length;
@@ -145,6 +146,7 @@ function showList(){
  $('t-note').textContent=NN(tl.length)+'. '+(thide?(AB()?'Bedenk waar ze voor staan en tik dan om het te tonen.':'Bedenk de uitleg zelf en tik dan om ze te tonen.'):(AB()?'Leer waar elke afkorting voor staat en klik dan op Studeren.':'Lees ze eerst door en klik dan op Studeren.'));
  let shown=0;
  ks.forEach(k=>{const u=el('div','tunit');const gn=(sub.groups||[]).find(g=>g[1].includes(k));u.appendChild(el('h2',null,(gn&&gn[0]==='Cisco'?'Cisco · ':'')+unitName(sub,k)));let any=false;
+  const G=(sub.goals||{})[k];if(G&&!q){const d=el('details','goals');const sm=el('summary');sm.append(el('span','gl','Doelstellingen'),el('span','gn',(G.l||[]).length+' punten'));d.appendChild(sm);if(G.i)d.appendChild(el('p','gi',G.i));const ul=el('ul');(G.l||[]).forEach(x=>ul.appendChild(el('li',null,x)));d.appendChild(ul);if(G.s)d.appendChild(el('p','gs','Bron: '+G.s));u.appendChild(d)}
   D[k].forEach((sec,si)=>{const rows=tl.filter(c=>c.k===k&&c.si===si&&(!q||c.q.toLowerCase().includes(q)||c.a.toLowerCase().includes(q)||(c.d||'').toLowerCase().includes(q)));if(!rows.length)return;any=true;
    const d=el('div','tsec'+(AB()?' abl':''));if(!AB())d.appendChild(el('h3',null,sec[0]));
    rows.forEach(c=>{shown++;const r=el('div','trow'),tt=el('div','tt');tt.innerHTML=hl(AB()?c.a:c.q,q);if(known(c))tt.appendChild(el('span','k','✓'));
@@ -162,7 +164,7 @@ const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[
 const dist=(a,b)=>{const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
   if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]};
-function variants(t){const v=new Set([t]);t.split(AB()?/\s\/\s/:/\s\/\s|,\s/).forEach(p=>v.add(p.trim()));
+function variants(t){const v=new Set([t]);t.split(/\s\/\s/).forEach(p=>v.add(p.trim()));
  [...v].forEach(p=>{const no=p.replace(/\s*\([^)]*\)/g,'').trim();if(no)v.add(no);(p.match(/\(([^)]*)\)/g)||[]).forEach(m=>{const inner=m.slice(1,-1);if(inner.length>1&&!/^\d+$/.test(inner))v.add(inner)})});
  return [...v].filter(x=>norm(x)).map(x=>({raw:x,n:norm(x),abbr:/^[A-Z0-9][A-Z0-9.\-\/]{1,6}$/.test(x.trim())}))}
 const allowed=n=>n.length<4?0:n.length<8?1:n.length<14?2:3;
@@ -195,7 +197,7 @@ function diffEl(t,a){const x=t.toLowerCase(),y=a.toLowerCase(),n=x.length,m=y.le
  const w=el('div','diff');w.append(row('Jij typte',A),row('Juist',B));return w}
 /* ---------- Studeren: eerst alle kies-kaarten, dan alle hints, dan alles uit je hoofd ---------- */
 let L=null; // {all, step, si, q, cur, ans, opts, tmr}
-function learnStart(){const tl=selTerms();if(!tl.length)return;view='learn';$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
+function learnStart(){const tl=selTerms();if(!tl.length)return;view='learn';$('sacts').hidden=true;$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
  if(!tl.some(c=>!known(c))){L=null;learnDone(true);return}
  L={all:tl,si:-1};nextStep(false)}
 /* volgende stap die nog werk heeft; tussen twee stappen een korte overgang die vanzelf doorgaat */
@@ -279,7 +281,7 @@ function typeBox(c,st,x,check,next,override){
 
 /* ---------- Examen: enkel de uitleg, alles uit je hoofd ---------- */
 let EX=null; // {q, cur, st, done, right, total, wrong:[]}
-function examStart(only){const tl=only||selTerms();if(!tl.length)return;view='exam';L=null;W=null;$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
+function examStart(only){const tl=only||selTerms();if(!tl.length)return;view='exam';$('sacts').hidden=true;L=null;W=null;$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
  EX={q:shuf(tl),cur:null,st:null,done:0,right:0,total:tl.length,wrong:[],typed:{}};enext()}
 function enext(){EX.cur=EX.q.shift()||null;EX.st=null;if(!EX.cur){eresult();return}edraw()}
 function edraw(){const c=$('card');c.className='card';c.innerHTML='';const x=EX.cur;
