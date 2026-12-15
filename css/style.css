@@ -39,7 +39,8 @@ h1{margin:0;font-size:clamp(24px,4.5vw,44px);line-height:1.05}
 .modes{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
 .modes button{flex:none;background:transparent;color:#d4e6df;border:0;border-radius:10px 10px 0 0;padding:12px 18px;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px}
 .modes button[aria-selected=true]{background:var(--bg);color:var(--ink)}
-button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button:focus-visible,.card:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
 main{padding:20px max(5vw,16px) 48px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px}
@@ -144,7 +145,7 @@ mark{background:var(--tint);color:var(--tink);border-radius:3px}
 .pill .u{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--lime)}
 .pill .dot.wait{background:#ffd166}.pill .dot.err{background:var(--coral)}
-.ibtn:focus-visible,.pill:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.ibtn:focus-visible,.pill:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:12px 0 0}
 .prog span{display:block;height:100%;background:var(--ok);transition:width .3s}
 .opt.term{font-weight:600}
