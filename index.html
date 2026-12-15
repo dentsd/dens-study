@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Den's study environment</title>
+<meta name="claude:search" content="Een persoonlijke studieomgeving met meerdere vakken. Per vak oefen je termen door ze te typen zoals in Quizlet, leer je hoofdstuk per hoofdstuk met flitskaarten, en herhaal je met een quiz. Werkt volledig offline en is te installeren als app. Een kaartenbak met één grote kaart op een gekleurde band per vak.">
+<meta name="theme-color" content="#00463c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <a class="back" id="crumb" href="#" hidden>← Alle vakken</a>
+    <h1><a class="brand" href="#">Den's study environment<small id="subjname"></small></a></h1>
+   </div>
+   <div class="stat"><span id="stat"></span><span class="offline" id="offline" hidden>offline</span><div class="acct" id="acct"></div></div>
+  </div>
+  <nav class="modes" id="modes" role="tablist"></nav>
+ </div>
+</header>
+<main>
+ <div class="wrap">
+  <section id="home" hidden>
+   <div class="home" id="subjects"></div>
+   <p class="homenote">Je voortgang wordt bewaard in deze browser, en in de database als je ingelogd bent. Alles werkt ook zonder internet.</p>
+   <details class="xfer" id="xfer">
+    <summary>Voortgang overzetten met een code</summary>
+    <p>Zonder account je voortgang meenemen naar een ander toestel of een andere website: kopieer hier de code en plak ze daar. Je voortgang wordt samengevoegd, er gaat niets verloren.</p>
+    <div class="acts"><button class="btn pri" id="x-copy">Kopieer mijn code</button><button class="btn" id="x-load">Code plakken en laden</button></div>
+    <label for="x-code">Voortgangscode</label>
+    <textarea id="x-code" rows="3" spellcheck="false" placeholder="Plak hier een code die begint met DSE1:"></textarea>
+    <p class="tnote" id="x-msg" aria-live="polite"></p>
+   </details>
+  </section>
+  <div class="chips" id="chips" hidden></div>
+  <div class="stage" id="stage" hidden>
+   <section id="v-terms" hidden>
+    <div class="tpanel">
+     <div class="tbar">
+      <input id="t-search" type="search" placeholder="Zoek een term" autocomplete="off" aria-label="Zoek een term">
+      <button class="btn" id="t-hide" aria-pressed="false">Uitleg verbergen</button>
+      <button class="btn pri" id="t-write">Oefenen: typ de term</button>
+     </div>
+     <p class="tnote" id="t-note"></p>
+     <div id="t-list"></div>
+    </div>
+   </section>
+   <section id="v-card" hidden>
+    <div class="card" id="card" tabindex="0" aria-live="polite"></div>
+    <div class="rate" id="rate" hidden>
+     <button class="btn again" id="r0">Opnieuw<small>wist het niet · 1</small></button>
+     <button class="btn" id="r1">Twijfel<small>half · 2</small></button>
+     <button class="btn good" id="r2">Gekend<small>zeker · 3</small></button>
+    </div>
+   </section>
+   <section id="v-quiz" hidden><div class="card" id="qcard"></div></section>
+   <section id="v-sub" hidden>
+    <div class="card">
+     <div class="cmeta"><span>Bereken voor dit adres</span><span class="num" id="sscore"></span></div>
+     <div class="big" id="sip"></div>
+     <div class="grid5">
+      <div><label for="f-net">Netwerkadres</label><input id="f-net" inputmode="decimal" autocomplete="off"><div class="sol" id="s-net"></div></div>
+      <div><label for="f-first">Eerste host</label><input id="f-first" inputmode="decimal" autocomplete="off"><div class="sol" id="s-first"></div></div>
+      <div><label for="f-last">Laatste host</label><input id="f-last" inputmode="decimal" autocomplete="off"><div class="sol" id="s-last"></div></div>
+      <div><label for="f-bc">Broadcastadres</label><input id="f-bc" inputmode="decimal" autocomplete="off"><div class="sol" id="s-bc"></div></div>
+      <div><label for="f-hosts">Aantal hosts</label><input id="f-hosts" inputmode="numeric" autocomplete="off"><div class="sol" id="s-hosts"></div></div>
+      <div><label for="f-mask">Subnetmasker</label><input id="f-mask" inputmode="decimal" autocomplete="off"><div class="sol" id="s-mask"></div></div>
+     </div>
+     <div class="expl" id="sexpl" hidden></div>
+     <div class="acts"><button class="btn pri" id="scheck">Controleer</button><button class="btn" id="snext">Nieuw adres</button></div>
+    </div>
+   </section>
+   <aside class="side" id="side"></aside>
+  </div>
+ </div>
+</main>
+<div class="dlg" id="dlg" hidden>
+ <form class="dlgbox" id="l-form" role="dialog" aria-modal="true" aria-labelledby="l-title">
+  <h2 id="l-title">Inloggen</h2>
+  <p>Log in met je gebruikersnaam en wachtwoord. Je voortgang staat dan in de database en is op je gsm, pc en Mac dezelfde. Studeren zonder internet blijft gewoon werken.</p>
+  <label for="l-user">Gebruikersnaam</label><input id="l-user" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+  <label for="l-pw">Wachtwoord</label><input id="l-pw" type="password" autocomplete="current-password" minlength="6" required>
+  <p class="tnote" id="l-msg" aria-live="polite"></p>
+  <div class="acts"><button class="btn pri" type="submit">Inloggen</button><button class="btn" type="button" id="l-new">Nieuw account</button><button class="btn" type="button" id="l-close">Sluiten</button></div>
+ </form>
+</div>
+<!-- Vakken: één bestand per vak. Nieuw vak? Kopieer subjects/_voorbeeld.js, pas het aan en voeg hier een regel toe. -->
+<script src="js/config.js"></script>
+<script src="js/sync.js"></script>
+<script>window.DSE_SUBJECTS=[];</script>
+<script src="subjects/netwerken.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
