@@ -21,7 +21,7 @@ function merge(a,b){if(!a)return b;if(!b)return a;
  const n=(a._t||0)>=(b._t||0)?a:b,o=n===a?b:a,out=JSON.parse(JSON.stringify(n));
  out.box=Object.assign({},o.box||{},n.box||{});for(const k in (o.box||{}))out.box[k]=Math.max(o.box[k]||0,(n.box||{})[k]||0);
  out.seen=Object.assign({},o.seen||{},n.seen||{});
- out.tmc=Object.assign({},o.tmc||{},n.tmc||{});
+ out.st=Object.assign({},o.st||{});for(const k in (n.st||{}))out.st[k]=Object.assign({},out.st[k]||{},n.st[k]);delete out.tmc;
  ['quiz','sub'].forEach(k=>{const x=n[k]||[0,0],y=o[k]||[0,0];out[k]=x[1]>=y[1]?x:y});
  out._t=Math.max(a._t||0,b._t||0);return out}
 

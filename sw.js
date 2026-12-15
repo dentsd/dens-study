@@ -1,10 +1,10 @@
 /* Offline-cache voor Den's study environment.
    Elke pagina en elk bestand dat je één keer online opent, wordt bewaard en werkt daarna offline.
    Met internet haalt de site altijd eerst de nieuwste versie; zonder internet gebruikt ze de bewaarde kopie. */
-const CACHE='dse-v5';
+const CACHE='dse-v6';
 const CORE=['./','index.html','css/style.css','js/config.js','js/sync.js','js/app.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png',
  'fonts/inter-latin-400-normal.woff2','fonts/inter-latin-500-normal.woff2','fonts/inter-latin-600-normal.woff2',
- 'fonts/inter-tight-latin-600-normal.woff2','fonts/inter-tight-latin-700-normal.woff2','subjects/netwerken.js'];
+ 'fonts/inter-tight-latin-600-normal.woff2','fonts/inter-tight-latin-700-normal.woff2','subjects/netwerken.js','subjects/cisco.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
