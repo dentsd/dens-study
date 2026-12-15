@@ -88,12 +88,19 @@ function stat(){const w=$('stat');w.innerHTML='';w.append(el('b',null,TALL.filte
 function barRow(label,n,tot){const r=el('div','row');r.append(el('span',null,label),el('span','num',n+'/'+tot));const b=el('div','bar'),x=el('span');x.style.width=(tot?100*n/tot:0)+'%';b.appendChild(x);r.appendChild(b);return r}
 function chips(){
  const w=$('chips');w.innerHTML='';const all=unitsOf(sub),sel=selKeys();
- const a=el('button','chip all',sel.length===all.length?'Alles uit':'Alles');a.type='button';a.setAttribute('aria-pressed',String(sel.length===all.length));
- a.onclick=()=>{S.sel=sel.length===all.length?[]:all.slice();save();showList()};w.appendChild(a);
- all.forEach(k=>{const tl=TALL.filter(c=>c.k===k),n=tl.filter(known).length;
+ const setSel=ks=>{S.sel=all.filter(k=>ks.includes(k));save();showList()};
+ const toggleAll=(keys,label)=>{const on=keys.every(k=>sel.includes(k));const a=el('button','chip all',on?label+' uit':label);a.type='button';a.setAttribute('aria-pressed',String(on));
+  a.onclick=()=>setSel(on?sel.filter(k=>!keys.includes(k)):sel.concat(keys));return a};
+ const chip=k=>{const tl=TALL.filter(c=>c.k===k),n=tl.filter(known).length;
   const b=el('button','chip');b.type='button';b.setAttribute('aria-pressed',String(sel.includes(k)));
   b.append(el('span','ck',sel.includes(k)?'✓':''),unitName(sub,k),el('span','cn',n+'/'+tl.length));
-  b.onclick=()=>{S.sel=sel.includes(k)?sel.filter(x=>x!==k):all.filter(x=>x===k||sel.includes(x));save();showList()};w.appendChild(b)});
+  b.onclick=()=>setSel(sel.includes(k)?sel.filter(x=>x!==k):sel.concat(k));return b};
+ const groups=(sub.groups||[]).map(g=>[g[0],g[1].filter(k=>all.includes(k))]).filter(g=>g[1].length);
+ const rest=all.filter(k=>!groups.some(g=>g[1].includes(k)));if(rest.length)groups.push([groups.length?'Overige':'',rest]);
+ if(groups.length>1){w.className='chips grouped';w.appendChild(toggleAll(all,'Alles'));
+  groups.forEach(([name,keys])=>{const g=el('div','cgroup');const h=el('div','cghead');h.append(el('h3',null,name),toggleAll(keys,'Alle '+name));g.appendChild(h);
+   const r=el('div','chips');keys.forEach(k=>r.appendChild(chip(k)));g.appendChild(r);w.appendChild(g)})}
+ else{w.className='chips';w.appendChild(toggleAll(all,'Alles'));all.forEach(k=>w.appendChild(chip(k)))}
  const n=selTerms().length;$('picknote').textContent=sel.length?(sel.length===1?'1 les':sel.length+' lessen')+' gekozen · '+n+' termen':'Tik op één of meer lessen';
 }
 function pipe(cur){const p=el('div','pipe');steps().forEach((k,i)=>{const s=el('span','ps'+(k===cur?' on':''));s.append(el('i',null,String(i+1)),STEPS[k]);p.appendChild(s)});return p}
@@ -122,7 +129,7 @@ function showList(){
  const tl=selTerms();
  $('t-note').textContent=tl.length+' termen. '+(thide?'Bedenk de uitleg zelf en tik dan om ze te tonen.':'Lees ze eerst door en klik dan op Studeren.');
  let shown=0;
- ks.forEach(k=>{const u=el('div','tunit');u.appendChild(el('h2',null,unitName(sub,k)));let any=false;
+ ks.forEach(k=>{const u=el('div','tunit');const gn=(sub.groups||[]).find(g=>g[1].includes(k));u.appendChild(el('h2',null,(gn&&gn[0]==='Cisco'?'Cisco · ':'')+unitName(sub,k)));let any=false;
   sub.terms[k].forEach((sec,si)=>{const rows=tl.filter(c=>c.k===k&&c.si===si&&(!q||c.q.toLowerCase().includes(q)||c.a.toLowerCase().includes(q)));if(!rows.length)return;any=true;
    const d=el('div','tsec');d.appendChild(el('h3',null,sec[0]));
    rows.forEach(c=>{shown++;const r=el('div','trow'),tt=el('div','tt');tt.innerHTML=hl(c.q,q);if(known(c))tt.appendChild(el('span','k','✓'));

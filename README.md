@@ -7,6 +7,6 @@ Een studieomgeving met meerdere vakken. Per vak:
 - **Examen**: enkel de uitleg, jij typt de term uit je hoofd; fouten komen terug bij Studeren.
 - Extra tools per vak, zoals de **Subnet-trainer** bij Netwerken.
 
-Vakken: **Netwerken** en **Cisco** (voorbereiding op het Cisco-programma, gemaakt uit de Cisco-samenvatting en de cheat sheet).
+Vak: **Netwerken**, met de lessen en een groep **Cisco** (gemaakt uit de Cisco-samenvatting en de cheat sheet).
 
 Alles werkt zonder internet. Je voortgang wordt bewaard in de browser waarin je studeert.
