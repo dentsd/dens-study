@@ -317,14 +317,6 @@ const on=()=>{$('offline').hidden=navigator.onLine};window.addEventListener('onl
 /* na synchronisatie: scherm bijwerken zonder je oefening te onderbreken */
 window.DSE_REFRESH=()=>{if(!sub){home();return}const n=loadState(sub.id);Object.keys(n).forEach(k=>{if(k!=='les'&&k!=='tles'&&k!=='sel')S[k]=n[k]});stat();side()};
 
-/* voortgang overzetten met een code */
-if(SY){
- $('x-copy').onclick=async()=>{const code=SY.exportCode();$('x-code').value=code;
-  try{await navigator.clipboard.writeText(code);$('x-msg').textContent='Code gekopieerd. Plak hem op je andere toestel of website.'}
-  catch(e){$('x-code').select();$('x-msg').textContent='Kopiëren lukte niet automatisch. Selecteer de code hieronder en kopieer ze zelf.'}};
- $('x-load').onclick=()=>{try{const n=SY.importCode($('x-code').value);$('x-msg').textContent='Voortgang van '+n+(n===1?' vak':' vakken')+' samengevoegd. Er gaat niets verloren: per kaart blijft het beste resultaat.';$('x-code').value='';home()}
-  catch(e){$('x-msg').textContent=e.message}};
- SY.wire();
-}else $('xfer').hidden=true;
+if(SY)SY.wire();
 route();
 }
