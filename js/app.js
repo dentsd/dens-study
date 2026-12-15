@@ -75,8 +75,8 @@ function home(){
  ['pick','stage'].forEach(i=>$(i).hidden=true);$('home').hidden=false;
  const w=$('subjects');w.innerHTML='';
  if(!SUBJ.length){w.appendChild(el('p','tnote','Nog geen vakken. Voeg een bestand toe in de map subjects (zie README).'));return}
- if(window.DSE_FOCUS){const g=el('a','subj tuinc');g.href='#tuin';g.style.setProperty('--h',140);const art=el('div','tc-art');art.innerHTML=DSE_FOCUS.treeSVG('eik',1,false,'mijn-tuin');
-  const tx=el('div');tx.append(el('h2',null,'Mijn bos'),el('span','num','Elke focus-sessie plant een boom in je bos. '),el('span','num tc-tot',fmtMin(DSE_FOCUS.total())+' gestudeerd in totaal'));g.append(art,tx);w.appendChild(g)}
+ if(window.DSE_FOCUS){const g=el('a','subj tuinc');g.href='#tuin';g.style.setProperty('--h',140);const art=el('div','tc-forest');art.innerHTML=DSE_FOCUS.forestSVG(DSE_FOCUS.items(),document.documentElement.dataset.theme!=='light').replace('viewBox="0 0 1200 520"','viewBox="240 150 720 340"');
+  const tx=el('div','tc-txt');tx.append(el('h2',null,'Mijn bos'),el('span','num tc-tot',fmtMin(DSE_FOCUS.total())+' gestudeerd'));g.append(art,tx);w.appendChild(g)}
  SUBJ.forEach(s=>{const st=loadState(s.id),t=termsOf(s);const n=t.filter(c=>(st.box[c.id]||0)>=2).length;
   const b=el('button','subj');b.type='button';b.style.setProperty('--h',hueOf(s));
   b.append(el('h2',null,s.name));if(s.full)b.appendChild(el('span','num',s.full));
@@ -113,11 +113,11 @@ function chips(){
   b.onclick=()=>setSel(sel.includes(k)?sel.filter(x=>x!==k):sel.concat(k));return b};
  const groups=(sub.groups||[]).map(g=>[g[0],g[1].filter(k=>all.includes(k))]).filter(g=>g[1].length);
  const rest=all.filter(k=>!groups.some(g=>g[1].includes(k)));if(rest.length)groups.push([groups.length?'Overige':'',rest]);
- if(groups.length>1){w.className='chips grouped';w.appendChild(toggleAll(all,'Alles'));
+ if(groups.length>1){w.className='chips grouped';
   groups.forEach(([name,keys])=>{const g=el('div','cgroup');const h=el('div','cghead');h.append(el('h3',null,name),toggleAll(keys,'Alle '+name));g.appendChild(h);
    const r=el('div','chips');keys.forEach(k=>r.appendChild(chip(k)));g.appendChild(r);w.appendChild(g)})}
- else{w.className='chips';w.appendChild(toggleAll(all,'Alles'));all.forEach(k=>w.appendChild(chip(k)))}
- const n=selTerms().length;$('picknote').textContent=sel.length?(sel.length===1?'1 les':sel.length+' lessen')+' gekozen · '+NN(n):'Tik op één of meer lessen';
+ else{w.className='chips';all.forEach(k=>w.appendChild(chip(k)))}
+ $('pickall').innerHTML='';$('pickall').appendChild(toggleAll(all,'Alles'));const n=selTerms().length;$('picknote').textContent=sel.length?(sel.length===1?'1 les':sel.length+' lessen')+' gekozen · '+NN(n):'';
 }
 function pipe(cur){const p=el('div','pipe');steps().forEach((k,i)=>{const s=el('span','ps'+(k===cur?' on':''));s.append(el('i',null,String(i+1)),STEPS[k]);p.appendChild(s)});return p}
 function side(){
@@ -125,7 +125,6 @@ function side(){
  if(view==='exam'&&EX){s.appendChild(el('h2',null,'Examen'));s.appendChild(el('p',null,'Enkel de uitleg, geen hints. Fouten tellen niet mee als gekend en komen terug bij Studeren.'));
   s.appendChild(barRow('Beantwoord',EX.done,EX.total));s.appendChild(barRow('Juist',EX.right,EX.done||0));return}
  s.appendChild(el('h2',null,view==='learn'?'Studeren':'Voortgang'));
- s.appendChild(el('p',null,'Eerst doe je stap 1 voor alle gekozen '+nn(2)+', dan stap 2, dan stap 3. De volgorde pas je aan via Instellingen.'));
  s.appendChild(pipe(view==='learn'&&L?L.step:null));
  if(!tl.length){s.appendChild(el('p',null,'Kies eerst één of meer lessen.'));return}
  steps().forEach(k=>s.appendChild(barRow(STEPS[k],tl.filter(c=>doneStep(c,k)).length,tl.length)));

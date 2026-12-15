@@ -399,3 +399,14 @@ body.has-fw main{padding-bottom:180px}body.has-fw.fw-small main{padding-bottom:9
 .keyhint{font-size:12.5px;color:var(--mute);margin-top:8px}
 @media(max-width:760px){.sstop{order:-1;position:sticky;top:8px;z-index:5}}
 .rhy{grid-template-columns:repeat(4,1fr)}.rhy .gtile b{font-size:20px;margin:4px 0 2px}@media(max-width:600px){.rhy{grid-template-columns:1fr 1fr}}
+/* ---------- v14 ---------- */
+.pickhead{align-items:center}
+#pickall .chip{margin:0}
+.slast{font:500 12px Inter,sans-serif;opacity:.75;margin-left:2px}
+.tuinc{flex-direction:column!important;align-items:stretch!important;padding:0!important;overflow:hidden;gap:0!important}
+.tc-forest{height:150px;position:relative}.tc-forest svg{display:block;width:100%;height:100%}
+.tc-txt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 18px 14px;flex-wrap:wrap}
+.tc-txt h2{margin:0}
+.fw-lab[hidden]{display:none}
+.fwid.idle .fw-time{color:var(--mute)}
+.tuinc{border-left-width:1px!important}

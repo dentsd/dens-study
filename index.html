@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 <header class="top">
@@ -39,7 +39,7 @@
   <div class="stage" id="stage" hidden>
   <div class="lcol">
    <section class="pick" id="pick" hidden>
-   <div class="pickhead"><h2>Kies je lessen</h2><span class="tnote" id="picknote"></span></div>
+   <div class="pickhead"><h2>Kies je lessen</h2><span id="pickall"></span><span class="tnote" id="picknote"></span></div>
    <div class="chips" id="chips"></div>
   </section>
    <section id="v-terms" hidden>
@@ -123,16 +123,17 @@
   <h2 id="a-title">Account</h2>
   <p>Ingelogd als <b id="a-user"></b>. Je voortgang staat in de database en is op al je toestellen dezelfde.</p>
   <p class="tnote" id="a-stat" aria-live="polite"></p>
+  <p class="tnote" id="a-last"></p>
   <div class="acts"><button class="btn pri" type="button" id="a-sync">Nu synchroniseren</button><button class="btn" type="button" id="a-out">Uitloggen</button><button class="btn" type="button" id="a-close">Sluiten</button></div>
  </div>
 </div>
 <!-- Vakken: één bestand per vak. Nieuw vak? Kopieer subjects/_voorbeeld.js, pas het aan en voeg hier een regel toe. -->
-<script src="js/config.js?v=13"></script>
-<script src="js/sync.js?v=13"></script>
+<script src="js/config.js?v=14"></script>
+<script src="js/sync.js?v=14"></script>
 <script>window.DSE_SUBJECTS=[];</script>
-<script src="subjects/netwerken.js?v=13"></script>
-<script src="subjects/itessentials.js?v=13"></script>
-<script src="js/focus.js?v=13"></script>
-<script src="js/app.js?v=13"></script>
+<script src="subjects/netwerken.js?v=14"></script>
+<script src="subjects/itessentials.js?v=14"></script>
+<script src="js/focus.js?v=14"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

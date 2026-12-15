@@ -50,12 +50,12 @@ async function pull(){
   await push()}
  catch(e){setStatus('Sync mislukt: '+e.message)}}
 async function push(){
- if(!enabled||!ses||busy)return;if(!dirty.size){setStatus('Gesynchroniseerd');return}
+ if(!enabled||!ses||busy)return;if(!dirty.size){synced();return}
  if(!navigator.onLine){setStatus('Offline, sync later');return}
  if(!await fresh())return;busy=true;
  try{const ids=[...dirty],body=ids.map(id=>({user_id:ses.id,subject:id,data:get('dse:'+id,{}),updated_at:new Date().toISOString()}));
   await api('/rest/v1/progress?on_conflict=user_id,subject',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});
-  ids.forEach(i=>dirty.delete(i));put(DK,[...dirty]);setStatus('Gesynchroniseerd')}
+  ids.forEach(i=>dirty.delete(i));put(DK,[...dirty]);synced()}
  catch(e){setStatus('Sync mislukt: '+e.message)}
  finally{busy=false}}
 function changed(id){dirty.add(id);put(DK,[...dirty]);if(!enabled||!ses)return;setStatus('Nog niet gesynchroniseerd');clearTimeout(timer);timer=setTimeout(push,3000)}
@@ -72,15 +72,19 @@ async function login(user,pw,newAcc){const email=toMail(user);
 function logout(){if(ses&&navigator.onLine)api('/auth/v1/logout',{method:'POST'}).catch(()=>{});ses=null;localStorage.removeItem(SK);setStatus('');ui()}
 
 /* knoppen en venster */
-function setStatus(s){status=s;dot();const e=$('a-stat');if(e)e.textContent=s}
-function dot(){const d=$('sdot');if(!d)return;d.className='dot'+(/mislukt/i.test(status)?' err':/^synchron|niet|bezig|offline/i.test(status)?' wait':'');d.parentNode.title=status||''}
+function synced(){put('dse-lastsync',Date.now());setStatus('Gesynchroniseerd')}
+function lastTxt(){const t=get('dse-lastsync',0);if(!t)return 'nog nooit';const d=new Date(t),now=new Date(),hm=d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});
+ if(d.toDateString()===now.toDateString())return hm;const y=new Date(now);y.setDate(y.getDate()-1);if(d.toDateString()===y.toDateString())return 'gisteren '+hm;return d.toLocaleDateString('nl-BE',{day:'numeric',month:'short'})+' '+hm}
+function showLast(){const e=$('slast');if(e)e.textContent=lastTxt();const f=$('a-last');if(f)f.textContent='Laatst gesynchroniseerd: '+lastTxt()}
+function setStatus(s){status=s;dot();showLast();const e=$('a-stat');if(e)e.textContent=s}
+function dot(){const d=$('sdot');if(!d)return;d.className='dot'+(/mislukt/i.test(status)?' err':/^synchron|niet|bezig|offline/i.test(status)?' wait':'');d.parentNode.title=(status?status+' · ':'')+'laatst gesynchroniseerd: '+lastTxt()}
 function ui(){const a=$('acct');if(!a)return;a.innerHTML='';
  if(!enabled)return;
- if(ses){const b=el('button','pill');b.type='button';const d=el('span','dot');d.id='sdot';b.append(d,el('span','u',ses.user||userOf(ses.email)));b.setAttribute('aria-label','Account: '+(ses.user||userOf(ses.email)));b.onclick=openAcc;a.appendChild(b);dot()}
+ if(ses){const b=el('button','pill');b.type='button';const d=el('span','dot');d.id='sdot';const sl=el('span','slast');sl.id='slast';b.append(d,el('span','u',ses.user||userOf(ses.email)),sl);b.setAttribute('aria-label','Account: '+(ses.user||userOf(ses.email)));b.onclick=openAcc;a.appendChild(b);dot();showLast()}
  else{const b=el('button','pill','Inloggen');b.type='button';b.onclick=openDlg;a.appendChild(b)}}
 function openDlg(){$('dlg').hidden=false;$('l-msg').textContent='';$('l-user').focus()}
 function closeDlg(){$('dlg').hidden=true;$('adlg')&&($('adlg').hidden=true)}
-function openAcc(){$('a-user').textContent=ses?(ses.user||userOf(ses.email)):'';$('a-stat').textContent=status||'';$('adlg').hidden=false;$('a-close').focus()}
+function openAcc(){$('a-user').textContent=ses?(ses.user||userOf(ses.email)):'';$('a-stat').textContent=status||'';showLast();$('adlg').hidden=false;$('a-close').focus()}
 function wire(){
  if(!$('dlg'))return;
  $('l-close').onclick=closeDlg;['dlg','adlg'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i)closeDlg()}));
@@ -96,7 +100,7 @@ function wire(){
   catch(e){const m=e.message;$('l-msg').textContent=/already|registered|exists/i.test(m)?'Deze gebruikersnaam bestaat al. Kies een andere, of log in.':/invalid login|credentials/i.test(m)?'Gebruikersnaam of wachtwoord klopt niet.':/email.*invalid|invalid.*email/i.test(m)?'Supabase weigert het domein '+DOMAIN+'. Pas loginDomain aan in js/config.js (zie README).':/not confirmed/i.test(m)?'Zet in Supabase "Confirm email" uit (zie README).':m}};
  $('l-form').addEventListener('submit',e=>{e.preventDefault();go(false)});
  $('l-new').onclick=()=>go(true);
- ui();pull()}
+ ui();pull();setInterval(showLast,30000)}
 
 /* voortgangscode: alles kopiëren of plakken, zonder account */
 function exportCode(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('dse:'))o[k.slice(4)]=get(k,{})}

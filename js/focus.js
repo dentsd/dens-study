@@ -73,7 +73,7 @@ function plant(tier,p,wilt,seed){
  return {defs,svg:`<g class="sway">${back}${br}${fr}${fruit}</g>`,sp};
 }
 function treeSVG(tier,p,wilt,seed){const P=plant(tier,p,wilt,seed||'preview'),id='g'+(uid++);
- return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${P.defs}<radialGradient id="${id}"><stop offset="0" stop-color="${wilt?'#8d9370':'#5fbf6e'}"/><stop offset="1" stop-color="${wilt?'#5f6448':'#2f8a45'}" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="178" rx="64" ry="11" fill="url(#${id})"/><ellipse cx="100" cy="178" rx="26" ry="4" fill="#000" opacity=".22"/>${P.svg}</svg>`}
+ return `<svg viewBox="-20 -36 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${P.defs}<radialGradient id="${id}"><stop offset="0" stop-color="${wilt?'#8d9370':'#5fbf6e'}"/><stop offset="1" stop-color="${wilt?'#5f6448':'#2f8a45'}" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="178" rx="64" ry="11" fill="url(#${id})"/><ellipse cx="100" cy="178" rx="26" ry="4" fill="#000" opacity=".22"/>${P.svg}</svg>`}
 
 /* ---------- tuin (per account) ---------- */
 function garden(){let g=get(GK,null);
@@ -173,7 +173,7 @@ function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.h
  const om=open()?elapsed()/60000:F.m,T=tierOf(om),p=F.phase==='focus'?prog():1,key=[F.phase,T.id,Math.round(p*200),small,F.seed].join();
  if(key!==lastKey){$('fw-tree').innerHTML=treeSVG(T.id,F.phase==='focus'?(open()?(nextTier(om)?.25+.75*p:1):p):1,false,F.seed);lastKey=key}
  $('fw-time').textContent=F.phase==='done'?'✓':shown();
- $('fw-lab').textContent=F.phase==='focus'?(F.idle?'Inactief: 2 min teruggezet. Typ of beweeg om verder te gaan.':(F.paused?'Gepauzeerd · ':'')+(open()?'Studeertijd · ':'')+T.name+' groeit'):F.phase==='break'?'Pauze · even rusten':F.after==='brk'?'Pauze voorbij':T.name+' geplant! +'+fmtH(F.m);
+ $('fw-lab').hidden=!(F.idle||F.phase!=='focus');w.title=F.idle?'Inactief: 2 min teruggezet':'';$('fw-lab').textContent=F.phase==='focus'?(F.idle?'Inactief':(F.paused?'Gepauzeerd · ':'')+(open()?'Studeertijd · ':'')+T.name+' groeit'):F.phase==='break'?'Pauze · even rusten':F.after==='brk'?'Pauze voorbij':T.name+' geplant! +'+fmtH(F.m);
  $('fw-pause').hidden=!(F.phase==='focus'||F.phase==='break')||F.idle;$('fw-pause').textContent=F.paused?'Hervat':'Pauze';
  $('fw-stop').hidden=F.phase==='done';$('fw-stop').textContent=F.phase==='break'?'Overslaan':open()?'Stop en plant':stopArm?'Zeker? Hij sterft uit':'Stop';$('fw-stop').classList.toggle('warn',stopArm);
  $('fw-again').hidden=F.phase!=='done';$('fw-close').hidden=F.phase!=='done';
@@ -267,6 +267,6 @@ function wire(){
  if(F.phase==='focus'&&!open()&&!F.paused&&Date.now()>=F.endAt){addTree(F.m,true,{p:F.m,h:new Date(F.start).getHours()});F.phase='done';save()}
  if(F.phase==='break'&&Date.now()>=F.endAt){F.phase='done';save()}
  draw()}
-window.DSE_FOCUS={treeSVG,renderGarden,TIERS,forestSVG,openPanel,auto,rec,total:()=>garden().items.filter(x=>x.ok).reduce((n,x)=>n+x.m,0)};
+window.DSE_FOCUS={items:()=>garden().items,treeSVG,renderGarden,TIERS,forestSVG,openPanel,auto,rec,total:()=>garden().items.filter(x=>x.ok).reduce((n,x)=>n+x.m,0)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 }
