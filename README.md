@@ -7,6 +7,6 @@ Een studieomgeving met meerdere vakken. Per vak:
 - **Examen**: enkel de uitleg, jij typt de term uit je hoofd; fouten komen terug bij Studeren.
 - Extra tools per vak, zoals de **Subnet-trainer** bij Netwerken.
 
-Vak: **Netwerken**, met de lessen en een groep **Cisco** (gemaakt uit de Cisco-samenvatting en de cheat sheet).
+Vakken: **Netwerken** (lessen + een groep **Cisco**, uit de Cisco-samenvatting en de cheat sheet) en **IT Essentials** (de 8 hoofdstukken van de PXL-cursus + Git- en CLI-commando's).
 
 Alles werkt zonder internet. Je voortgang wordt bewaard in de browser waarin je studeert.
