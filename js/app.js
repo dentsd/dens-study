@@ -65,13 +65,13 @@ const strict=c=>(sub.strict||[]).includes(c.k);
 /* ---------- router: # = start, #cisco = vak ---------- */
 function route(){const id=location.hash.slice(1);$('v-tuin').hidden=true;if(id==='tuin'){gardenView();return}const s=SUBJ.find(x=>x.id===id);if(s)openSubject(s);else home()}
 function gardenView(){sub=null;setHue(SITE_HUE);document.title="Mijn bos · Den's study environment";
- $('crumb').hidden=false;$('modes').innerHTML='';$('stat').textContent='';$('subjname').textContent='Mijn bos';
+ $('crumb').hidden=false;$('modes').innerHTML='';$('stat').textContent='';$('brandt').textContent='Mijn bos';$('subjname').textContent='';
  ['pick','stage','home'].forEach(i=>$(i).hidden=true);$('v-tuin').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.renderGarden($('tuin'))}
 window.addEventListener('hashchange',route);
 
 function home(){
  sub=null;setHue(SITE_HUE);document.title="Den's study environment";
- $('crumb').hidden=true;$('modes').innerHTML='';$('stat').textContent='';$('subjname').textContent='';
+ $('crumb').hidden=true;$('modes').innerHTML='';$('stat').textContent='';$('brandt').textContent="Den's study environment";$('subjname').textContent='';
  ['pick','stage'].forEach(i=>$(i).hidden=true);$('home').hidden=false;
  const w=$('subjects');w.innerHTML='';
  if(!SUBJ.length){w.appendChild(el('p','tnote','Nog geen vakken. Voeg een bestand toe in de map subjects (zie README).'));return}
@@ -88,7 +88,7 @@ function home(){
 const fmtMin=min=>{const h=Math.floor(min/60),m=Math.round(min%60);return h?h+' u '+m+' min':m+' min'};
 function openSubject(s){
  sub=s;S=loadState(s.id);setHue(hueOf(s));document.title=s.name+" · Den's study environment";
- $('home').hidden=true;$('v-tuin').hidden=true;$('crumb').hidden=false;$('subjname').textContent=s.name+(s.full?' · '+s.full:'');$('stage').hidden=false;
+ $('home').hidden=true;$('v-tuin').hidden=true;$('crumb').hidden=false;$('brandt').textContent=s.name;$('subjname').textContent=s.full||'';$('stage').hidden=false;
  const nav=$('modes');nav.innerHTML='';
  const tabs=[];if(s.abbr)tabs.push(['abbr','Afkortingen']);tabs.push(['termen','Termen']);if((s.tools||[]).includes('subnet'))tabs.push(['subnet','Extra: subnet-trainer']);
  if(tabs.length>1)tabs.forEach(([m,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('role','tab');b.dataset.m=m;b.onclick=()=>setTab(m);nav.appendChild(b)});
@@ -137,7 +137,7 @@ function side(){
 /* ---------- termenlijst ---------- */
 function hl(txt,q){const e=esc(txt);if(!q)return e;const i=txt.toLowerCase().indexOf(q);if(i<0)return e;return esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+q.length))+'</mark>'+esc(txt.slice(i+q.length))}
 function showList(){
- view='list';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=false;$('v-terms').hidden=false;$('v-card').hidden=true;$('sacts').hidden=false;chips();side();
+ view='list';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=false;$('v-terms').hidden=false;$('v-card').hidden=true;$('sacts').hidden=false;$('sstop').hidden=true;chips();side();
  const q=$('t-search').value.trim().toLowerCase(),w=$('t-list');w.innerHTML='';const ks=selKeys();
  const w2=AB()?'Voluit':'Uitleg';$('t-hide').textContent=thide?w2+' tonen':w2+' verbergen';$('t-search').placeholder=AB()?'Zoek een afkorting':'Zoek een term';$('t-hide').setAttribute('aria-pressed',String(thide));
  $('t-learn').disabled=$('t-exam').disabled=!ks.length;
@@ -197,7 +197,7 @@ function diffEl(t,a){const x=t.toLowerCase(),y=a.toLowerCase(),n=x.length,m=y.le
  const w=el('div','diff');w.append(row('Jij typte',A),row('Juist',B));return w}
 /* ---------- Studeren: eerst alle kies-kaarten, dan alle hints, dan alles uit je hoofd ---------- */
 let L=null; // {all, step, si, q, cur, ans, opts, tmr}
-function learnStart(){const tl=selTerms();if(!tl.length)return;view='learn';$('sacts').hidden=true;$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
+function learnStart(){const tl=selTerms();if(!tl.length)return;view='learn';$('sacts').hidden=true;$('sstop').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.auto();$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
  if(!tl.some(c=>!known(c))){L=null;learnDone(true);return}
  L={all:tl,si:-1};nextStep(false)}
 /* volgende stap die nog werk heeft; tussen twee stappen een korte overgang die vanzelf doorgaat */
@@ -233,8 +233,8 @@ function kdraw(){const c=$('card');c.className='card';c.innerHTML='';const x=L.c
   if(pk)fb.appendChild(fbLine('Jij koos ',el('b',null,pk.q),': ',explainOther(pk)));
   if(AB()&&x.d)fb.appendChild(fbLine(el('b',null,x.a+': '),x.d));
   fb.appendChild(fbLine(el('span','soft','Deze komt straks terug.')));c.appendChild(fb);a.appendChild(btn('pri','Volgende (Enter)',knext))}
- else if(!L.ans)a.appendChild(btn('','Weet ik niet',()=>kpick('?')));
- a.appendChild(btn('','Stoppen',showList));c.appendChild(a);
+ else if(!L.ans)a.appendChild(btn('','Weet ik niet (Tab)',()=>kpick('?')));
+ c.appendChild(a);
  if(L.ans&&L.ans!==x.id)a.querySelector('.pri').focus({preventScroll:true})}
 function kpick(id){if(!L||!L.cur||L.ans)return;L.ans=id;const x=L.cur;
  if(id===x.id){markStep(x,'kies');save();stat();side();kdraw();setTimeout(()=>{if(L&&L.cur===x)knext()},650)}
@@ -263,7 +263,7 @@ function wcheck(v){const x=W.cur,r=judge(v,x.q,selTerms(),strict(x));W.st={inp:v
 function typeBox(c,st,x,check,next,override){
  const wrap=el('div','win'),lab=el('label',null,AB()?'Waar staat deze afkorting voor?':'Welke term is dit?'),inp=el('input');lab.htmlFor='w-in';inp.id='w-in';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocapitalize','off');inp.setAttribute('autocorrect','off');wrap.append(lab,inp);c.appendChild(wrap);
  const a=el('div','acts');
- if(!st){a.appendChild(btn('pri','Controleer (Enter)',()=>check(inp.value.trim())));a.appendChild(btn('','Weet ik niet',()=>check('')))}
+ if(!st){a.appendChild(btn('pri','Controleer (Enter)',()=>check(inp.value.trim())));a.appendChild(btn('','Weet ik niet (Tab)',()=>check('')))}
  else{inp.value=st.inp;inp.disabled=true;const fb=el('div','fb '+(st.ok?'ok':'no'));
   if(st.ok===2)fb.appendChild(fbLine(el('b',null,'Juist! '),x.q));
   else if(st.ok===1){fb.appendChild(fbLine(el('b',null,'Bijna, telt als juist. '),'Let op de schrijfwijze:'));const df=diffEl(st.inp,x.q);if(df)fb.appendChild(df)}
@@ -274,14 +274,14 @@ function typeBox(c,st,x,check,next,override){
   if(AB()&&x.d)fb.appendChild(fbLine(el('b',null,x.a+': '),x.d));
   c.appendChild(fb);a.appendChild(btn('pri','Volgende (Enter)',next));
   if(!st.ok&&st.inp&&override)a.appendChild(btn('','Ik had het juist',override))}
- a.appendChild(btn('','Stoppen',showList));c.appendChild(a);
+ c.appendChild(a);
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();st?next():check(inp.value.trim())}});
  if(st){const n=a.querySelector('.pri');n&&n.focus({preventScroll:true})}else inp.focus({preventScroll:true});
 }
 
 /* ---------- Examen: enkel de uitleg, alles uit je hoofd ---------- */
 let EX=null; // {q, cur, st, done, right, total, wrong:[]}
-function examStart(only){const tl=only||selTerms();if(!tl.length)return;view='exam';$('sacts').hidden=true;L=null;W=null;$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
+function examStart(only){const tl=only||selTerms();if(!tl.length)return;view='exam';$('sacts').hidden=true;$('sstop').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.auto();L=null;W=null;$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
  EX={q:shuf(tl),cur:null,st:null,done:0,right:0,total:tl.length,wrong:[],typed:{}};enext()}
 function enext(){EX.cur=EX.q.shift()||null;EX.st=null;if(!EX.cur){eresult();return}edraw()}
 function edraw(){const c=$('card');c.className='card';c.innerHTML='';const x=EX.cur;
@@ -337,7 +337,13 @@ $('scheck').onclick=scheck;$('snext').onclick=snew;
 document.querySelectorAll('#v-sub input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('sexpl').hidden?scheck():snew()}}));
 
 /* ---------- toetsen ---------- */
-document.addEventListener('keydown',e=>{if(!sub||!$('sdlg').hidden)return;const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||(tg==='BUTTON'&&e.key==='Enter'))return;
+document.addEventListener('keydown',e=>{if(!sub||!$('sdlg').hidden)return;
+ if(view!=='list'&&!$('v-card').hidden){
+  if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){let did=true;
+   if(view==='learn'&&L&&L.step==='kies'&&L.cur&&!L.ans)kpick('?');else if(W&&W.cur&&!W.st)wcheck('');else if(EX&&EX.cur&&!EX.st)echeck('');else did=false;
+   if(did){e.preventDefault();return}}
+  if(e.key==='Escape'&&$('fpanel').hidden&&$('sdlg').hidden){e.preventDefault();showList();return}}
+ const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||(tg==='BUTTON'&&e.key==='Enter'))return;
  if(view==='learn'&&L&&L.step==='kies'&&L.cur){if(!L.ans&&['1','2','3','4'].includes(e.key)&&L.opts[+e.key-1])kpick(L.opts[+e.key-1].id);else if(L.ans&&L.ans!==L.cur.id&&e.key==='Enter'){e.preventDefault();knext()}}
  else if(e.key==='Enter'&&W&&W.st){e.preventDefault();wnext()}
  else if(e.key==='Enter'&&EX&&EX.st){e.preventDefault();enext()}});
@@ -349,4 +355,5 @@ const on=()=>{$('offline').hidden=navigator.onLine};window.addEventListener('onl
 window.DSE_REFRESH=()=>{if(!sub||location.hash==='#tuin'){route();return}const n=loadState(sub.id);['box','st','sub','exam'].forEach(k=>{S[k]=n[k]});stat();if(view==='list')showList();else side()};
 if(SY)SY.wire();
 route();
+$('sstop').onclick=()=>showList();
 }

@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 <header class="top">
@@ -18,7 +18,7 @@
   <div class="bar1">
    <div class="lhead">
     <a class="back" id="crumb" href="#" hidden>← Alle vakken</a>
-    <h1><a class="brand" href="#">Den's study environment<small id="subjname"></small></a></h1>
+    <h1><a class="brand" href="#"><span id="brandt">Den's study environment</span><small id="subjname"></small></a></h1>
    </div>
    <div class="tr">
     <button class="ibtn" id="theme" type="button" aria-label="Lichte modus"><svg id="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg id="ic-moon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"/></svg></button>
@@ -76,7 +76,8 @@
       <button class="btn big" id="t-exam">Examen</button>
       <button class="btn ico" id="t-set" aria-label="Instellingen" title="Instellingen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
    </div>
-   <aside class="side" id="side"></aside>
+   <button class="btn sstop" type="button" id="sstop" hidden>Stoppen <kbd>Esc</kbd></button>
+     <aside class="side" id="side"></aside>
   </div>
   </div>
  </div>
@@ -86,7 +87,10 @@
  <div class="fp-hero"><div class="fp-prev" id="fp-prev"></div><div><span class="fp-k">Hier groeit</span><b id="fp-tier"></b><span id="fp-min"></span></div></div>
  <div class="durs" id="fp-durs"></div>
  <input type="range" id="fp-range" min="5" max="300" step="5" aria-label="Eigen duur in minuten">
- <div class="ftoggles"><label class="fchk"><input type="checkbox" id="fp-brk"> <span id="fp-brkl">Pauze erna</span></label><label class="fchk"><input type="checkbox" id="fp-snd"> Geluidje</label></div>
+ <div class="fp-lab">Pauze erna</div>
+ <div class="durs" id="fp-brks"></div>
+ <p class="fp-rec" id="fp-rec"></p>
+ <div class="ftoggles"><label class="fchk"><input type="checkbox" id="fp-snd"> Geluidje als het klaar is</label></div>
  <button class="btn pri fp-start" type="button" id="fp-start">Start focus</button>
  <div class="fp-foot"><span class="tnote" id="fp-today"></span><a class="fp-gl" id="fp-garden" href="#tuin">Mijn bos →</a></div>
 </aside>
@@ -123,12 +127,12 @@
  </div>
 </div>
 <!-- Vakken: één bestand per vak. Nieuw vak? Kopieer subjects/_voorbeeld.js, pas het aan en voeg hier een regel toe. -->
-<script src="js/config.js?v=11"></script>
-<script src="js/sync.js?v=11"></script>
+<script src="js/config.js?v=12"></script>
+<script src="js/sync.js?v=12"></script>
 <script>window.DSE_SUBJECTS=[];</script>
-<script src="subjects/netwerken.js?v=11"></script>
-<script src="subjects/itessentials.js?v=11"></script>
-<script src="js/focus.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script src="subjects/netwerken.js?v=12"></script>
+<script src="subjects/itessentials.js?v=12"></script>
+<script src="js/focus.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

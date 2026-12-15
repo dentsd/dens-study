@@ -79,63 +79,121 @@ function treeSVG(tier,p,wilt,seed){const P=plant(tier,p,wilt,seed||'preview'),id
 function garden(){let g=get(GK,null);
  if(!g){g={items:[],_t:0};const old=get('dse-garden',null);if(old)for(const d in old)(old[d]||[]).forEach((x,i)=>g.items.push({id:d+'-'+i,t:new Date(d+'T12:00').getTime(),m:x.m||25,ok:!!x.ok,tier:tierOf(x.m||25).id}))}
  g.items=g.items||[];return g}
-function addTree(m,ok){const g=garden();g.items.push({id:F.seed||Date.now().toString(36),t:Date.now(),m:Math.round(m),ok,tier:tierOf(F.m).id});g._t=Date.now();put(GK,g);
+function addTree(m,ok,extra){const g=garden();g.items.push(Object.assign({id:F.seed||Date.now().toString(36),t:Date.now(),m:Math.round(m),ok,tier:tierOf(ok?m:F.m).id},extra||{}));g._t=Date.now();put(GK,g);
  if(window.DSE_SYNC)window.DSE_SYNC.changed('_tuin')}
 const fmtH=min=>{min=Math.round(min);const h=Math.floor(min/60),m=min%60;return h?h+' u'+(m?' '+m+' min':''):m+' min'};
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
-/* ---------- toestand ---------- */
-let F=Object.assign({phase:'idle',endAt:0,left:0,paused:false,m:25,brkM:5,start:0,seed:''},get(KEY,{}));
-F.cfg=Object.assign({m:25,brk:true,sound:true,small:false,pos:null},F.cfg||{});
+/* ---------- toestand ----------
+   kind 'timer' = zelf gestart met een duur; kind 'open' = start vanzelf als je begint te oefenen en telt op.
+   Niets gedaan (typen, klikken, scrollen) voor 2 minuten = inactief: de klok pauzeert en zet die 2 minuten terug. */
+const IDLE=2*60000,IDLE_END=20*60000;
+let F=Object.assign({phase:'idle',kind:'timer',endAt:0,left:0,paused:false,idle:false,m:25,brkM:5,start:0,seed:'',acc:0,seg:0,lastAct:Date.now()},get(KEY,{}));
+F.cfg=Object.assign({m:25,brk:true,sound:true,small:false,pos:null,brkSel:null},F.cfg||{});
 if(!['idle','focus','break','done'].includes(F.phase))F.phase='idle';
 const save=()=>put(KEY,F);
+const open=()=>F.kind==='open'&&F.phase==='focus';
+const elapsed=()=>F.acc+(F.paused?0:Date.now()-F.seg);
 const msLeft=()=>F.paused?F.left:F.endAt-Date.now();
 const total=()=>(F.phase==='break'?F.brkM:F.m)*60000;
-const prog=()=>F.phase==='focus'?1-msLeft()/total():F.phase==='idle'?0:1;
+const nextTier=m=>TIERS.find(t=>t.min>m);
+function openProg(){const m=elapsed()/60000,T=tierOf(m),N=nextTier(m);return N?(m-T.min)/(N.min-T.min):1}
+const prog=()=>F.phase==='focus'?(open()?openProg():1-msLeft()/total()):F.phase==='idle'?0:1;
 const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const shown=()=>open()?fmt(elapsed()):fmt(msLeft());
 
 function chime(){if(!F.cfg.sound)return;try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,0.2,0.4].forEach((t,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=[587,740,880][i];g.gain.setValueAtTime(0.0001,A.currentTime+t);g.gain.exponentialRampToValueAtTime(0.18,A.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,A.currentTime+t+0.6);o.connect(g);g.connect(A.destination);o.start(A.currentTime+t);o.stop(A.currentTime+t+0.65)})}catch(e){}}
 function notify(t){try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification(t,{icon:'icons/icon-192.png'})}catch(e){}}
 
+/* ---------- jouw ritme: na 10 u zelf gestarte sessies leert hij wat per moment van de dag het best werkt ---------- */
+const LEARN_MIN=600;
+const PARTS=[['ochtend','s ochtends',5,12],['middag','s middags',12,17],['avond','s avonds',17,22],['nacht','s nachts',22,5]];
+const partOf=h=>PARTS.find(p=>p[2]<p[3]?h>=p[2]&&h<p[3]:h>=p[2]||h<p[3]);
+const defBrk=m=>m<=30?5:m<=90?10:15;
+const r5=n=>Math.max(5,Math.round(n/5)*5);
+const median=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0};
+function manual(){return garden().items.filter(x=>!x.auto&&x.p)}
+function learned(){return manual().reduce((n,x)=>n+x.m,0)>=LEARN_MIN}
+function bestFor(list){
+ if(list.length<3)return null;const by={};list.forEach(x=>{(by[x.p]=by[x.p]||[]).push(x)});
+ let m=0;Object.keys(by).forEach(p=>{const a=by[p],ok=a.filter(x=>x.ok).length;if(a.length>=2&&ok/a.length>=.75&&+p>m)m=+p});
+ if(!m)m=Math.max(10,r5(median(list.map(x=>x.m))));
+ const bs=list.filter(x=>x.b!=null).map(x=>x.b);const b=bs.length>=2?r5(median(bs)):defBrk(m);return {m,b,n:list.length}}
+function rec(h){h=h==null?new Date().getHours():h;const P=partOf(h);
+ if(!learned())return {learned:false,part:P,b:defBrk(F.cfg.m)};
+ const all=manual(),here=all.filter(x=>partOf(x.h!=null?x.h:new Date(x.t).getHours())===P);
+ const r=bestFor(here)||bestFor(all)||{m:F.cfg.m,b:defBrk(F.cfg.m)};return Object.assign({learned:true,part:P,own:here.length>=3},r)}
+const brkOf=()=>F.cfg.brkSel!=null?F.cfg.brkSel:rec().learned&&rec().m===F.cfg.m?rec().b:defBrk(F.cfg.m);
+
 function start(){if('Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}
- F.m=F.cfg.m;F.brkM=F.m<=30?5:F.m<=90?10:15;F.phase='focus';F.paused=false;F.after=null;F.start=Date.now();F.endAt=Date.now()+F.m*60000;F.seed=Date.now().toString(36)+Math.random().toString(36).slice(2,6);F.cfg.small=false;stopArm=false;save();closePanel();lastKey='';draw()}
-function pause(){if(F.phase==='idle'||F.phase==='done')return;if(F.paused){F.paused=false;F.endAt=Date.now()+F.left}else{F.paused=true;F.left=F.endAt-Date.now()}save();draw()}
+ if(open())finishOpen(true);
+ F.kind='timer';F.m=F.cfg.m;F.brkM=brkOf();F.phase='focus';F.paused=false;F.idle=false;F.after=null;F.start=Date.now();F.endAt=Date.now()+F.m*60000;F.seed=newSeed();F.cfg.small=false;F.lastAct=Date.now();stopArm=false;save();closePanel();lastKey='';draw()}
+const newSeed=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* vanzelf starten zodra je begint te oefenen */
+function auto(){act();if(F.phase==='focus'||F.phase==='break')return;
+ F.kind='open';F.phase='focus';F.paused=false;F.idle=false;F.after=null;F.start=Date.now();F.seg=Date.now();F.acc=0;F.seed=newSeed();F.lastAct=Date.now();stopArm=false;save();lastKey='';draw()}
+function finishOpen(quiet){F.acc=elapsed();F.paused=true;const min=F.acc/60000;F.m=Math.round(min);
+ if(min>=1){addTree(min,true,{auto:true});if(!quiet)chime()}
+ F.phase=min>=1&&!quiet?'done':'idle';F.kind='timer';F.after='open';save();draw()}
+function pause(){if(F.phase==='idle'||F.phase==='done')return;
+ if(open()){if(F.paused){F.paused=false;F.idle=false;F.seg=Date.now()}else{F.acc=elapsed();F.paused=true}save();draw();return}
+ if(F.paused){F.paused=false;F.idle=false;F.endAt=Date.now()+F.left}else{F.paused=true;F.left=F.endAt-Date.now()}save();draw()}
 let stopArm=false,armT=null;
-function stop(){if(F.phase==='focus'&&!stopArm&&prog()>0.03){stopArm=true;draw();clearTimeout(armT);armT=setTimeout(()=>{stopArm=false;draw()},4000);return}
- if(F.phase==='focus'&&prog()>0.03)addTree(F.m*prog(),false);F.phase='idle';F.paused=false;stopArm=false;save();draw()}
+function stop(){if(open()){finishOpen(false);return}
+ if(F.phase==='focus'&&!stopArm&&prog()>0.03){stopArm=true;draw();clearTimeout(armT);armT=setTimeout(()=>{stopArm=false;draw()},4000);return}
+ if(F.phase==='focus'&&prog()>0.03)addTree(F.m*prog(),false,{p:F.m,h:new Date(F.start).getHours()});F.phase='idle';F.paused=false;stopArm=false;save();draw()}
+function setBreak(b){const g=garden(),it=g.items.find(x=>x.id===F.seed);if(it){it.b=Math.round(b);g._t=Date.now();put(GK,g);if(window.DSE_SYNC)window.DSE_SYNC.changed('_tuin')}}
 function finish(){
- if(F.phase==='focus'){addTree(F.m,true);chime();notify(tierOf(F.m).name+' volgroeid! '+fmtH(F.m)+' gefocust.');
-  if(F.cfg.brk){F.phase='break';F.endAt=Date.now()+F.brkM*60000;F.paused=false}else F.phase='done'}
- else if(F.phase==='break'){chime();notify('Pauze voorbij');F.phase='done';F.after='brk'}
+ if(F.phase==='focus'){addTree(F.m,true,{p:F.m,h:new Date(F.start).getHours()});chime();notify(tierOf(F.m).name+' volgroeid! '+fmtH(F.m)+' gefocust.');
+  if(F.brkM>0){F.phase='break';F.endAt=Date.now()+F.brkM*60000;F.paused=false}else{setBreak(0);F.phase='done'}}
+ else if(F.phase==='break'){setBreak(F.brkM);chime();notify('Pauze voorbij');F.phase='done';F.after='brk'}
  save();draw()}
+
+/* ---------- inactief? ---------- */
+let saveT=0;
+function act(){F.lastAct=Date.now();if(F.idle&&F.phase==='focus'){F.idle=false;F.paused=false;if(open())F.seg=Date.now();else F.endAt=Date.now()+F.left;save();draw()}
+ else if(Date.now()-saveT>10000){saveT=Date.now();save()}}
+function idleCheck(){if(F.phase!=='focus')return;const now=Date.now();
+ if(F.idle&&open()&&now-F.lastAct>IDLE_END){finishOpen(true);return}
+ if(F.paused||now-F.lastAct<IDLE)return;
+ // terugzetten naar het moment van je laatste actie
+ if(open()){F.acc+=Math.max(0,F.lastAct-F.seg);F.paused=true}else{F.left=Math.min(F.m*60000,F.endAt-F.lastAct);F.paused=true}
+ F.idle=true;save();draw()}
 
 /* ---------- scherm ---------- */
 let lastKey='';
 function head(){const b=$('fbtn');if(!b)return;const run=F.phase==='focus'||F.phase==='break';
- b.classList.toggle('run',run);b.classList.toggle('brk',F.phase==='break');$('ftime').hidden=!run;$('ftime').textContent=run?fmt(msLeft()):'';
- const base=document.title.replace(/^[\d:]+ · (Focus|Pauze) · /,'');document.title=run&&!F.paused?fmt(msLeft())+' · '+(F.phase==='focus'?'Focus':'Pauze')+' · '+base:base}
+ b.classList.toggle('run',run);b.classList.toggle('brk',F.phase==='break');$('ftime').hidden=!run;$('ftime').textContent=run?shown():'';
+ const base=document.title.replace(/^[\d:]+ · (Focus|Pauze|Studeren) · /,'');document.title=run&&!F.paused?shown()+' · '+(F.phase==='break'?'Pauze':open()?'Studeren':'Focus')+' · '+base:base}
 function draw(){head();widget();if(!$('fpanel').hidden)panel()}
 function place(){const w=$('fwid');if(!F.cfg.pos||w.hidden)return;const r=w.getBoundingClientRect(),x=Math.min(Math.max(8,F.cfg.pos.x*innerWidth),innerWidth-r.width-8),y=Math.min(Math.max(8,F.cfg.pos.y*innerHeight),innerHeight-r.height-8);
  w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';w.style.bottom='auto'}
 function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;document.body.classList.toggle('has-fw',show&&!F.cfg.pos);document.body.classList.toggle('fw-small',show&&!!F.cfg.small);if(!show)return;
- const small=!!F.cfg.small;w.classList.toggle('small',small);w.classList.toggle('brk',F.phase==='break');
- const T=tierOf(F.m),p=F.phase==='focus'?prog():1,key=[F.phase,T.id,Math.round(p*200),small,F.seed].join();
- if(key!==lastKey){$('fw-tree').innerHTML=treeSVG(T.id,p,false,F.seed);lastKey=key}
- $('fw-time').textContent=F.phase==='done'?'✓':fmt(msLeft());
- $('fw-lab').textContent=F.phase==='focus'?(F.paused?'Gepauzeerd · ':'')+T.name+' groeit':F.phase==='break'?'Pauze · even rusten':F.after==='brk'?'Pauze voorbij':T.name+' geplant! +'+fmtH(F.m);
- $('fw-pause').hidden=!(F.phase==='focus'||F.phase==='break');$('fw-pause').textContent=F.paused?'Hervat':'Pauze';
- $('fw-stop').hidden=F.phase==='done';$('fw-stop').textContent=F.phase==='break'?'Overslaan':stopArm?'Zeker? Hij verwelkt':'Stop';$('fw-stop').classList.toggle('warn',stopArm);
+ const small=!!F.cfg.small;w.classList.toggle('small',small);w.classList.toggle('brk',F.phase==='break');w.classList.toggle('idle',!!F.idle);
+ const om=open()?elapsed()/60000:F.m,T=tierOf(om),p=F.phase==='focus'?prog():1,key=[F.phase,T.id,Math.round(p*200),small,F.seed].join();
+ if(key!==lastKey){$('fw-tree').innerHTML=treeSVG(T.id,F.phase==='focus'?(open()?(nextTier(om)?.25+.75*p:1):p):1,false,F.seed);lastKey=key}
+ $('fw-time').textContent=F.phase==='done'?'✓':shown();
+ $('fw-lab').textContent=F.phase==='focus'?(F.idle?'Inactief: 2 min teruggezet. Typ of beweeg om verder te gaan.':(F.paused?'Gepauzeerd · ':'')+(open()?'Studeertijd · ':'')+T.name+' groeit'):F.phase==='break'?'Pauze · even rusten':F.after==='brk'?'Pauze voorbij':T.name+' geplant! +'+fmtH(F.m);
+ $('fw-pause').hidden=!(F.phase==='focus'||F.phase==='break')||F.idle;$('fw-pause').textContent=F.paused?'Hervat':'Pauze';
+ $('fw-stop').hidden=F.phase==='done';$('fw-stop').textContent=F.phase==='break'?'Overslaan':open()?'Stop en plant':stopArm?'Zeker? Hij sterft uit':'Stop';$('fw-stop').classList.toggle('warn',stopArm);
  $('fw-again').hidden=F.phase!=='done';$('fw-close').hidden=F.phase!=='done';
  const ring=$('fw-ring');if(ring){const C=2*Math.PI*46;ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C*(1-(F.phase==='focus'?prog():F.phase==='break'?1-msLeft()/total():1))}
  place()}
-function panel(){
+const durLab=m=>m>=60&&m%60===0?(m/60)+' u':m>=60?fmtH(m).replace(' min','m'):m+' min';
+function panel(){const R=rec();
  const T=tierOf(F.cfg.m);$('fp-prev').innerHTML=treeSVG(T.id,1,false,'voorbeeld-'+T.id);$('fp-tier').textContent=T.name;$('fp-min').textContent=fmtH(F.cfg.m)+(F.cfg.m>=120?' · grootste boom':'');
- const ch=$('fp-durs');ch.innerHTML='';DURS.forEach(m=>{const b=el('button','dur');b.type='button';b.setAttribute('aria-pressed',String(F.cfg.m===m));b.textContent=m>=60&&m%60===0?(m/60)+' u':m>=60?fmtH(m).replace(' min','m'):m+' min';b.onclick=()=>{F.cfg.m=m;save();panel()};ch.appendChild(b)});
- $('fp-range').value=F.cfg.m;$('fp-brk').checked=!!F.cfg.brk;$('fp-brkl').textContent='Pauze erna ('+(F.cfg.m<=30?5:F.cfg.m<=90?10:15)+' min)';$('fp-snd').checked=!!F.cfg.sound;
+ const ch=$('fp-durs');ch.innerHTML='';const ds=DURS.slice();if(R.learned&&!ds.includes(R.m))ds.push(R.m);ds.sort((a,b)=>a-b);
+ ds.forEach(m=>{const b=el('button','dur'+(R.learned&&R.m===m?' rec':''));b.type='button';b.setAttribute('aria-pressed',String(F.cfg.m===m));b.textContent=durLab(m);if(R.learned&&R.m===m)b.title='Aanbevolen voor jou';b.onclick=()=>{F.cfg.m=m;F.cfg.brkSel=null;save();panel()};ch.appendChild(b)});
+ $('fp-range').value=F.cfg.m;
+ const bs=$('fp-brks');bs.innerHTML='';const cur=brkOf(),rb=R.learned&&R.m===F.cfg.m?R.b:defBrk(F.cfg.m);
+ [0,5,10,15,20,30].forEach(v=>{const b=el('button','dur'+(v===rb?' rec':''));b.type='button';b.setAttribute('aria-pressed',String(cur===v));b.textContent=v?v+' min':'Geen';if(v===rb)b.title='Aanbevolen';b.onclick=()=>{F.cfg.brkSel=v;save();panel()};bs.appendChild(b)});
+ $('fp-snd').checked=!!F.cfg.sound;
+ const n=$('fp-rec');if(R.learned)n.innerHTML='<b>Voor jou '+R.part[1].replace(/^s /,"'s ")+':</b> '+durLab(R.m)+' focus, '+(R.b?R.b+' min':'geen')+' pauze'+(R.own?'':' (nog weinig sessies op dit moment van de dag)');
+ else{const left=Math.max(0,LEARN_MIN-manual().reduce((a,x)=>a+x.m,0));n.innerHTML='Nog <b>'+fmtH(left)+'</b> zelf gestarte focus, dan leert hij welke duur en pauze '+R.part[1].replace(/^s /,"'s ")+' het best werken voor jou.'}
  const g=garden(),today=dayKey(Date.now()),tm=g.items.filter(x=>x.ok&&dayKey(x.t)===today).reduce((n,x)=>n+x.m,0);
- $('fp-today').textContent=tm?'Vandaag al '+fmtH(tm)+' gefocust.':'Vandaag nog niet gefocust.'}
-function openPanel(){const P=$('fpanel'),b=$('fbtn').getBoundingClientRect();P.hidden=false;panel();
- if(innerWidth>600){P.style.top=(b.bottom+10)+'px';P.style.right=Math.max(12,innerWidth-b.right-12)+'px';P.style.setProperty('--ax',(Math.max(12,innerWidth-b.right-12)+b.width/2-6)+'px')}else{P.style.top='';P.style.right=''}}
+ $('fp-today').textContent=tm?'Vandaag al '+fmtH(tm)+' gestudeerd.':'Vandaag nog niet gestudeerd.'}
+function openPanel(){const P=$('fpanel'),b=$('fbtn').getBoundingClientRect();const R=rec();if(R.learned&&F.cfg.recPart!==R.part[0]+dayKey(Date.now())){F.cfg.m=R.m;F.cfg.brkSel=null;F.cfg.recPart=R.part[0]+dayKey(Date.now());save()}P.hidden=false;panel();
+ if(innerWidth>600){P.style.top=(b.bottom+10)+'px';P.style.right=Math.max(12,innerWidth-b.right-12)+'px'}else{P.style.top='';P.style.right=''}}
 function closePanel(){$('fpanel').hidden=true}
 
 /* ---------- het bos ---------- */
@@ -158,7 +216,7 @@ function forestSVG(items,dark){
  for(let i=0;i<70;i++){const x=R()*W,y=hz+60+R()*(H-hz-60),h=4+R()*6;s+=`<path d="M${f1(x)} ${f1(y)}l2 ${f1(-h)}l2 ${f1(h)}" stroke="${dark?'#3f8a55':'#3c8f4a'}" stroke-width="1.4" fill="none" opacity=".7"/>`}
  const sz={kiem:.45,bloem:.55,jong:.8,boom:1,eik:1.25};
  placed.forEach(({it,x,y,sc})=>{const P=plant(it.tier,1,!it.ok,it.id),k=sc*(sz[it.tier]||1)*0.85;
-  s+=`<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(k*100)/100}) translate(-100 -176)"><title>${it.ok?TIERS.find(t=>t.id===it.tier).name+(P.sp&&SPNAME[P.sp]?' ('+SPNAME[P.sp]+')':''):'Verwelkt'} · ${fmtH(it.m)} · ${new Date(it.t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'})}</title><defs>${P.defs}</defs><ellipse cx="100" cy="178" rx="28" ry="5" fill="#000" opacity=".2"/>${P.svg}</g>`});
+  s+=`<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(k*100)/100}) translate(-100 -176)"><title>${it.ok?TIERS.find(t=>t.id===it.tier).name+(P.sp&&SPNAME[P.sp]?' ('+SPNAME[P.sp]+')':''):'Uitgestorven'} · ${fmtH(it.m)} · ${new Date(it.t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'})}</title><defs>${P.defs}</defs><ellipse cx="100" cy="178" rx="28" ry="5" fill="#000" opacity=".2"/>${P.svg}</g>`});
  return s+'</svg>'}
 function renderGarden(w){w.innerHTML='';const g=garden(),ok=g.items.filter(x=>x.ok),all=g.items.slice().sort((a,b)=>b.t-a.t);
  const today=dayKey(Date.now()),wk=Date.now()-7*864e5;
@@ -169,8 +227,13 @@ function renderGarden(w){w.innerHTML='';const g=garden(),ok=g.items.filter(x=>x.
  if(!all.length){const e=el('div','fempty');e.append(el('b',null,'Je bos is nog leeg'),el('span',null,'Start een focus-sessie. Na 15 minuten groeit er een bloem, na een uur een boom, na 2 uur een grote eik.'));sc.appendChild(e)}
  w.appendChild(sc);
  const act=el('div','acts');const sb=el('button','btn pri','Start een focus-sessie');sb.type='button';sb.onclick=()=>{scrollTo({top:0,behavior:'smooth'});openPanel()};act.appendChild(sb);w.appendChild(act);
+ rhythm(w);
  if(all.length){const h=el('h3','grh','Recente sessies');w.appendChild(h);const ul=el('div','glist');all.slice(0,12).forEach(x=>{const r=el('div','gitem'+(x.ok?'':' dead')),ic=el('div','gic');ic.innerHTML=treeSVG(x.tier,1,!x.ok,x.id);
-  const tx=el('div');tx.append(el('b',null,x.ok?TIERS.find(t=>t.id===x.tier).name:'Verwelkt'),el('span',null,fmtH(x.m)+' · '+new Date(x.t).toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'short'})+' '+new Date(x.t).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})));r.append(ic,tx);ul.appendChild(r)});w.appendChild(ul)}}
+  const tx=el('div');tx.append(el('b',null,x.ok?TIERS.find(t=>t.id===x.tier).name:'Uitgestorven'),el('span',null,fmtH(x.m)+' · '+new Date(x.t).toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'short'})+' '+new Date(x.t).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})));r.append(ic,tx);ul.appendChild(r)});w.appendChild(ul)}}
+
+function rhythm(w){const h=el('h3','grh','Jouw ritme');w.appendChild(h);
+ if(!learned()){const left=Math.max(0,LEARN_MIN-manual().reduce((a,x)=>a+x.m,0));w.appendChild(el('p','tnote','Start en stop je focus-sessies zelf. Na 10 u (nog '+fmtH(left)+') zie je hier per moment van de dag welke focusduur en pauze het best werken voor jou.'));return}
+ const g=el('div','gstats rhy');PARTS.forEach(P=>{const r=rec(P[2]),t=el('div','gtile'+(partOf(new Date().getHours())===P?' now':''));t.append(el('span',null,P[0][0].toUpperCase()+P[0].slice(1)+' ('+P[2]+'u–'+P[3]+'u)'),el('b',null,durLab(r.m)+' focus'),el('span',null,(r.b?r.b+' min':'geen')+' pauze'+(r.own?'':' · nog te weinig data')));g.appendChild(t)});w.appendChild(g)}
 
 /* ---------- slepen ---------- */
 function drag(){const w=$('fwid');let sx,sy,ox,oy,moved=false,on=false;
@@ -187,19 +250,23 @@ function drag(){const w=$('fwid');let sx,sy,ox,oy,moved=false,on=false;
 function wire(){
  $('fbtn').onclick=e=>{e.stopPropagation();if(F.phase==='idle'){$('fpanel').hidden?openPanel():closePanel()}else{F.cfg.small=!F.cfg.small;save();draw()}};
  $('fp-close').onclick=closePanel;$('fp-start').onclick=start;
- $('fp-range').oninput=()=>{F.cfg.m=+$('fp-range').value;save();panel()};
- $('fp-brk').onchange=()=>{F.cfg.brk=$('fp-brk').checked;save();panel()};$('fp-snd').onchange=()=>{F.cfg.sound=$('fp-snd').checked;save()};
+ $('fp-range').oninput=()=>{F.cfg.m=+$('fp-range').value;F.cfg.brkSel=null;save();panel()};
+ $('fp-snd').onchange=()=>{F.cfg.sound=$('fp-snd').checked;save()};
  $('fp-garden').onclick=closePanel;
- $('fw-pause').onclick=pause;$('fw-stop').onclick=()=>{if(F.phase==='break'){F.phase='done';F.after='brk';save();draw()}else stop()};
+ $('fw-pause').onclick=pause;$('fw-stop').onclick=()=>{if(F.phase==='break'){setBreak((Date.now()-(F.endAt-F.brkM*60000))/60000);F.phase='done';F.after='brk';save();draw()}else stop()};
  $('fw-size').onclick=()=>{F.cfg.small=!F.cfg.small;save();draw()};
  $('fw-again').onclick=()=>{F.phase='idle';F.after=null;save();draw();openPanel()};
  $('fw-close').onclick=()=>{F.phase='idle';F.after=null;save();draw()};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fpanel').hidden)closePanel()});
  document.addEventListener('pointerdown',e=>{const P=$('fpanel');if(!P.hidden&&!P.contains(e.target)&&!$('fbtn').contains(e.target))closePanel()});
+ ['keydown','pointerdown','pointermove','wheel','touchstart','input'].forEach(t=>addEventListener(t,act,{passive:true,capture:true}));
  drag();addEventListener('hashchange',closePanel);
- setInterval(()=>{if((F.phase==='focus'||F.phase==='break')&&!F.paused&&Date.now()>=F.endAt)finish();else if(F.phase==='focus'||F.phase==='break')draw()},500);
- if((F.phase==='focus'||F.phase==='break')&&!F.paused&&Date.now()>=F.endAt){if(F.phase==='focus')addTree(F.m,true);F.phase='done';save()}
+ setInterval(()=>{idleCheck();if(F.phase==='focus'&&!open()&&!F.paused&&Date.now()>=F.endAt)finish();else if(F.phase==='break'&&!F.paused&&Date.now()>=F.endAt)finish();else if(F.phase==='focus'||F.phase==='break')draw()},500);
+ // bij het openen: was je weg? dan telt alles na je laatste actie niet mee
+ if(F.phase==='focus'&&!F.paused&&Date.now()-F.lastAct>IDLE){idleCheck()}
+ if(F.phase==='focus'&&!open()&&!F.paused&&Date.now()>=F.endAt){addTree(F.m,true,{p:F.m,h:new Date(F.start).getHours()});F.phase='done';save()}
+ if(F.phase==='break'&&Date.now()>=F.endAt){F.phase='done';save()}
  draw()}
-window.DSE_FOCUS={treeSVG,renderGarden,TIERS,forestSVG,openPanel,total:()=>garden().items.filter(x=>x.ok).reduce((n,x)=>n+x.m,0)};
+window.DSE_FOCUS={treeSVG,renderGarden,TIERS,forestSVG,openPanel,auto,rec,total:()=>garden().items.filter(x=>x.ok).reduce((n,x)=>n+x.m,0)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 }
