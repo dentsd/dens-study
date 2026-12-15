@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -35,6 +35,7 @@
   <section id="home" hidden>
    <div class="home" id="subjects"></div>
   </section>
+  <section id="v-tuin" hidden><div id="tuin"></div></section>
   <section class="pick" id="pick" hidden>
    <div class="pickhead"><h2>Kies je lessen</h2><span class="tnote" id="picknote"></span></div>
    <div class="chips" id="chips"></div>
@@ -74,28 +75,25 @@
   </div>
  </div>
 </main>
-<aside class="fpanel" id="fpanel" hidden aria-label="Focus-timer">
- <div class="fhead"><h2>Focus</h2><button class="btn ico2" type="button" id="fclose" aria-label="Sluiten">✕</button></div>
- <div class="fstage">
-  <svg class="fring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="ftrack"/><circle cx="60" cy="60" r="54" id="fring" class="fbar"/></svg>
-  <div class="fplant" id="fplant"></div>
- </div>
- <div class="fclock" id="fclock">25:00</div>
- <div class="fstate" id="fstate"></div>
- <div class="acts fact"><button class="btn pri" type="button" id="fstart">Start focus</button><button class="btn pri" type="button" id="fpause" hidden>Pauze</button><button class="btn" type="button" id="fskip" hidden>Overslaan</button><button class="btn" type="button" id="fstop" hidden>Stop</button></div>
- <div id="fopts">
-  <h3>Duur (focus/pauze in minuten)</h3>
-  <div class="chips" id="fpresets"></div>
-  <div class="fcustom" id="fcustom" hidden><label>Focus <input type="number" id="ff" min="1" max="180"></label><label>Pauze <input type="number" id="fb" min="1" max="60"></label></div>
-  <div class="frow"><label for="fn">Aantal sessies</label><input type="number" id="fn" min="1" max="12"></div>
-  <p class="tnote">Na elke 4 sessies krijg je een lange pauze van 15 minuten (als je meer dan 4 sessies kiest).</p>
-  <h3>Wat laat je groeien?</h3>
-  <div class="kinds" id="fkinds"></div>
-  <label class="fchk"><input type="checkbox" id="fsound"> Geluidje aan het einde</label>
- </div>
- <h3>Je tuin vandaag</h3>
- <div id="fgarden"></div>
+<aside class="fpanel" id="fpanel" hidden aria-label="Focus-sessie">
+ <div class="fhead"><h2>Focus-sessie</h2><button class="btn ico2" type="button" id="fp-close" aria-label="Sluiten">✕</button></div>
+ <div class="fp-hero"><div class="fp-prev" id="fp-prev"></div><div><span class="fp-k">Hier groeit</span><b id="fp-tier"></b><span id="fp-min"></span></div></div>
+ <h3>Hoe lang wil je focussen?</h3>
+ <div class="durs" id="fp-durs"></div>
+ <input type="range" id="fp-range" min="5" max="120" step="5" aria-label="Eigen duur in minuten">
+ <div class="ftoggles"><label class="fchk"><input type="checkbox" id="fp-brk"> <span id="fp-brkl">Pauze erna</span></label><label class="fchk"><input type="checkbox" id="fp-snd"> Geluidje</label></div>
+ <button class="btn pri fp-start" type="button" id="fp-start">Start focus</button>
+ <p class="tnote" id="fp-today"></p>
+ <h3>Langer focussen = grotere boom</h3>
+ <div class="tiers" id="fp-tiers"></div>
+ <a class="btn fp-gl" id="fp-garden" href="#tuin">Bekijk je tuin →</a>
 </aside>
+<div class="fwid" id="fwid" hidden>
+ <div class="fw-art"><svg class="fw-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="fw-track"/><circle cx="50" cy="50" r="46" id="fw-ring" class="fw-bar"/></svg><div class="fw-tree" id="fw-tree" title="Groter"></div></div>
+ <div class="fw-info"><div class="fw-time" id="fw-time"></div><div class="fw-lab" id="fw-lab"></div>
+  <div class="fw-acts"><button class="btn small" type="button" id="fw-pause">Pauze</button><button class="btn small" type="button" id="fw-stop">Stop</button><button class="btn small pri" type="button" id="fw-again" hidden>Nog een sessie</button><button class="btn small" type="button" id="fw-close" hidden>Sluiten</button></div></div>
+ <button class="fw-size" type="button" id="fw-size" aria-label="Kleiner of groter">⤡</button>
+</div>
 <div class="dlg" id="sdlg" hidden>
  <div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="s-title">
   <h2 id="s-title">Instellingen</h2>
@@ -123,12 +121,12 @@
  </div>
 </div>
 <!-- Vakken: één bestand per vak. Nieuw vak? Kopieer subjects/_voorbeeld.js, pas het aan en voeg hier een regel toe. -->
-<script src="js/config.js?v=9"></script>
-<script src="js/sync.js?v=9"></script>
+<script src="js/config.js?v=10"></script>
+<script src="js/sync.js?v=10"></script>
 <script>window.DSE_SUBJECTS=[];</script>
-<script src="subjects/netwerken.js?v=9"></script>
-<script src="subjects/itessentials.js?v=9"></script>
-<script src="js/focus.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="subjects/netwerken.js?v=10"></script>
+<script src="subjects/itessentials.js?v=10"></script>
+<script src="js/focus.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

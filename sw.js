@@ -1,7 +1,7 @@
 /* Offline-cache voor Den's study environment.
    Elke pagina en elk bestand dat je één keer online opent, wordt bewaard en werkt daarna offline.
    Met internet haalt de site altijd eerst de nieuwste versie; zonder internet gebruikt ze de bewaarde kopie. */
-const CACHE='dse-v9';
+const CACHE='dse-v10';
 const CORE=['./','index.html','css/style.css','js/config.js','js/sync.js','js/focus.js','js/app.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png',
  'fonts/inter-latin-400-normal.woff2','fonts/inter-latin-500-normal.woff2','fonts/inter-latin-600-normal.woff2',
  'fonts/inter-tight-latin-600-normal.woff2','fonts/inter-tight-latin-700-normal.woff2','subjects/netwerken.js','subjects/itessentials.js'];

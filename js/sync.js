@@ -18,6 +18,7 @@ let ses=get(SK,null),dirty=new Set(get(DK,[])),status='',timer=null,busy=false;
 
 /* samenvoegen: nooit voortgang verliezen. Per kaart het hoogste vak, gelezen hoofdstukken samen, hoogste scores. */
 function merge(a,b){if(!a)return b;if(!b)return a;
+ if(a.items||b.items){const m={};(a.items||[]).concat(b.items||[]).forEach(x=>{if(x&&x.id)m[x.id]=x});return {items:Object.values(m).sort((x,y)=>x.t-y.t),_t:Math.max(a._t||0,b._t||0)}}
  const n=(a._t||0)>=(b._t||0)?a:b,o=n===a?b:a,out=JSON.parse(JSON.stringify(n));
  out.box=Object.assign({},o.box||{},n.box||{});for(const k in (o.box||{}))out.box[k]=Math.max(o.box[k]||0,(n.box||{})[k]||0);
  out.seen=Object.assign({},o.seen||{},n.seen||{});

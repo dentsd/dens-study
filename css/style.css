@@ -246,3 +246,80 @@ mark{background:var(--tint);color:var(--tink);border-radius:3px}
 .gp svg{width:44px;height:48px}
 .gp.dead{opacity:.7}
 @media(max-width:600px){.fpanel{top:auto;height:88vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}.fbtn{padding:0 8px}}
+
+/* ---------- afkortingen en uitleg bij fouten ---------- */
+.q.abq{font:800 clamp(40px,7vw,64px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.01em;color:var(--acc);margin:6px 0 4px}
+.tsec.abl .trow{grid-template-columns:minmax(90px,150px) minmax(0,1fr)}
+.tsec.abl .tt{font:700 18px "Inter Tight",sans-serif;color:var(--acc)}
+.tsec.abl .td b{font-weight:600}
+.ad{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.fb .fl{margin:0}.fb .fl+.fl,.fb .diff{margin-top:6px}
+.fb .soft{color:var(--mute);font-size:14px}
+.diff{display:grid;gap:4px;font:500 16px/1.5 ui-monospace,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:10px;padding:8px 12px}
+.diff .dl{display:inline-block;min-width:6.5em;font:600 12px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.diff .dx{background:color-mix(in srgb,var(--bad) 30%,transparent);color:var(--bad);text-decoration:line-through;border-radius:3px}
+.diff .dm{background:color-mix(in srgb,var(--ok) 28%,transparent);color:var(--ok);font-weight:700;border-radius:3px}
+.yt{display:block;color:var(--bad);font-size:14px;margin-bottom:2px}
+@media(max-width:600px){.tsec.abl .trow{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- focus-paneel (nieuw) ---------- */
+.fp-hero{display:flex;align-items:center;gap:16px;background:color-mix(in srgb,var(--tint) 35%,var(--bg));border:1px solid var(--line);border-radius:18px;padding:10px 16px;margin-top:14px}
+.fp-prev{width:120px;height:120px;flex:none}.fp-prev svg{width:100%;height:100%}
+.fp-hero b{display:block;font:800 24px "Inter Tight",sans-serif}
+.fp-k{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+#fp-min{color:var(--mute);font-size:15px}
+.durs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.dur{display:grid;justify-items:center;padding:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font:500 12px Inter,sans-serif}
+.dur b{font:700 18px "Inter Tight",sans-serif}
+.dur span{color:var(--mute)}
+.dur[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}.dur[aria-pressed=true] span{color:#fffc}
+#fp-range{width:100%;margin:12px 0 4px;accent-color:var(--btn)}
+.ftoggles{display:flex;flex-wrap:wrap;gap:6px 18px}
+.fp-start{width:100%;min-height:52px;font-size:17px;margin-top:16px}
+.tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tier{display:grid;justify-items:center;text-align:center;border:1px solid var(--line);border-radius:12px;padding:4px 2px 6px;font-size:11.5px;line-height:1.2;opacity:.75}
+.tier svg{width:52px;height:52px}.tier small{color:var(--mute);font-size:11px}
+.tier.on{opacity:1;border-color:var(--acc);background:color-mix(in srgb,var(--tint) 40%,transparent)}
+.fp-gl{display:flex;justify-content:center;margin-top:16px;text-decoration:none}
+
+/* ---------- groeiende boom tijdens het studeren ---------- */
+.fwid{position:fixed;right:18px;bottom:18px;z-index:15;display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:22px;padding:12px 16px 12px 12px;box-shadow:0 18px 40px -18px #000c;max-width:calc(100vw - 24px)}
+.fw-art{position:relative;width:132px;height:132px;flex:none}
+.fw-ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.fw-track{fill:color-mix(in srgb,var(--tint) 30%,transparent);stroke:var(--line);stroke-width:4}
+.fw-bar{fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.fwid.brk .fw-bar{stroke:var(--acc)}
+.fw-tree{position:absolute;inset:12px}.fw-tree svg{width:100%;height:100%}
+.fw-time{font:800 34px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.fw-lab{color:var(--mute);font-size:14px;margin:4px 0 8px;max-width:190px}
+.fw-acts{display:flex;flex-wrap:wrap;gap:6px}.fw-acts .btn{margin:0;min-height:36px;padding:6px 12px}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.fw-size{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--mute);font-size:16px;cursor:pointer;padding:4px}
+.fwid.small{padding:6px 12px 6px 6px;gap:8px;border-radius:999px}
+.fwid.small .fw-art{width:54px;height:54px}.fwid.small .fw-tree{inset:5px;cursor:pointer}
+.fwid.small .fw-time{font-size:20px}.fwid.small .fw-lab,.fwid.small .fw-acts{display:none}
+.fwid.small .fw-size{position:static}
+@media(max-width:600px){.fwid{right:10px;bottom:10px}.fw-art{width:96px;height:96px}.fw-time{font-size:28px}.durs{grid-template-columns:repeat(3,1fr)}}
+
+/* ---------- tuin ---------- */
+.tuinc{text-decoration:none;color:inherit;flex-direction:row!important;align-items:center;gap:12px}
+.tc-art{width:84px;height:84px;flex:none}.tc-art svg{width:100%;height:100%}
+.tc-tot{color:var(--acc)!important;font-weight:600}
+.gstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gtile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.gtile b{display:block;font:800 24px "Inter Tight",sans-serif}
+.gtile span{color:var(--mute);font-size:14px}
+.gtile.main{grid-column:span 2;background:color-mix(in srgb,var(--tint) 45%,var(--card))}
+.gtile.main b{font-size:36px;color:var(--acc)}
+.gday{margin-top:26px}
+.gday h3{display:flex;justify-content:space-between;align-items:baseline;font:700 18px "Inter Tight",sans-serif;margin:0 0 8px;text-transform:capitalize}
+.gday h3 span{font:500 14px Inter,sans-serif;color:var(--mute);text-transform:none}
+.gland{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 4px;padding:14px 12px 6px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 18%,transparent),color-mix(in srgb,#3c9a52 22%,var(--card)));border:1px solid var(--line)}
+.gt svg{display:block}
+.gt.kiem svg{width:62px;height:62px}.gt.bloem svg{width:76px;height:76px}.gt.jong svg{width:94px;height:94px}.gt.boom svg{width:112px;height:112px}.gt.eik svg{width:132px;height:132px}
+.gt.dead{opacity:.75;filter:saturate(.6)}
+.gempty{display:grid;justify-items:center;text-align:center;color:var(--mute);margin-top:30px}.gempty svg{width:140px;height:140px}
+@media(max-width:600px){.gtile.main{grid-column:1/-1}}
+body.has-fw main{padding-bottom:180px}body.has-fw.fw-small main{padding-bottom:90px}
+.gday h3{text-transform:none}.gday h3::first-letter{text-transform:uppercase}
+@media(max-width:600px){.fwid{gap:10px;padding:8px 12px 8px 8px}.fw-art{width:78px;height:78px}.fw-tree{inset:8px}.fw-time{font-size:24px}.fw-lab{font-size:12.5px;margin:2px 0 6px;max-width:150px}.fw-acts .btn{min-height:32px;padding:4px 10px;font-size:13px}body.has-fw main{padding-bottom:130px}}
