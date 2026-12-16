@@ -543,3 +543,30 @@ pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .psout-box .pscmd:first-child{border-top:0;margin-top:0;padding-top:0}
 .psout-box .pserr{color:#ff8080}.psout-box .pshint{color:#ffd479;white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:13px;margin-bottom:10px}
 .psout-box .pssys,.psout-box .psmsg{color:#8a8a8a;white-space:pre-wrap}
+
+/* v23: resultaten als tabel; Spotify */
+.psout-box{background:var(--card);color:var(--ink);font:14px Inter,system-ui,sans-serif}
+.psout-box .pscmd{color:var(--mute);font:12.5px/1.4 Consolas,ui-monospace,monospace;border-top-color:var(--line)}
+.psout-box .pstag{font:600 13px Consolas,ui-monospace,monospace;color:var(--ok)}
+.psout-box .pserr{font:13px/1.45 Consolas,ui-monospace,monospace;color:var(--bad);white-space:pre-wrap;background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line));border-radius:10px;padding:8px 10px}
+.psout-box .pshint{color:var(--ink);background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:10px;padding:8px 10px}
+.psout-box .pssys,.psout-box .psmsg{color:var(--mute);font-family:Inter,system-ui,sans-serif}
+.psout-box .rres{margin:4px 0 8px}.psout-box .rtable{max-height:none}.psout-box .rfoot{font:12.5px/1.45 Consolas,ui-monospace,monospace;color:var(--mute);margin-top:6px;white-space:pre}
+.codemode #side .pvbar{background:color-mix(in srgb,var(--ink) 6%,var(--card));border-bottom-color:var(--line)}.codemode #side .pvbar .pvtitle{color:var(--mute)}
+.fp-lab{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+#fp-music{border-top:1px solid var(--line);margin-top:12px}
+.sp-now{display:flex;align-items:center;gap:10px;min-height:44px}.sp-art{width:44px;height:44px;border-radius:6px;flex:none}
+.sp-tx{min-width:0}.sp-tx b,.sp-tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-tx b{font-size:14px}.sp-tx span{font-size:12.5px;color:var(--mute)}
+.sp-none{font-size:13px;color:var(--mute)}
+.sp-ctl{display:flex;gap:6px;margin-top:8px}.sp-b{flex:1;min-height:36px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font-size:16px;cursor:pointer}
+.sp-b:hover{border-color:#1db954}.sp-b.on{background:#1db954;border-color:#1db954;color:#000}
+.sp-ctl.small{margin-top:4px;gap:4px}.sp-ctl.small .sp-b{min-height:28px;font-size:13px;border-radius:8px}
+.sp-con{width:100%;background:#1db954!important;border-color:#1db954!important;color:#000!important;font-weight:700}
+.sp-link{background:none;border:0;color:var(--mute);font-size:12.5px;cursor:pointer;padding:6px 0;text-decoration:underline}
+.sp-steps{font-size:13px;padding-left:18px;margin:4px 0 8px;color:var(--mute)}.sp-steps li{margin:2px 0;word-break:break-all}
+.sp-id{width:100%;margin-bottom:6px;font:13px ui-monospace,monospace;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sp-err{font-size:12.5px;color:var(--bad);margin:6px 0 0}
+.fw-music{margin-top:6px;max-width:230px}.fw-music .sp-now{min-height:0;gap:8px}.fw-music .sp-art{width:30px;height:30px}.fw-music .sp-tx b{font-size:12.5px}.fw-music .sp-tx span{font-size:11.5px}
+.fwid.small .fw-music{display:none}
+.sp-steps li{word-break:normal;overflow-wrap:anywhere}
+.fpanel{overflow-y:auto}

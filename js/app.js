@@ -63,7 +63,7 @@ const selTerms=()=>{const ks=selKeys();return TALL.filter(c=>ks.includes(c.k))};
 const strict=c=>(sub.strict||[]).includes(c.k);
 
 /* ---------- router: # = start, #cisco = vak ---------- */
-function route(){const id=location.hash.slice(1);$('v-tuin').hidden=true;if(id==='tuin'){gardenView();return}const s=SUBJ.find(x=>x.id===id);if(s)openSubject(s);else home()}
+function route(){if(window.DSE_FOCUS)DSE_FOCUS.halt();const id=location.hash.slice(1);$('v-tuin').hidden=true;if(id==='tuin'){gardenView();return}const s=SUBJ.find(x=>x.id===id);if(s)openSubject(s);else home()}
 function gardenView(){sub=null;setHue(SITE_HUE);document.title="Mijn bos · Den's study environment";
  $('crumb').hidden=false;$('modes').innerHTML='';$('stat').textContent='';$('brandt').textContent='Mijn bos';$('subjname').textContent='';
  ['pick','stage','home'].forEach(i=>$(i).hidden=true);$('v-tuin').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.renderGarden($('tuin'))}
@@ -99,7 +99,7 @@ function setTab(m){tab=m;const X=['oef','code','sql','db'].includes(m);if(m!=='c
  if(m==='abbr'||m==='termen'){mode=m;D=AB()?abbrData(sub):sub.terms;TALL=AB()?abbrOf(sub):termsOf(sub);if(S.tab!==m){S.tab=m;try{localStorage.setItem(keyOf(sub.id),JSON.stringify(S))}catch(e){}}stat();$('t-search').value='';thide=false;trev={}}
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===m)));
  $('exacts').hidden=true;$('exacts').style.gridTemplateColumns='';if(X){view=m;if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=true;['v-terms','v-card','v-sub'].forEach(i=>$(i).hidden=true);$('rcol').hidden=false;$('sacts').hidden=true;$('sstop').hidden=true;
-  const ctx={sub:()=>sub,S:()=>S,save,barRow,running:v=>{$('sstop').hidden=v!==true;$('exacts').hidden=v!==false}};if(m==='oef'&&window.DSE_OEF)DSE_OEF.open(ctx);if(m==='code'&&window.DSE_CODE)DSE_CODE.open(ctx);if((m==='sql'||m==='db')&&window.DSE_SQL)DSE_SQL.open(ctx,m)}
+  const ctx={sub:()=>sub,S:()=>S,save,barRow,running:v=>{$('sstop').hidden=v!==true;$('exacts').hidden=v!==false;if(v!==true&&window.DSE_FOCUS)DSE_FOCUS.halt()}};if(m==='oef'&&window.DSE_OEF)DSE_OEF.open(ctx);if(m==='code'&&window.DSE_CODE)DSE_CODE.open(ctx);if((m==='sql'||m==='db')&&window.DSE_SQL)DSE_SQL.open(ctx,m)}
  else if(m==='subnet'){$('pick').hidden=true;['v-terms','v-card'].forEach(i=>$(i).hidden=true);$('v-sub').hidden=false;$('rcol').hidden=true;sp=null;snew()}
  else{$('v-sub').hidden=true;$('rcol').hidden=false;showList()}}
 
@@ -139,7 +139,7 @@ function side(){
 
 /* ---------- termenlijst ---------- */
 function hl(txt,q){const e=esc(txt);if(!q)return e;const i=txt.toLowerCase().indexOf(q);if(i<0)return e;return esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+q.length))+'</mark>'+esc(txt.slice(i+q.length))}
-function showList(){
+function showList(){if(window.DSE_FOCUS)DSE_FOCUS.halt();
  view='list';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=false;$('v-terms').hidden=false;$('v-card').hidden=true;$('sacts').hidden=false;$('sstop').hidden=true;chips();side();
  const q=$('t-search').value.trim().toLowerCase(),w=$('t-list');w.innerHTML='';const ks=selKeys();
  const w2=AB()?'Voluit':'Uitleg';$('t-hide').textContent=thide?w2+' tonen':w2+' verbergen';$('t-search').placeholder=AB()?'Zoek een afkorting':'Zoek een term';$('t-hide').setAttribute('aria-pressed',String(thide));
