@@ -696,3 +696,21 @@ header.top.sp-room.sp-sm .wrap{padding-bottom:62px}
 .fwid.docked .fw-track{fill:#ffffff14;stroke:#ffffff33}
 .fwid.docked .fw-acts .btn{background:#ffffff1a;border-color:#ffffff33;color:#fff}
 .fwid.docked .fw-acts .btn:hover{background:#ffffff2e}
+
+/* v35: kleine speler even hoog als de kleine timer; samen netjes in een kolom */
+.spmini.small{height:68px;padding:6px 26px 6px 10px;box-sizing:border-box}
+.spmini.small .sp-ctl{justify-content:center;gap:10px;height:100%}
+.spmini.small .sp-mid{width:54px;height:54px}
+.spmini.small .sp-b{width:34px;min-height:34px}
+.spmini.small .sp-b svg{width:20px;height:20px}
+.spmini.stuck:not(.small) .sp-ctl{padding:0 6px}
+.fwid.small{height:68px;box-sizing:border-box}
+
+.s-pin{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.s-pin h3{font-size:15px;margin:0 0 8px}
+.pinrow{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.pinrow input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.pinrow b{display:block;font-size:14.5px}.pinrow small{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.4}
+.fwid.small{min-width:180px}.spmini.small{min-width:180px}
+.dlg{z-index:60}
+.pinrow small{font-weight:400}.s-pin h3{font-weight:700}

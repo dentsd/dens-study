@@ -180,6 +180,12 @@ window.DSE_CLEARTOP=clearTop;
 /* Net als de Spotify-speler: bovenaan de pagina staat de timer in de kopbalk (links van de speler).
    Scroll je naar beneden, dan komt hij los en glijdt hij naar jouw plek; scroll je terug omhoog, dan schuift hij terug in de kopbalk. */
 let fwMode='';const EDGE=12;
+/* instelling: timer en Spotify altijd in de kopbalk (per toestel) */
+function pinned(){try{return localStorage.getItem('dse-pin-head')==='1'}catch(e){return false}}
+window.DSE_PINNED=pinned;
+function pinUI(){const c=$('s-pin');if(!c||c.dataset.on)return;c.dataset.on=1;c.checked=pinned();
+ c.onchange=()=>{try{localStorage.setItem('dse-pin-head',c.checked?'1':'0')}catch(e){}dispatchEvent(new Event('scroll'))}}
+setTimeout(pinUI,0);
 function inSub(){const nav=$('modes');return !!nav&&nav.offsetParent!==null&&nav.children.length>0}
 /* op de startpagina maakt de kopbalk plaats voor de widgets die erin staan */
 function room(){const wrap=document.querySelector('header.top .wrap');if(!wrap)return;let pad=0;
@@ -188,9 +194,9 @@ function room(){const wrap=document.querySelector('header.top .wrap');if(!wrap)r
 window.DSE_ROOM=room;
 function dockSpot(w){if(innerWidth<700)return null;const wrap=document.querySelector('header.top .wrap');if(!wrap)return null;
  const sp=$('spmini'),spIn=sp&&!sp.hidden&&sp.offsetHeight&&sp.classList.contains('docked'),right=spIn?sp.offsetWidth+12:0;
- const wr=wrap.getBoundingClientRect(),h=w.offsetHeight,top=wr.bottom-10-h;if(top<EDGE)return null;
+ const wr=wrap.getBoundingClientRect(),h=w.offsetHeight,top=wr.bottom-10-h;if(top<EDGE&&!pinned())return null;
  const left=wr.right-right-w.offsetWidth;if(inSub()){const last=$('modes').lastElementChild.getBoundingClientRect();if(last.right+14>left)return null}
- const tr=document.querySelector('header.top .tr');if(tr&&tr.getBoundingClientRect().bottom+8>top)return null;
+ const tr=document.querySelector('header.top .tr');if(tr&&tr.getBoundingClientRect().bottom-wr.top+8>wr.height-10-h)return null;
  return {right}}
 function flip(w,from){const to=w.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;if(!from.width||Math.abs(dx)+Math.abs(dy)<3)return;
  w.style.transition='none';w.style.transform='translate('+dx+'px,'+dy+'px)';w.offsetWidth;w.style.transition='transform .38s cubic-bezier(.2,.8,.2,1)';w.style.transform='';setTimeout(()=>{w.style.transition=''},420)}
@@ -278,7 +284,7 @@ function drag(){const w=$('fwid');let sx,sy,ox,oy,moved=false,on=false;
   const r=w.getBoundingClientRect(),x=Math.min(Math.max(8,ox+dx),innerWidth-r.width-8),y=Math.min(Math.max(8,oy+dy),innerHeight-r.height-8);
   w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';w.style.bottom='auto'});
  w.addEventListener('pointerup',e=>{if(!on)return;on=false;fwDrag=false;w.classList.remove('drag');
-  if(moved){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const h=cx<innerWidth/2?'l':'r',v=cy<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;if(x<SNAP&&y<SNAP){x=M;y=M}F.cfg.pos={h,v,x:Math.round(x),y:Math.round(y)};save();w.classList.add('snap');place();setTimeout(()=>w.classList.remove('snap'),260)}
+  if(moved){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const h=cx<innerWidth/2?'l':'r',v=cy<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;if(x<50)x=M;if(y<50)y=M;F.cfg.pos={h,v,x:Math.round(x),y:Math.round(y)};save();w.classList.add('snap');place();setTimeout(()=>w.classList.remove('snap'),260)}
   else if(F.cfg.small&&e.target.closest('.fw-art')){F.cfg.small=false;save();draw()}});
  addEventListener('resize',place);addEventListener('scroll',place,{passive:true});addEventListener('dse-sp',place);addEventListener('hashchange',()=>setTimeout(place,0));w.addEventListener('pointercancel',()=>{on=false;fwDrag=false;w.classList.remove('drag');place()})}
 
