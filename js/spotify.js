@@ -55,7 +55,7 @@ function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appe
 /* losse speler rechtsboven, onder de kopbalk; blijft bovenaan als je scrolt */
 /* De speler staat in de kopbalk (rechtsonder). Scroll je naar beneden, dan glijdt hij mee en zweeft hij rechtsboven.
    Je kan hem ook vrij verslepen zoals de timer; dan blijft hij daar staan (dichtbij een hoek klikt hij in de hoek).
-   Botst hij met de timer, dan schuift de speler netjes boven of onder de timer. ⤒ zet hem terug in de kopbalk. */
+   Botst hij met de timer, dan schuift de speler netjes boven of onder de timer. */
 const SPOS='dse-spmini-pos',SSM='dse-spmini-small',GAP=10,EDGE=12;let dragging=false,mode='';
 function mini(){let m=$('spmini');if(!m){m=el('div','spmini');m.id='spmini';m.setAttribute('aria-label','Spotify');document.querySelector('header.top .wrap').appendChild(m);
   addEventListener('scroll',spot,{passive:true});addEventListener('resize',spot);addEventListener('hashchange',()=>setTimeout(spot,0));addEventListener('dse-fw',()=>{if(mode==='float')spot()});drag(m)}return m}
@@ -68,21 +68,22 @@ function setMode(m,next,anim){if(mode===next&&!anim){return}const from=m.getBoun
   if(Math.abs(dx)+Math.abs(dy)>2){m.style.transition='none';m.style.transform='translate('+dx+'px,'+dy+'px)';m.offsetWidth;m.style.transition='transform .38s cubic-bezier(.2,.8,.2,1)';m.style.transform='';setTimeout(()=>{m.style.transition=''},420)}}}
 function floatPlace(m){const r=m.getBoundingClientRect(),p=freePos()||{h:'r',v:'t',x:18,y:EDGE};
  let x=Math.max(8,Math.min(p.x,innerWidth-r.width-8)),y=Math.max(8,Math.min(p.y,innerHeight-r.height-8));
+ if(window.DSE_CLEARTOP)y=DSE_CLEARTOP(x,y,r,p);
  /* uit de weg van de timer */
  const fw=$('fwid');if(fw&&!fw.hidden){const t=fw.getBoundingClientRect(),L=p.h==='l'?x:innerWidth-x-r.width,T=p.v==='t'?y:innerHeight-y-r.height;
   if(L<t.right+GAP&&L+r.width>t.left-GAP&&T<t.bottom+GAP&&T+r.height>t.top-GAP){let nt=t.top-GAP-r.height;if(nt<8)nt=t.bottom+GAP;y=p.v==='t'?nt:innerHeight-nt-r.height}}
  m.style.left=p.h==='l'?x+'px':'auto';m.style.right=p.h==='r'?x+'px':'auto';m.style.top=p.v==='t'?y+'px':'auto';m.style.bottom=p.v==='b'?y+'px':'auto'}
 function spot(){const m=$('spmini');if(!m||m.hidden||dragging)return;
- const nav=$('modes'),inSub=!!nav&&nav.offsetParent!==null&&nav.children.length>0;homeRoom(!inSub&&!freePos());
- if(freePos()){setMode(m,'float');floatPlace(m);return}
- /* waar hij in de kopbalk zou staan */
+ const nav=$('modes'),inSub=!!nav&&nav.offsetParent!==null&&nav.children.length>0;homeRoom(!inSub);
+ /* bovenaan: altijd in de kopbalk. Zodra hij uit beeld zou schuiven, komt hij los en zweeft hij (op de plek waar jij hem het laatst neerzette). */
  const w=document.querySelector('header.top .wrap').getBoundingClientRect(),dockTop=w.bottom-10-m.offsetHeight;
- if(dockTop<EDGE){if(mode!=='float')setMode(m,'float',true);else floatPlace(m)}else if(mode!=='dock')setMode(m,'dock',mode==='float')}
+ if(dockTop<EDGE){if(mode!=='float')setMode(m,'float',mode==='dock');else floatPlace(m)}else if(mode!=='dock')setMode(m,'dock',mode==='float')}
 function drag(m){let sx,sy,ox,oy,moved=false,on=false;
- m.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=m.getBoundingClientRect();on=true;moved=false;sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;m.setPointerCapture(e.pointerId)});
+ m.addEventListener('pointerdown',e=>{if(e.target.closest('button')||mode!=='float')return;const r=m.getBoundingClientRect();on=true;moved=false;sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;m.setPointerCapture(e.pointerId)});
  m.addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;
-  if(!moved){moved=true;dragging=true;mode='float';m.classList.add('float','drag');m.classList.remove('docked');m.style.right=m.style.bottom='auto';homeRoom(false)}
+  if(!moved){moved=true;dragging=true;m.classList.add('drag');m.style.right=m.style.bottom='auto'}
   const r=m.getBoundingClientRect();m.style.left=Math.min(Math.max(8,ox+dx),innerWidth-r.width-8)+'px';m.style.top=Math.min(Math.max(8,oy+dy),innerHeight-r.height-8)+'px'});
+ m.addEventListener('pointercancel',()=>{if(!on)return;on=false;dragging=false;m.classList.remove('drag');spot()});
  m.addEventListener('pointerup',()=>{if(!on)return;on=false;m.classList.remove('drag');if(!moved)return;dragging=false;
   const r=m.getBoundingClientRect(),h=r.left+r.width/2<innerWidth/2?'l':'r',v=r.top+r.height/2<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;
   if(x<70&&y<70){x=18;y=EDGE}put(SPOS,{h,v,x:Math.round(x),y:Math.round(y)});m.classList.add('snap');spot();setTimeout(()=>m.classList.remove('snap'),280);draw()})}
@@ -90,7 +91,7 @@ function dock(){put(SPOS,null);const m=$('spmini');if(m){mode='';m.style.left=m.
 function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);const fw=$('fw-music');if(fw){fw.hidden=true;fw.innerHTML=''}
  const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();m.hidden=!on;if(!on){homeRoom(false);return}if(dragging)return;m.innerHTML='';const sm=!!get(SSM,false);m.classList.toggle('small',sm);m.append(bar(sm));
  const z=el('button','sp-size',sm?'⤢':'⤡');z.type='button';z.title=sm?'Groter':'Kleiner (alleen vorige, hoes en volgende)';z.setAttribute('aria-label',z.title);z.onclick=e=>{e.stopPropagation();put(SSM,!sm);draw()};m.appendChild(z);
- if(freePos()){const d=el('button','sp-dock','⤒');d.type='button';d.title='Terug naar de kopbalk';d.setAttribute('aria-label',d.title);d.onclick=e=>{e.stopPropagation();dock()};m.appendChild(d)}spot()}
+ spot()}
 /* kaartje: [pauze] [vorige] [HOES] [volgende] [herhalen], met titel en artiest gecentreerd eronder */
 function bar(sm){const it=P.item,f=document.createDocumentFragment(),tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));
  const c=controls(true),bs=[...c.children],play=bs[2],img=(it.album&&it.album.images||it.images||[]).slice(-2)[0]||(it.album&&it.album.images||[])[0],art=el('div','sp-mid');

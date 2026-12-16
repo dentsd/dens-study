@@ -686,3 +686,5 @@ header.top.sp-room .wrap{padding-bottom:118px}
 .sp-mid.paused img{filter:grayscale(.6) brightness(.7)}
 .sp-mid.paused::after{content:'▶';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000}
 header.top.sp-room.sp-sm .wrap{padding-bottom:62px}
+
+.spmini.docked{cursor:default}
