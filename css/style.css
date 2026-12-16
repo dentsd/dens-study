@@ -601,3 +601,28 @@ pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .spmini .sp-b:hover{background:#ffffff22}.spmini.float .sp-b:hover{background:var(--line)}.spmini .sp-b.on{background:#1db954;color:#000}
 .spmini[hidden]{display:none}
 @media(max-width:900px){.spmini{display:none}}
+
+/* v28: Spotify-knoppen zoals in de app; speler rechtsonder in de kopbalk */
+.top .wrap{position:relative}
+.spmini.low{position:absolute;right:0;bottom:10px}
+.spmini.low.float{position:fixed;right:18px;bottom:auto;top:12px}
+.spmini{height:52px;padding:0 8px 0 8px}
+.spmini .sp-ctl{align-items:center;gap:4px}
+.spmini .sp-b{position:relative;display:grid;place-items:center;width:32px;min-height:32px;opacity:.78}
+.spmini .sp-b:hover{opacity:1;background:transparent;transform:scale(1.06)}
+.spmini .sp-b svg{width:18px;height:18px}
+.spmini .sp-b.on{background:transparent;color:#1ed760;opacity:1}
+.spmini .sp-b.on::after{content:'';position:absolute;bottom:1px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#1ed760}
+.spmini .sp-one{position:absolute;top:2px;right:3px;font:700 8px/1 system-ui;font-style:normal;background:#1ed760;color:#000;border-radius:50%;width:10px;height:10px;display:grid;place-items:center}
+.spmini .sp-b.sp-play{width:36px;min-height:36px;background:#fff;color:#000;opacity:1;margin:0 2px}
+.spmini .sp-b.sp-play:hover{background:#fff;transform:scale(1.06)}
+.spmini .sp-b.sp-play svg{width:17px;height:17px}
+.spmini.float .sp-b.sp-play{background:var(--ink);color:var(--bg)}
+.spmini .sp-art{border-radius:6px;width:36px;height:36px}
+/* timer: geen lege ruimte meer rechts */
+.fwid:not(.small){padding-right:14px}
+.fwid:not(.small) .fw-info{padding-right:0}
+.fwid:not(.small) .fw-size{top:6px;right:6px}
+.sp-b svg{width:18px;height:18px;vertical-align:middle}.sp-b{display:inline-grid;place-items:center;position:relative}
+.sp-ctl:not(.small) .sp-b.sp-play{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sp-ctl .sp-one{position:absolute;top:3px;right:5px;font:700 8px/10px system-ui;font-style:normal;background:#1ed760;color:#000;border-radius:50%;width:10px;height:10px}

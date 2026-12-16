@@ -32,17 +32,32 @@ async function act(fn){if(busy)return;busy=true;try{await fn();err=''}catch(e){e
 const C={
  toggle:()=>act(()=>api(P&&P.is_playing?'/me/player/pause':'/me/player/play','PUT')),
  next:()=>act(()=>api('/me/player/next','POST')),
- prev:()=>act(()=>api('/me/player/previous','POST')),
+ /* zoals in Spotify: na 3 s terug naar het begin van het nummer, anders het vorige nummer */
+ prev:()=>act(()=>P&&P.progress_ms>3000?api('/me/player/seek?position_ms=0','PUT'):api('/me/player/previous','POST')),
  restart:()=>act(()=>api('/me/player/seek?position_ms=0','PUT')),
- repeat:()=>act(()=>api('/me/player/repeat?state='+(P&&P.repeat_state==='track'?'off':'track'),'PUT'))};
-function controls(small){const row=el('div','sp-ctl'+(small?' small':''));const b=(t,l,f,on)=>{const x=el('button','sp-b'+(on?' on':''),t);x.type='button';x.title=l;x.setAttribute('aria-label',l);x.onclick=e=>{e.stopPropagation();f()};return x};
- row.append(b('⏮','Vorige',C.prev),b('↺','Opnieuw vanaf het begin',C.restart),b(P&&P.is_playing?'⏸':'▶',P&&P.is_playing?'Pauze':'Afspelen',C.toggle),b('⏭','Volgende',C.next),b('🔂','Dit nummer herhalen',C.repeat,P&&P.repeat_state==='track'));return row}
+ shuffle:()=>act(()=>api('/me/player/shuffle?state='+!(P&&P.shuffle_state),'PUT')),
+ repeat:()=>act(()=>api('/me/player/repeat?state='+({off:'context',context:'track',track:'off'}[(P&&P.repeat_state)||'off']),'PUT'))};
+const ICON={
+ shuffle:'<path d="M3 7h3.2c1.6 0 3 .8 3.9 2.1l3.8 5.8c.9 1.3 2.3 2.1 3.9 2.1H21M3 17h3.2c1.6 0 3-.8 3.9-2.1M13.9 9.1c.9-1.3 2.3-2.1 3.9-2.1H21M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ prev:'<rect x="5" y="5" width="2.4" height="14" rx="1"/><path d="M19 5.8v12.4a.8.8 0 0 1-1.2.7L8.6 12.7a.8.8 0 0 1 0-1.4l9.2-6.2a.8.8 0 0 1 1.2.7z"/>',
+ next:'<rect x="16.6" y="5" width="2.4" height="14" rx="1"/><path d="M5 5.8v12.4a.8.8 0 0 0 1.2.7l9.2-6.2a.8.8 0 0 0 0-1.4L6.2 5.1A.8.8 0 0 0 5 5.8z"/>',
+ play:'<path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4A.8.8 0 0 0 8 5.6z"/>',
+ pause:'<rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/>',
+ repeat:'<path d="M5 11V9.5A3.5 3.5 0 0 1 8.5 6H18M15.5 3.5 18 6l-2.5 2.5M19 13v1.5a3.5 3.5 0 0 1-3.5 3.5H6M8.5 20.5 6 18l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'};
+const svg=n=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+ICON[n]+'</svg>';
+function controls(small){const row=el('div','sp-ctl'+(small?' small':''));const b=(ic,l,f,cls)=>{const x=el('button','sp-b'+(cls?' '+cls:''));x.innerHTML=svg(ic);x.type='button';x.title=l;x.setAttribute('aria-label',l);x.onclick=e=>{e.stopPropagation();f()};return x};
+ const rs=(P&&P.repeat_state)||'off',play=!!(P&&P.is_playing);
+ const rep=b('repeat',rs==='track'?'Dit nummer herhalen (aan)':rs==='context'?'Herhalen (aan)':'Herhalen',C.repeat,rs!=='off'?'on':'');if(rs==='track')rep.appendChild(el('i','sp-one','1'));
+ row.append(b('shuffle',P&&P.shuffle_state?'Shuffle (aan)':'Shuffle',C.shuffle,P&&P.shuffle_state?'on':''),b('prev','Vorige (of terug naar het begin)',C.prev),b(play?'pause':'play',play?'Pauze':'Afspelen',C.toggle,'sp-play'),b('next','Volgende',C.next),rep);return row}
 function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appendChild(el('span','sp-none',err||'Er speelt niets. Start muziek in Spotify.'));return w}
  const img=(it.album&&it.album.images||it.images||[]).slice(-1)[0];if(img){const i=el('img','sp-art');i.src=img.url;i.alt='';w.appendChild(i)}
  const tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));w.appendChild(tx);return w}
 /* losse speler rechtsboven, onder de kopbalk; blijft bovenaan als je scrolt */
-function mini(){let m=$('spmini');if(!m){m=el('div','spmini');m.id='spmini';m.setAttribute('aria-label','Spotify');const tr=document.querySelector('header.top .tr');if(tr)tr.prepend(m);else document.body.appendChild(m);addEventListener('scroll',spot,{passive:true});addEventListener('resize',spot)}return m}
-function spot(){const m=$('spmini');if(!m||m.hidden)return;const h=document.querySelector('header.top .bar1');m.classList.toggle('float',!!h&&h.getBoundingClientRect().bottom<0)}
+function mini(){let m=$('spmini');if(!m){m=el('div','spmini');m.id='spmini';m.setAttribute('aria-label','Spotify');document.querySelector('header.top .wrap').appendChild(m);addEventListener('scroll',spot,{passive:true});addEventListener('resize',spot);addEventListener('hashchange',()=>setTimeout(spot,0))}return m}
+function spot(){const m=$('spmini');if(!m||m.hidden)return;/* in een vak: rechtsonder in de kopbalk, op de hoogte van de tabbladen; op de startpagina: naast de knoppen */
+ const nav=$('modes'),low=!!nav&&nav.offsetParent!==null&&nav.children.length>0,wrap=document.querySelector('header.top .wrap'),tr=document.querySelector('header.top .tr');
+ if(low&&m.parentNode!==wrap)wrap.appendChild(m);if(!low&&tr&&m.parentNode!==tr)tr.prepend(m);m.classList.toggle('low',low);
+ const h=document.querySelector('header.top');m.classList.toggle('float',!!h&&h.getBoundingClientRect().bottom<0)}
 function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);const fw=$('fw-music');if(fw){fw.hidden=true;fw.innerHTML=''}
  const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();m.hidden=!on;m.innerHTML='';if(on){m.append(now(true),controls(true));spot()}}
 function panel(box){box.innerHTML='';box.appendChild(el('div','fp-lab','Muziek'));
