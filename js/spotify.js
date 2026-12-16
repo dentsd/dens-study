@@ -40,7 +40,11 @@ function controls(small){const row=el('div','sp-ctl'+(small?' small':''));const 
 function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appendChild(el('span','sp-none',err||'Er speelt niets. Start muziek in Spotify.'));return w}
  const img=(it.album&&it.album.images||it.images||[]).slice(-1)[0];if(img){const i=el('img','sp-art');i.src=img.url;i.alt='';w.appendChild(i)}
  const tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));w.appendChild(tx);return w}
-function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);const fw=$('fw-music');if(fw){const on=!!get(TOK,null)&&!!(P&&P.item);fw.hidden=!on;fw.innerHTML='';if(on){fw.append(now(true),controls(true))}}}
+/* losse speler rechtsboven, onder de kopbalk; blijft bovenaan als je scrolt */
+function mini(){let m=$('spmini');if(!m){m=el('div','spmini');m.id='spmini';m.setAttribute('aria-label','Spotify');const tr=document.querySelector('header.top .tr');if(tr)tr.prepend(m);else document.body.appendChild(m);addEventListener('scroll',spot,{passive:true});addEventListener('resize',spot)}return m}
+function spot(){const m=$('spmini');if(!m||m.hidden)return;const h=document.querySelector('header.top .bar1');m.classList.toggle('float',!!h&&h.getBoundingClientRect().bottom<0)}
+function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);const fw=$('fw-music');if(fw){fw.hidden=true;fw.innerHTML=''}
+ const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();m.hidden=!on;m.innerHTML='';if(on){m.append(now(true),controls(true));spot()}}
 function panel(box){box.innerHTML='';box.appendChild(el('div','fp-lab','Muziek'));
  if(!get(TOK,null)){const w=el('div','sp-setup');
   if(clientId()){const c=el('button','btn sp-con',linked()?'Verbinden op dit toestel':'Verbinden met Spotify');c.type='button';c.onclick=connect;w.appendChild(c);

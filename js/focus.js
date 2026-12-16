@@ -168,17 +168,18 @@ function head(){const b=$('fbtn');if(!b)return;const run=F.phase==='focus'||F.ph
  b.classList.toggle('run',run);b.classList.toggle('brk',F.phase==='break');$('ftime').hidden=!run;$('ftime').textContent=run?shown():'';
  const base=document.title.replace(/^[\d:]+ · (Focus|Pauze|Studeren) · /,'');document.title=run&&!F.paused?shown()+' · '+(F.phase==='break'?'Pauze':open()?'Studeren':'Focus')+' · '+base:base}
 function draw(){head();widget();if(!$('fpanel').hidden)panel()}
-/* de widget zit altijd in een hoek; slepen laat hem naar de dichtste hoek springen. Groter of kleiner maken houdt hem in die hoek. */
-const M=18;
-function corner(){const p=F.cfg.pos;return p&&p.h?p:{h:'r',v:'b'}}
-function place(){const w=$('fwid');if(w.hidden)return;const p=corner();
- w.style.left=p.h==='l'?M+'px':'auto';w.style.right=p.h==='r'?M+'px':'auto';w.style.top=p.v==='t'?M+'px':'auto';w.style.bottom=p.v==='b'?M+'px':'auto'}
-function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;document.body.classList.toggle('has-fw',show&&corner().v==='b');document.body.classList.toggle('fw-small',show&&!!F.cfg.small);if(!show)return;
+/* de widget staat waar je hem neerzet; dicht bij een hoek klikt hij in die hoek. Hij onthoudt de afstand tot de dichtste rand, dus groter/kleiner maken of het venster schalen houdt hem op zijn plek en altijd volledig in beeld. */
+const M=18,SNAP=70;
+function corner(){const p=F.cfg.pos;return p&&p.h?Object.assign({x:M,y:M},p):{h:'r',v:'b',x:M,y:M}}
+function place(){const w=$('fwid');if(w.hidden)return;const p=corner(),r=w.getBoundingClientRect();
+ const x=Math.max(8,Math.min(p.x,innerWidth-r.width-8)),y=Math.max(8,Math.min(p.y,innerHeight-r.height-8));
+ w.style.left=p.h==='l'?x+'px':'auto';w.style.right=p.h==='r'?x+'px':'auto';w.style.top=p.v==='t'?y+'px':'auto';w.style.bottom=p.v==='b'?y+'px':'auto'}
+function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;document.body.classList.toggle('has-fw',show&&corner().v==='b'&&corner().y<120);document.body.classList.toggle('fw-small',show&&!!F.cfg.small);if(!show)return;
  const small=!!F.cfg.small;w.classList.toggle('small',small);w.classList.toggle('brk',F.phase==='break');w.classList.toggle('idle',!!F.idle);
  const om=open()?elapsed()/60000:F.m,T=tierOf(om),p=F.phase==='focus'?prog():1,key=[F.phase,T.id,Math.round(p*200),small,F.seed].join();
  if(key!==lastKey){$('fw-tree').innerHTML=treeSVG(T.id,F.phase==='focus'?(open()?(nextTier(om)?.25+.75*p:1):p):1,false,F.seed);lastKey=key}
  $('fw-time').textContent=F.phase==='done'?'✓':shown();
- $('fw-lab').hidden=!(F.idle||F.phase!=='focus');w.title=F.idle?'Inactief: 2 min teruggezet':'';$('fw-lab').hidden=!(F.idle||F.held||F.phase!=='focus');$('fw-lab').textContent=F.phase==='focus'?(F.held&&F.paused?'Gepauzeerd: je bent niet aan het studeren':F.idle?'Inactief':(F.paused?'Gepauzeerd · ':'')+(open()?'Studeertijd · ':'')+T.name+' groeit'):F.phase==='break'?'Pauze · even rusten':F.after==='brk'?'Pauze voorbij':T.name+' geplant! +'+fmtH(F.m);
+ $('fw-lab').hidden=!(F.idle||F.phase!=='focus');w.title=F.idle?'Inactief: 2 min teruggezet':'';$('fw-lab').hidden=!(F.idle||F.phase!=='focus')||!!(F.held&&F.paused);$('fw-lab').textContent=F.phase==='focus'?(F.idle?'Inactief':(F.paused?'Gepauzeerd · ':'')+(open()?'Studeertijd · ':'')+T.name+' groeit'):F.phase==='break'?'Pauze · even rusten':F.after==='brk'?'Pauze voorbij':T.name+' geplant! +'+fmtH(F.m);
  $('fw-pause').hidden=!(F.phase==='focus'||F.phase==='break')||F.idle;$('fw-pause').textContent=F.paused?'Hervat':'Pauze';
  $('fw-stop').hidden=F.phase==='done';$('fw-stop').textContent=F.phase==='break'?'Overslaan':open()?'Stop en plant':stopArm?'Zeker? Hij sterft uit':'Stop';$('fw-stop').classList.toggle('warn',stopArm);
  $('fw-again').hidden=F.phase!=='done';$('fw-close').hidden=F.phase!=='done';
@@ -248,7 +249,7 @@ function drag(){const w=$('fwid');let sx,sy,ox,oy,moved=false,on=false;
   const r=w.getBoundingClientRect(),x=Math.min(Math.max(8,ox+dx),innerWidth-r.width-8),y=Math.min(Math.max(8,oy+dy),innerHeight-r.height-8);
   w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';w.style.bottom='auto'});
  w.addEventListener('pointerup',e=>{if(!on)return;on=false;w.classList.remove('drag');
-  if(moved){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;F.cfg.pos={h:cx<innerWidth/2?'l':'r',v:cy<innerHeight/2?'t':'b'};save();w.classList.add('snap');place();setTimeout(()=>w.classList.remove('snap'),260)}
+  if(moved){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const h=cx<innerWidth/2?'l':'r',v=cy<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;if(x<SNAP&&y<SNAP){x=M;y=M}F.cfg.pos={h,v,x:Math.round(x),y:Math.round(y)};save();w.classList.add('snap');place();setTimeout(()=>w.classList.remove('snap'),260)}
   else if(F.cfg.small&&e.target.closest('.fw-art')){F.cfg.small=false;save();draw()}});
  addEventListener('resize',place)}
 

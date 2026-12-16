@@ -590,3 +590,14 @@ pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .sp-con2{background:#1db954!important;border-color:#1db954!important;color:#000!important;font-weight:700}
 .accfoot{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:flex;justify-content:flex-end}
 .btn.dangerb{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+
+/* v27: Spotify-speler in de kopbalk rechtsboven; zweeft rechtsboven als je naar beneden scrolt */
+.spmini{display:flex;align-items:center;gap:10px;height:44px;background:#ffffff1a;border:1px solid #ffffff2e;border-radius:999px;padding:0 6px 0 6px;color:#fff;max-width:360px}
+.spmini.float{position:fixed;right:18px;top:12px;z-index:14;height:48px;background:color-mix(in srgb,var(--card) 94%,transparent);color:var(--ink);border-color:var(--line);backdrop-filter:blur(8px);box-shadow:0 14px 34px -18px #000c}
+.spmini .sp-now{min-height:0;gap:8px;min-width:0;flex:1}.spmini .sp-art{width:32px;height:32px;border-radius:50%}
+.spmini .sp-tx{min-width:0;line-height:1.15}.spmini .sp-tx b,.spmini .sp-tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.spmini .sp-tx b{font-size:12.5px}.spmini .sp-tx span{font-size:11.5px;opacity:.75}
+.spmini .sp-ctl{margin:0;flex:none;gap:2px}.spmini .sp-b{flex:none;width:30px;min-height:30px;padding:0;border:0;background:transparent;color:inherit;border-radius:50%;font-size:13px}
+.spmini .sp-b:hover{background:#ffffff22}.spmini.float .sp-b:hover{background:var(--line)}.spmini .sp-b.on{background:#1db954;color:#000}
+.spmini[hidden]{display:none}
+@media(max-width:900px){.spmini{display:none}}

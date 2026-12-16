@@ -1,7 +1,7 @@
 /* Offline-cache voor Den's study environment.
    Elke pagina en elk bestand dat je één keer online opent, wordt bewaard en werkt daarna offline.
    Met internet haalt de site altijd eerst de nieuwste versie; zonder internet gebruikt ze de bewaarde kopie. */
-const CACHE='dse-v26';
+const CACHE='dse-v27';
 const LIB='dse-lib-pglite-0.6.3'; // grote bestanden (PostgreSQL): blijven bewaard tussen versies
 const LIBFILES=['lib/pglite/chunk-5PTOP5DE.js','lib/pglite/chunk-7O2IVZZB.js','lib/pglite/chunk-AU4IILKL.js','lib/pglite/chunk-HBCPSGEM.js','lib/pglite/chunk-NCFQC66Q.js','lib/pglite/chunk-OANWZUZO.js','lib/pglite/chunk-PURHYGXJ.js','lib/pglite/chunk-PWZJGQNL.js','lib/pglite/chunk-TJQEADO5.js','lib/pglite/index.js','lib/pglite/initdb.js','lib/pglite/initdb.wasm','lib/pglite/pglite.data','lib/pglite/pglite.js','lib/pglite/pglite.wasm'];
 const CORE=['./','index.html','css/style.css','js/config.js','js/sync.js','js/focus.js','js/app.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png',
