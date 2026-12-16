@@ -654,7 +654,7 @@ body.dw-pad main{padding-bottom:150px}
 .sacts #t-night{min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .sacts #t-night .moon{width:18px;height:18px;fill:currentColor;stroke:none;opacity:.85}
 @media(max-width:760px){.sacts{grid-template-columns:1fr 1fr 1fr auto}.sacts #t-learn{grid-column:auto}}
-.step.night{background:#1c2b4d;color:#ffe08a}
+
 /* de kaart */
 .flash{position:relative;margin:18px auto 6px;max-width:560px;min-height:230px;perspective:1200px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;border-radius:20px}
 .flash:focus-visible{box-shadow:0 0 0 3px var(--ok)}
@@ -675,18 +675,12 @@ body.dw-pad main{padding-bottom:150px}
 .fl-acts{justify-content:center;flex-wrap:wrap}
 .fl-acts .fl-no{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}
 .fl-keys{text-align:center;color:var(--mute);font-size:12.5px;margin:6px 0 0}
-/* Nacht-sfeer */
-.card.nightc{background:radial-gradient(120% 90% at 50% 0%,#1b2a4a 0%,#121b31 60%,#0e1526 100%);border-color:#2a3a60;color:#e9eefc}
-.card.nightc .cmeta,.card.nightc .fl-keys,.card.nightc .fl-k,.card.nightc .fl-hint,.card.nightc .fl-d{color:#a9b6d6}
-.card.nightc .fl-face{background:#18233f;border-color:#2e3f68;color:#eef2ff}
-.card.nightc .fl-back{background:#1d2b4f}
-.card.nightc .prog span{background:#ffd36b}
-.card.nightc .btn{background:#1b2746;border-color:#33456f;color:#e9eefc}
-.card.nightc .btn.pri{background:#ffd36b;border-color:#ffd36b;color:#1a1a1a}
-.card.nightc .done .big{color:#ffe08a}
-/* de timer in Nacht-modus: sterren in plaats van een plant */
-.fwid.night .fw-bar{stroke:#ffd36b}
-.fwid.night .fw-track{fill:#0d1730;stroke:#2a3a60}
-.fwid.night .fw-tree{inset:7%;border-radius:50%;overflow:hidden}
+/* Nacht: zelfde thema als de rest, enkel een rustig accent in de vakkleur */
+.step.night{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
+.card.nightc .fl-face{background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
+.card.nightc .fl-back{background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
+.card.nightc .done .big{color:var(--acc)}
+.fwid.night .fw-bar{stroke:var(--acc)}
+.fwid.night .fw-tree{inset:10%;border-radius:50%;overflow:hidden}
 .fl-in{display:grid}.fl-face{position:relative;inset:auto;grid-area:1/1;min-height:230px;box-sizing:border-box}
 .sacts #t-night .moon{flex:none;min-width:18px}

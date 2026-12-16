@@ -79,12 +79,13 @@ function treeSVG(tier,p,wilt,seed){const P=plant(tier,p,wilt,seed||'preview'),id
 const STAR=15;
 const starPath=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;d+=(i?'L':'M')+f1(x+Math.cos(a)*rr)+' '+f1(y+Math.sin(a)*rr)}return d+'Z'};
 function starSVG(min,seed,done){const R=rng('nacht|'+(seed||'x')),n=Math.floor(min/STAR),p=(min%STAR)/STAR,id='s'+(uid++);
- let s=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="${id}b" cx=".5" cy=".4"><stop offset="0" stop-color="#243a63"/><stop offset="1" stop-color="#0d1730"/></radialGradient><radialGradient id="${id}g"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#${id}b)"/>`;
- for(let i=0;i<14;i++)s+=`<circle cx="${f1(12+R()*76)}" cy="${f1(12+R()*76)}" r="${f1(.5+R()*.8)}" fill="#fff" opacity="${f1(.25+R()*.5)}"/>`;
+ /* kleuren uit het thema (vakkleur), zodat het past bij de rest van de site */
+ let s=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="${id}g"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></radialGradient></defs><circle cx="50" cy="50" r="50" style="fill:var(--green)"/><circle cx="50" cy="38" r="46" fill="#fff" opacity=".05"/>`;
+ for(let i=0;i<14;i++)s+=`<circle cx="${f1(12+R()*76)}" cy="${f1(12+R()*76)}" r="${f1(.5+R()*.8)}" fill="#fff" opacity="${f1(.2+R()*.45)}"/>`;
  const spots=[[50,48],[30,34],[70,32],[28,66],[72,64],[50,24],[50,74],[18,48],[82,48],[38,52],[62,52],[40,80]];
  const show=Math.min(spots.length,n+(done?0:1));
  for(let i=0;i<show;i++){const [x,y]=spots[i],grow=i<n?1:.4+.6*p,r=(i===0?14:9)*grow;
-  s+=`<circle cx="${x}" cy="${y}" r="${f1(r*1.9)}" fill="url(#${id}g)" opacity="${f1(i<n?.75:.5)}"/><path d="${starPath(x,y,r)}" fill="${i<n?'#ffe08a':'#fff1bf'}" opacity="${f1(i<n?1:.55+.45*p)}"/>`}
+  s+=`<circle cx="${x}" cy="${y}" r="${f1(r*1.9)}" fill="url(#${id}g)"/><path d="${starPath(x,y,r)}" style="fill:var(--acc)" opacity="${f1(i<n?1:.55+.45*p)}"/>`}
  return s+'</svg>'}
 /* ---------- tuin (per account) ---------- */
 function garden(){let g=get(GK,null);
