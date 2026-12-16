@@ -693,3 +693,8 @@ body.dw-pad main{padding-bottom:150px}
 .dw.small .fw-pp:not([hidden]),.dw.in-head .fw-pp:not([hidden]){display:grid}
 .dw.small,.dw.in-head{width:212px}
 .dw.small .fw-info,.dw.in-head .fw-info{flex:0 1 auto}
+/* pauzeknop zelfde stijl als de knoppen van de speler (vorige/volgende) */
+.fw-pp{width:32px;height:32px;background:transparent;opacity:.72;border-radius:50%}
+.fw-pp svg{width:18px;height:18px}
+.fw-pp:hover,.fw-pp:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 10%,transparent)}
+.fw-pp.on{background:transparent;color:inherit;opacity:1}
