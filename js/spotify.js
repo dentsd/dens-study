@@ -59,7 +59,12 @@ function spot(){const m=$('spmini');if(!m||m.hidden)return;/* in een vak: rechts
  if(low&&m.parentNode!==wrap)wrap.appendChild(m);if(!low&&tr&&m.parentNode!==tr)tr.prepend(m);m.classList.toggle('low',low);
  const h=document.querySelector('header.top');m.classList.toggle('float',!!h&&h.getBoundingClientRect().bottom<0)}
 function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);const fw=$('fw-music');if(fw){fw.hidden=true;fw.innerHTML=''}
- const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();m.hidden=!on;m.innerHTML='';if(on){m.append(now(true),controls(true));spot()}}
+ const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();m.hidden=!on;m.innerHTML='';if(on){m.append(bar());spot()}}
+/* kopbalk-speler: titel, dan [pauze] [vorige] [hoes] [volgende] [herhalen] met de albumhoes in het midden */
+function bar(){const it=P.item,f=document.createDocumentFragment(),tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));
+ const c=controls(true),bs=[...c.children],play=bs[2],img=(it.album&&it.album.images||it.images||[]).slice(-1)[0],art=el('div','sp-mid');
+ if(img){const i=el('img');i.src=img.url;i.alt='';art.appendChild(i)}else art.textContent='♪';art.title=it.name;
+ c.innerHTML='';c.append(play,bs[1],art,bs[3],bs[4]);f.append(tx,c);return f}
 function panel(box){box.innerHTML='';box.appendChild(el('div','fp-lab','Muziek'));
  if(!get(TOK,null)){const w=el('div','sp-setup');
   if(clientId()){const c=el('button','btn sp-con',linked()?'Verbinden op dit toestel':'Verbinden met Spotify');c.type='button';c.onclick=connect;w.appendChild(c);

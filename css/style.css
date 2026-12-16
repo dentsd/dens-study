@@ -626,3 +626,18 @@ pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .sp-b svg{width:18px;height:18px;vertical-align:middle}.sp-b{display:inline-grid;place-items:center;position:relative}
 .sp-ctl:not(.small) .sp-b.sp-play{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sp-ctl .sp-one{position:absolute;top:3px;right:5px;font:700 8px/10px system-ui;font-style:normal;background:#1ed760;color:#000;border-radius:50%;width:10px;height:10px}
+
+/* v29: compactere grote timer; albumhoes in het midden van de speler */
+.fwid:not(.small){gap:12px;padding:10px 12px 10px 10px;border-radius:18px}
+.fwid:not(.small) .fw-art{width:88px;height:88px}
+.fwid:not(.small) .fw-tree{inset:8px}
+.fwid:not(.small) .fw-time{font-size:28px}
+.fwid:not(.small) .fw-lab{font-size:12.5px;margin:2px 0 6px;max-width:160px}
+.fwid:not(.small) .fw-acts .btn{min-height:30px;padding:3px 10px;font-size:13px}
+.fwid:not(.small) .fw-size{top:4px;right:4px;transform:scale(.85)}
+.fwid:not(.small) .fw-info{padding-top:6px}
+.spmini{height:56px;padding:0 6px 0 16px;gap:14px}
+.spmini .sp-tx{flex:1}
+.spmini .sp-mid{width:44px;height:44px;border-radius:8px;overflow:hidden;flex:none;margin:0 6px;background:#ffffff22;display:grid;place-items:center;font-size:18px;box-shadow:0 4px 14px -4px #0008}
+.spmini .sp-mid img{width:100%;height:100%;object-fit:cover;display:block}
+.spmini .sp-b.sp-play{width:32px;min-height:32px;margin:0 4px 0 0}
