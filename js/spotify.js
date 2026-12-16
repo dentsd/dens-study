@@ -10,7 +10,9 @@ const SCOPES='user-read-playback-state user-modify-playback-state user-read-curr
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let P=null,poll=null,err='',busy=false;
-const clientId=()=>get(IDK,'');
+const clientId=()=>window.DSE_SPOTIFY_ID||get(IDK,'');
+const LINK='dse:_spotify';const linked=()=>!!(get(LINK,{})||{}).on;
+function setLinked(on){put(LINK,{on,_t:Date.now()});if(window.DSE_SYNC&&DSE_SYNC.changed)DSE_SYNC.changed('_spotify')}
 const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function connect(){const id=clientId();if(!id)return;const v=b64url(crypto.getRandomValues(new Uint8Array(48)));sessionStorage.setItem(VER,v);
  const ch=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));sessionStorage.setItem(VER+'-hash',location.hash);
@@ -24,7 +26,7 @@ async function api(path,method,body){const a=await access();if(!a)throw new Erro
  if(!r.ok){const m=(j&&j.error&&(j.error.message||j.error.reason))||('fout '+r.status);throw new Error(r.status===403?'Bedienen kan enkel met Spotify Premium.':r.status===404?'Geen actief Spotify-toestel. Start eerst iets in Spotify.':m)}return j}
 /* terugkomen van het inloggen */
 (async()=>{const q=new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;const h=sessionStorage.getItem(VER+'-hash')||'';
- history.replaceState(null,'',REDIRECT+h);if(q.get('code')){try{await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:sessionStorage.getItem(VER)})}catch(e){err=e.message}}else err='Spotify: '+q.get('error');start()})();
+ history.replaceState(null,'',REDIRECT+h);if(q.get('code')){try{await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:sessionStorage.getItem(VER)});setLinked(true)}catch(e){err=e.message}}else err='Spotify: '+q.get('error');start()})();
 async function refresh(){if(!get(TOK,null)){P=null;draw();return}try{P=await api('/me/player?additional_types=episode');err=''}catch(e){P=null;err=e.message}draw()}
 async function act(fn){if(busy)return;busy=true;try{await fn();err=''}catch(e){err=e.message}busy=false;setTimeout(refresh,350)}
 const C={
@@ -41,13 +43,12 @@ function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appe
 function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);const fw=$('fw-music');if(fw){const on=!!get(TOK,null)&&!!(P&&P.item);fw.hidden=!on;fw.innerHTML='';if(on){fw.append(now(true),controls(true))}}}
 function panel(box){box.innerHTML='';box.appendChild(el('div','fp-lab','Muziek'));
  if(!get(TOK,null)){const w=el('div','sp-setup');
-  if(!clientId()){w.appendChild(el('p','tnote','Bedien Spotify vanuit je timer. Eenmalig instellen:'));const ol=el('ol','sp-steps');
-   ['Ga naar developer.spotify.com/dashboard en log in.','Create app: kies een naam, vink "Web API" aan.','Redirect URI: '+REDIRECT,'Kopieer de Client ID en plak ze hieronder.'].forEach(t=>ol.appendChild(el('li',null,t)));w.appendChild(ol);
-   const inp=el('input','sp-id');inp.placeholder='Client ID';inp.spellcheck=false;const ok=el('button','btn small','Bewaren');ok.type='button';ok.onclick=()=>{put(IDK,inp.value.trim());panel(box)};w.append(inp,ok)}
-  else{const c=el('button','btn sp-con','Verbinden met Spotify');c.type='button';c.onclick=connect;w.appendChild(c);const ch=el('button','sp-link','Andere Client ID');ch.type='button';ch.onclick=()=>{put(IDK,'');panel(box)};w.appendChild(ch)}
+  if(clientId()){const c=el('button','btn sp-con',linked()?'Verbinden op dit toestel':'Verbinden met Spotify');c.type='button';c.onclick=connect;w.appendChild(c);
+   w.appendChild(el('p','tnote',linked()?'Je account is al gekoppeld. Op dit toestel nog één klik, Spotify vraagt niets meer.':'Je logt één keer in bij Spotify. Daarna zie je hier wat er speelt en kan je pauzeren of skippen.'))}
+  else w.appendChild(el('p','tnote','Spotify is nog niet ingesteld voor deze site.'));
   if(err)w.appendChild(el('p','sp-err',err));box.appendChild(w);return}
  box.append(now(false),controls(false));if(err&&P&&P.item)box.appendChild(el('p','sp-err',err));
- const out=el('button','sp-link','Ontkoppelen');out.type='button';out.onclick=()=>{put(TOK,null);P=null;draw()};box.appendChild(out)}
+ const out=el('button','sp-link','Ontkoppelen');out.type='button';out.onclick=()=>{put(TOK,null);setLinked(false);P=null;draw()};box.appendChild(out)}
 function start(){clearInterval(poll);if(!get(TOK,null)){draw();return}refresh();poll=setInterval(()=>{if(!document.hidden)refresh()},5000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&get(TOK,null))refresh()});
 window.DSE_SPOTIFY={panel:()=>{const b=$('fp-music');if(b)panel(b)},draw};
