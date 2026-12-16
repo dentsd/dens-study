@@ -672,3 +672,17 @@ header.top.sp-room .wrap{padding-bottom:118px}
 .fwid:not(.small) .fw-acts .btn{min-height:28px;padding:2px 11px;font-size:12.5px;border-radius:999px}
 .fwid:not(.small) .fw-size{position:static;align-self:flex-start;transform:none;width:26px;height:26px;display:grid;place-items:center;opacity:.55;border-radius:8px}
 .fwid:not(.small) .fw-size:hover{opacity:1}
+
+/* v31: kleine Spotify-speler: vorige · hoes (tik = pauze/afspelen) · volgende */
+.sp-size{position:absolute;top:4px;right:6px;border:0;background:none;color:inherit;opacity:.5;cursor:pointer;font-size:13px;padding:2px;line-height:1}
+.sp-size:hover{opacity:1}
+.sp-dock{right:auto;left:6px}
+.spmini.small{width:auto;padding:6px 26px 6px 8px;border-radius:999px}
+.spmini.small .sp-ctl{gap:4px}
+.spmini.small .sp-mid{width:40px;height:40px;border-radius:50%}
+.spmini.small .sp-size{top:50%;transform:translateY(-50%);right:6px}
+.spmini.small .sp-dock{display:none}
+.sp-mid.tap{cursor:pointer;position:relative}
+.sp-mid.paused img{filter:grayscale(.6) brightness(.7)}
+.sp-mid.paused::after{content:'▶';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000}
+header.top.sp-room.sp-sm .wrap{padding-bottom:62px}

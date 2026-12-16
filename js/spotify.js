@@ -56,10 +56,10 @@ function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appe
 /* De speler staat in de kopbalk (rechtsonder). Scroll je naar beneden, dan glijdt hij mee en zweeft hij rechtsboven.
    Je kan hem ook vrij verslepen zoals de timer; dan blijft hij daar staan (dichtbij een hoek klikt hij in de hoek).
    Botst hij met de timer, dan schuift de speler netjes boven of onder de timer. ⤒ zet hem terug in de kopbalk. */
-const SPOS='dse-spmini-pos',GAP=10,EDGE=12;let dragging=false,mode='';
+const SPOS='dse-spmini-pos',SSM='dse-spmini-small',GAP=10,EDGE=12;let dragging=false,mode='';
 function mini(){let m=$('spmini');if(!m){m=el('div','spmini');m.id='spmini';m.setAttribute('aria-label','Spotify');document.querySelector('header.top .wrap').appendChild(m);
   addEventListener('scroll',spot,{passive:true});addEventListener('resize',spot);addEventListener('hashchange',()=>setTimeout(spot,0));addEventListener('dse-fw',()=>{if(mode==='float')spot()});drag(m)}return m}
-function homeRoom(on){document.querySelector('header.top').classList.toggle('sp-room',on)}
+function homeRoom(on){const h=document.querySelector('header.top');h.classList.toggle('sp-room',on);h.classList.toggle('sp-sm',!!get(SSM,false))}
 function freePos(){return get(SPOS,null)}
 function setMode(m,next,anim){if(mode===next&&!anim){return}const from=m.getBoundingClientRect();mode=next;
  m.classList.toggle('float',next==='float');m.classList.toggle('docked',next==='dock');
@@ -88,12 +88,15 @@ function drag(m){let sx,sy,ox,oy,moved=false,on=false;
   if(x<70&&y<70){x=18;y=EDGE}put(SPOS,{h,v,x:Math.round(x),y:Math.round(y)});m.classList.add('snap');spot();setTimeout(()=>m.classList.remove('snap'),280);draw()})}
 function dock(){put(SPOS,null);const m=$('spmini');if(m){mode='';m.style.left=m.style.top=m.style.right=m.style.bottom=''}draw()}
 function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);const fw=$('fw-music');if(fw){fw.hidden=true;fw.innerHTML=''}
- const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();m.hidden=!on;if(!on){homeRoom(false);return}if(dragging)return;m.innerHTML='';m.append(bar());if(freePos()){const d=el('button','sp-dock','⤒');d.type='button';d.title='Terug naar de kopbalk';d.setAttribute('aria-label',d.title);d.onclick=e=>{e.stopPropagation();dock()};m.appendChild(d)}spot()}
+ const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();m.hidden=!on;if(!on){homeRoom(false);return}if(dragging)return;m.innerHTML='';const sm=!!get(SSM,false);m.classList.toggle('small',sm);m.append(bar(sm));
+ const z=el('button','sp-size',sm?'⤢':'⤡');z.type='button';z.title=sm?'Groter':'Kleiner (alleen vorige, hoes en volgende)';z.setAttribute('aria-label',z.title);z.onclick=e=>{e.stopPropagation();put(SSM,!sm);draw()};m.appendChild(z);
+ if(freePos()){const d=el('button','sp-dock','⤒');d.type='button';d.title='Terug naar de kopbalk';d.setAttribute('aria-label',d.title);d.onclick=e=>{e.stopPropagation();dock()};m.appendChild(d)}spot()}
 /* kaartje: [pauze] [vorige] [HOES] [volgende] [herhalen], met titel en artiest gecentreerd eronder */
-function bar(){const it=P.item,f=document.createDocumentFragment(),tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));
+function bar(sm){const it=P.item,f=document.createDocumentFragment(),tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));
  const c=controls(true),bs=[...c.children],play=bs[2],img=(it.album&&it.album.images||it.images||[]).slice(-2)[0]||(it.album&&it.album.images||[])[0],art=el('div','sp-mid');
  if(img){const i=el('img');i.src=img.url;i.alt='';i.draggable=false;art.appendChild(i)}else art.textContent='♪';art.title=it.name;
- c.innerHTML='';c.append(play,bs[1],art,bs[3],bs[4]);f.append(c,tx);return f}
+ c.innerHTML='';if(sm){art.title=(P.is_playing?'Pauze':'Afspelen')+' · '+it.name;art.classList.add('tap');art.onclick=e=>{e.stopPropagation();C.toggle()};if(!P.is_playing)art.classList.add('paused');c.append(bs[1],art,bs[3]);f.append(c);return f}
+ c.append(play,bs[1],art,bs[3],bs[4]);f.append(c,tx);return f}
 function panel(box){box.innerHTML='';box.appendChild(el('div','fp-lab','Muziek'));
  if(!get(TOK,null)){const w=el('div','sp-setup');
   if(clientId()){const c=el('button','btn sp-con',linked()?'Verbinden op dit toestel':'Verbinden met Spotify');c.type='button';c.onclick=connect;w.appendChild(c);
