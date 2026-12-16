@@ -684,3 +684,12 @@ body.dw-pad main{padding-bottom:150px}
 .fwid.night .fw-tree{inset:10%;border-radius:50%;overflow:hidden}
 .fl-in{display:grid}.fl-face{position:relative;inset:auto;grid-area:1/1;min-height:230px;box-sizing:border-box}
 .sacts #t-night .moon{flex:none;min-width:18px}
+
+/* pauzeknop in de kleine timer en in de kopbalk */
+.fw-pp{display:none;flex:none;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;place-items:center;cursor:pointer}
+.fw-pp svg{width:14px;height:14px;fill:currentColor}
+.fw-pp:hover{background:color-mix(in srgb,currentColor 20%,transparent)}
+.fw-pp.on{background:var(--acc);color:var(--bg)}
+.dw.small .fw-pp:not([hidden]),.dw.in-head .fw-pp:not([hidden]){display:grid}
+.dw.small,.dw.in-head{width:212px}
+.dw.small .fw-info,.dw.in-head .fw-info{flex:0 1 auto}

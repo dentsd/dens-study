@@ -27,7 +27,7 @@ const R=(l,t,w,h)=>({left:l,top:t,right:l+w,bottom:t+h,width:w,height:h});
 /* In de kopbalk zijn ze altijd klein (200 × 56) en staan ze rechtsonder.
    In een vak: op de hoogte van de tabbladen als dat past, anders net boven de tabbladen (de kopbalk maakt dan plaats).
    Op de startpagina: onderaan de kopbalk, die daarvoor wat hoger wordt. */
-const HW=200,HH=56;
+const HW=212,HH=56;
 const rowW=v=>HW*v.length+GAP*(v.length-1);
 function lastTab(){const n=$('modes');return n&&n.lastElementChild?n.lastElementChild.getBoundingClientRect():null}
 function variant(v){if(!inSub())return 'home';const t=lastTab(),wr=wrap().getBoundingClientRect();return t&&wr.right-rowW(v)-14>t.right?'tabs':'above'}

@@ -193,6 +193,9 @@ function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.h
   $('fw-lab').hidden=!lab;$('fw-lab').textContent=lab;
   $('fw-pause').hidden=!(F.phase==='focus'||F.phase==='break')||F.idle;$('fw-pause').textContent=F.paused?'Hervat':'Pauze';
   $('fw-stop').hidden=F.phase==='done';$('fw-stop').textContent=F.phase==='break'?'Overslaan':open()?'Stop en plant':stopArm?'Zeker? Hij sterft uit':'Stop';$('fw-stop').classList.toggle('warn',stopArm);
+  /* klein (en in de kopbalk): één ronde knop pauze/verder */
+  const pp=$('fw-pp');pp.hidden=!(F.phase==='focus'||F.phase==='break');const pz=!!F.paused;pp.title=pz?'Verder':'Pauze';pp.setAttribute('aria-label',pp.title);pp.classList.toggle('on',pz);
+  pp.innerHTML=pz?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4A.8.8 0 0 0 8 5.6z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>';
   $('fw-again').hidden=F.phase!=='done';$('fw-close').hidden=F.phase!=='done';
   const ring=$('fw-ring');if(ring){const C=2*Math.PI*46;ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C*(1-(F.phase==='focus'?prog():F.phase==='break'?1-msLeft()/total():1))}
   const z=$('fw-size');if(z){if(!z.firstChild&&window.DSE_DOCK)z.innerHTML=DSE_DOCK.icon;z.title=z.ariaLabel=small?'Groter':'Kleiner';}
@@ -264,7 +267,7 @@ function wire(){
  $('fp-range').oninput=()=>{F.cfg.m=+$('fp-range').value;F.cfg.brkSel=null;save();panel()};
  $('fp-snd').onchange=()=>{F.cfg.sound=$('fp-snd').checked;save()};
  $('fp-garden').onclick=closePanel;
- $('fw-pause').onclick=pause;$('fw-stop').onclick=()=>{if(F.phase==='break'){setBreak((Date.now()-(F.endAt-F.brkM*60000))/60000);F.phase='done';F.after='brk';save();draw()}else stop()};
+ $('fw-pause').onclick=pause;$('fw-pp').onclick=e=>{e.stopPropagation();pause()};$('fw-stop').onclick=()=>{if(F.phase==='break'){setBreak((Date.now()-(F.endAt-F.brkM*60000))/60000);F.phase='done';F.after='brk';save();draw()}else stop()};
  $('fw-size').onclick=()=>{F.cfg.small=!F.cfg.small;save();draw()};
  $('fw-again').onclick=()=>{F.phase='idle';F.after=null;save();draw();openPanel()};
  $('fw-close').onclick=()=>{F.phase='idle';F.after=null;save();draw()};
