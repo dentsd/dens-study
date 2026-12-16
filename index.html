@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=25">
+<link rel="stylesheet" href="css/style.css?v=26">
 </head>
 <body>
 <header class="top">
@@ -124,32 +124,37 @@
  </form>
 </div>
 <div class="dlg" id="adlg" hidden>
- <div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="a-title">
-  <h2 id="a-title">Account</h2>
-  <p>Ingelogd als <b id="a-user"></b>. Je voortgang staat in de database en is op al je toestellen dezelfde.</p>
-  <p class="tnote" id="a-stat" aria-live="polite"></p>
-  <p class="tnote" id="a-last"></p>
-  <div class="acts"><button class="btn pri" type="button" id="a-sync">Nu synchroniseren</button><button class="btn" type="button" id="a-out">Uitloggen</button><button class="btn" type="button" id="a-close">Sluiten</button></div>
+ <div class="dlgbox accbox" role="dialog" aria-modal="true" aria-labelledby="a-title">
+  <div class="acchead"><div class="accav" id="a-av" aria-hidden="true"></div><div><h2 id="a-title"><span id="a-user"></span></h2><p class="tnote">Ingelogd · je voortgang is op al je toestellen dezelfde</p></div><button class="btn ico2" type="button" id="a-close" aria-label="Sluiten">✕</button></div>
+  <section class="accsec">
+   <h3>Synchronisatie</h3>
+   <div class="accrow"><div><b id="a-stat" aria-live="polite"></b><span class="tnote" id="a-last"></span></div><button class="btn small" type="button" id="a-sync">Nu synchroniseren</button></div>
+  </section>
+  <section class="accsec">
+   <h3>Gekoppelde apps</h3>
+   <div id="a-apps"></div>
+  </section>
+  <div class="accfoot"><button class="btn dangerb" type="button" id="a-out">Uitloggen</button></div>
  </div>
 </div>
 <!-- Vakken: één bestand per vak. Nieuw vak? Kopieer subjects/_voorbeeld.js, pas het aan en voeg hier een regel toe. -->
-<script src="js/config.js?v=25"></script>
-<script src="js/sync.js?v=25"></script>
+<script src="js/config.js?v=26"></script>
+<script src="js/sync.js?v=26"></script>
 <script>window.DSE_SUBJECTS=[];</script>
-<script src="subjects/netwerken.js?v=25"></script>
-<script src="subjects/netwerken-oefeningen.js?v=25"></script>
-<script src="subjects/itessentials.js?v=25"></script>
-<script src="subjects/webessentials.js?v=25"></script>
-<script src="subjects/webessentials-oefeningen.js?v=25"></script>
-<script src="subjects/webessentials-code.js?v=25"></script>
-<script src="subjects/dataessentials.js?v=25"></script>
-<script src="subjects/dataessentials-sql.js?v=25"></script>
-<script src="js/focus.js?v=25"></script>
-<script src="js/oefen.js?v=25"></script>
-<script src="js/code.js?v=25"></script>
-<script src="js/sql.js?v=25"></script>
-<script src="js/spotify-id.js?v=25"></script>
-<script src="js/spotify.js?v=25"></script>
-<script src="js/app.js?v=25"></script>
+<script src="subjects/netwerken.js?v=26"></script>
+<script src="subjects/netwerken-oefeningen.js?v=26"></script>
+<script src="subjects/itessentials.js?v=26"></script>
+<script src="subjects/webessentials.js?v=26"></script>
+<script src="subjects/webessentials-oefeningen.js?v=26"></script>
+<script src="subjects/webessentials-code.js?v=26"></script>
+<script src="subjects/dataessentials.js?v=26"></script>
+<script src="subjects/dataessentials-sql.js?v=26"></script>
+<script src="js/focus.js?v=26"></script>
+<script src="js/oefen.js?v=26"></script>
+<script src="js/code.js?v=26"></script>
+<script src="js/sql.js?v=26"></script>
+<script src="js/spotify-id.js?v=26"></script>
+<script src="js/spotify.js?v=26"></script>
+<script src="js/app.js?v=26"></script>
 </body>
 </html>

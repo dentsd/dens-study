@@ -79,7 +79,7 @@ function logout(){if(ses&&navigator.onLine)api('/auth/v1/logout',{method:'POST'}
 function synced(){put('dse-lastsync',Date.now());setStatus('Gesynchroniseerd')}
 function lastTxt(){const t=get('dse-lastsync',0);if(!t)return 'nog nooit';const d=new Date(t),now=new Date(),hm=d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});
  if(d.toDateString()===now.toDateString())return hm;const y=new Date(now);y.setDate(y.getDate()-1);if(d.toDateString()===y.toDateString())return 'gisteren '+hm;return d.toLocaleDateString('nl-BE',{day:'numeric',month:'short'})+' '+hm}
-function showLast(){const e=$('slast');if(e)e.textContent=lastTxt();const f=$('a-last');if(f)f.textContent='Laatst gesynchroniseerd: '+lastTxt()}
+function showLast(){const e=$('slast');if(e)e.textContent=lastTxt();const f=$('a-last');if(f)f.textContent='Laatst: '+lastTxt()}
 function setStatus(s){status=s;dot();showLast();const e=$('a-stat');if(e)e.textContent=s}
 function dot(){const d=$('sdot');if(!d)return;d.className='dot'+(/mislukt/i.test(status)?' err':/^synchron|niet|bezig|offline/i.test(status)?' wait':'');d.parentNode.title=(status?status+' · ':'')+'laatst gesynchroniseerd: '+lastTxt()}
 function ui(){const a=$('acct');if(!a)return;a.innerHTML='';
@@ -88,7 +88,7 @@ function ui(){const a=$('acct');if(!a)return;a.innerHTML='';
  else{const b=el('button','pill','Inloggen');b.type='button';b.onclick=openDlg;a.appendChild(b)}}
 function openDlg(){$('dlg').hidden=false;$('l-msg').textContent='';$('l-user').focus()}
 function closeDlg(){$('dlg').hidden=true;$('adlg')&&($('adlg').hidden=true)}
-function openAcc(){$('a-user').textContent=ses?(ses.user||userOf(ses.email)):'';$('a-stat').textContent=status||'';showLast();$('adlg').hidden=false;$('a-close').focus()}
+function openAcc(){const n=ses?(ses.user||userOf(ses.email)):'';$('a-user').textContent=n;$('a-av').textContent=(n[0]||'?').toUpperCase();$('a-stat').textContent=status||'Gesynchroniseerd';showLast();if(window.DSE_SPOTIFY&&DSE_SPOTIFY.account)DSE_SPOTIFY.account($('a-apps'));$('adlg').hidden=false;$('a-close').focus()}
 function wire(){
  if(!$('dlg'))return;
  $('l-close').onclick=closeDlg;['dlg','adlg'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i)closeDlg()}));

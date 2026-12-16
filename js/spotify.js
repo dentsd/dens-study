@@ -5,7 +5,7 @@
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const IDK='dse-spotify-id',TOK='dse-spotify',VER='dse-spotify-ver';
-const REDIRECT=location.origin+location.pathname;
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
 const SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing';
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -51,6 +51,10 @@ function panel(box){box.innerHTML='';box.appendChild(el('div','fp-lab','Muziek')
  const out=el('button','sp-link','Ontkoppelen');out.type='button';out.onclick=()=>{put(TOK,null);setLinked(false);P=null;draw()};box.appendChild(out)}
 function start(){clearInterval(poll);if(!get(TOK,null)){draw();return}refresh();poll=setInterval(()=>{if(!document.hidden)refresh()},5000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&get(TOK,null))refresh()});
-window.DSE_SPOTIFY={panel:()=>{const b=$('fp-music');if(b)panel(b)},draw};
+function account(box){if(!box)return;box.innerHTML='';const row=el('div','accrow app');const logo=el('div','sp-logo');logo.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1db954"/><path d="M6.5 9.2c3.6-1.1 8-.8 11 1M7.2 12.3c3-.9 6.6-.6 9.1.9M7.8 15.2c2.4-.6 5.1-.4 7.1.8" stroke="#000" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+ const tx=el('div','grow');const on=!!get(TOK,null);tx.append(el('b',null,'Spotify'),el('span','tnote',on?(P&&P.item?'Verbonden · nu: '+P.item.name:'Verbonden op dit toestel'):linked()?'Gekoppeld aan je account, nog niet op dit toestel':'Zie wat er speelt en bedien het vanuit je timer'));
+ const b=el('button','btn small'+(on?'':' sp-con2'),on?'Ontkoppelen':linked()?'Verbinden op dit toestel':'Verbinden');b.type='button';b.onclick=()=>{if(on){put(TOK,null);setLinked(false);P=null;draw();account(box)}else connect()};
+ row.append(logo,tx,b);box.appendChild(row);if(err&&!on)box.appendChild(el('p','sp-err',err))}
+window.DSE_SPOTIFY={panel:()=>{const b=$('fp-music');if(b)panel(b)},draw,account};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 }
