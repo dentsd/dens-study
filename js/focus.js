@@ -194,7 +194,7 @@ function panel(){const R=rec();
  [0,5,10,15,20,30].forEach(v=>{const b=el('button','dur'+(v===rb?' rec':''));b.type='button';b.setAttribute('aria-pressed',String(cur===v));b.textContent=v?v+' min':'Geen';if(v===rb)b.title='Aanbevolen';b.onclick=()=>{F.cfg.brkSel=v;save();panel()};bs.appendChild(b)});
  $('fp-snd').checked=!!F.cfg.sound;
  const g=garden(),today=dayKey(Date.now()),tm=g.items.filter(x=>x.ok&&dayKey(x.t)===today).reduce((n,x)=>n+x.m,0);
- const st=$('fp-start');st.textContent=F.phase==='idle'?'Start focus':'Klaar · geldt vanaf je volgende sessie';
+ const st=$('fp-start');st.textContent=F.phase==='idle'?'Start focus':'Opslaan';
  $('fp-today').textContent=tm?'Vandaag al '+fmtH(tm)+' gestudeerd.':'Vandaag nog niet gestudeerd.'}
 function openPanel(){const P=$('fpanel'),b=$('fbtn').getBoundingClientRect();const R=rec();if(R.learned&&F.cfg.recPart!==R.part[0]+dayKey(Date.now())){F.cfg.m=R.m;F.cfg.brkSel=null;F.cfg.recPart=R.part[0]+dayKey(Date.now());save()}P.hidden=false;panel();
  if(innerWidth>600){P.style.top=(b.bottom+10)+'px';P.style.right=Math.max(12,innerWidth-b.right-12)+'px'}else{P.style.top='';P.style.right=''}}
