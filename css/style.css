@@ -699,5 +699,14 @@ body.dw-pad main{padding-bottom:150px}
 .fw-pp:hover,.fw-pp:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 10%,transparent)}
 .fw-pp.on{background:transparent;color:inherit;opacity:1}
 /* vangnet: de vergelijking 'jij typte / juist' mag nooit de stijl van een zwevende widget krijgen (ook niet met een oude app.js in de cache) */
-.diff .dw,.diff .dtx{all:unset;display:inline;font:inherit;color:inherit;white-space:pre-wrap}
+.diff .dw{all:unset;display:inline;font:inherit;color:inherit;white-space:pre-wrap}
 .fb .dw:not(.fwid):not(.spmini){position:static!important;display:inline!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important;cursor:auto!important}
+/* v49: vergelijking 'jij typte / juist': gewone tekst, labels erboven, markeringen als hele stukken */
+.fb .diff{display:grid;gap:10px;margin-top:10px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--bg) 55%,transparent);font:500 17px/1.45 Inter,system-ui,sans-serif}
+.diff .drow{display:grid;gap:2px}
+.diff .dl{display:block;min-width:0;font:600 11px/1.2 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.diff .dtx{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.diff .mine .dtx{color:var(--mute)}
+.diff .good .dtx{color:var(--ink);font-weight:600}
+.diff .dx{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent);text-decoration:line-through;text-decoration-thickness:2px;border-radius:5px;padding:0 2px;font-weight:600}
+.diff .dm{color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent);border-radius:5px;padding:0 2px;font-weight:700}

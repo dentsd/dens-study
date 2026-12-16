@@ -202,8 +202,11 @@ function diffEl(t,a){const x=t.toLowerCase(),y=a.toLowerCase(),n=x.length,m=y.le
  const A=[],B=[];let i=n,j=m;while(i>0||j>0){if(i&&j&&x[i-1]===y[j-1]&&d[i][j]===d[i-1][j-1]){A.unshift(['',t[i-1]]);B.unshift(['',a[j-1]]);i--;j--}
   else if(i&&j&&d[i][j]===d[i-1][j-1]+1){A.unshift(['dx',t[i-1]]);B.unshift(['dm',a[j-1]]);i--;j--}
   else if(i&&d[i][j]===d[i-1][j]+1){A.unshift(['dx',t[i-1]]);i--}else{B.unshift(['dm',a[j-1]]);j--}}
- const row=(lab,arr)=>{const r=el('div');r.appendChild(el('span','dl',lab));const s=el('span','dtx');arr.forEach(([c,ch])=>{if(c){const e=el('span',c,ch===' '?'␣':ch);s.appendChild(e)}else s.append(ch)});r.appendChild(s);return r};
- const w=el('div','diff');w.append(row('Jij typte',A),row('Juist',B));return w}
+ /* opeenvolgende letters met dezelfde markering samen in één stuk, zodat het leest als gewone tekst */
+ const row=(lab,arr,cls)=>{const r=el('div','drow '+cls);r.appendChild(el('span','dl',lab));const s=el('span','dtx');let cur=null,buf='';
+  const flush=()=>{if(!buf)return;if(cur){s.appendChild(el('span',cur,buf.trim()?buf:buf.replace(/ /g,'␣')))}else s.append(buf);buf=''};
+  arr.forEach(([c,ch])=>{if(c!==cur){flush();cur=c}buf+=ch});flush();r.appendChild(s);return r};
+ const w=el('div','diff');w.append(row('Jij typte',A,'mine'),row('Juist',B,'good'));return w}
 /* ---------- Studeren: eerst alle kies-kaarten, dan alle hints, dan alles uit je hoofd ---------- */
 let L=null; // {all, step, si, q, cur, ans, opts, tmr}
 function learnStart(){const tl=selTerms();if(!tl.length)return;view='learn';FC=null;$('sacts').hidden=true;$('sstop').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.auto();$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
