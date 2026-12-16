@@ -168,74 +168,22 @@ function head(){const b=$('fbtn');if(!b)return;const run=F.phase==='focus'||F.ph
  b.classList.toggle('run',run);b.classList.toggle('brk',F.phase==='break');$('ftime').hidden=!run;$('ftime').textContent=run?shown():'';
  const base=document.title.replace(/^[\d:]+ · (Focus|Pauze|Studeren) · /,'');document.title=run&&!F.paused?shown()+' · '+(F.phase==='break'?'Pauze':open()?'Studeren':'Focus')+' · '+base:base}
 function draw(){head();widget();if(!$('fpanel').hidden)panel()}
-/* de widget staat waar je hem neerzet; dicht bij een hoek klikt hij in die hoek. Hij onthoudt de afstand tot de dichtste rand, dus groter/kleiner maken of het venster schalen houdt hem op zijn plek en altijd volledig in beeld. */
-const M=18,SNAP=70;
-function corner(){const p=F.cfg.pos;return p&&p.h?Object.assign({x:M,y:M},p):{h:'r',v:'b',x:M,y:M}}
-let fwDrag=false;
-/* niet over de knoppen rechtsboven in de kopbalk: zakt er netjes onder zolang ze in beeld zijn */
-function clearTop(x,y,r,p){const tr=document.querySelector('header.top .tr');if(!tr)return y;const b=tr.getBoundingClientRect();if(b.bottom<=0)return y;
- const L=p.h==='l'?x:innerWidth-x-r.width,T=p.v==='t'?y:innerHeight-y-r.height;
- if(L<b.right+10&&L+r.width>b.left-10&&T<b.bottom+10){const nt=b.bottom+10;return p.v==='t'?nt:innerHeight-nt-r.height}return y}
-window.DSE_CLEARTOP=clearTop;
-/* Loslaten dicht bij de andere zwevende widget: netjes ernaast (links/rechts, verticaal gecentreerd)
-   of erboven/eronder (zelfde kant uitgelijnd), met 10 px ruimte. Daarna staan ze elk op hun eigen plek. */
-function snapNext(r,self){const other=[$('fwid'),$('spmini')].find(o=>o&&o!==self&&!o.hidden&&o.getClientRects().length&&!o.classList.contains('docked'));if(!other)return null;
- const o=other.getBoundingClientRect(),N=60,G=10;if(!(r.left<o.right+N&&r.right>o.left-N&&r.top<o.bottom+N&&r.bottom>o.top-N))return null;
- const dx=(r.left+r.width/2)-(o.left+o.width/2),dy=(r.top+r.height/2)-(o.top+o.height/2);let L,T;
- if(Math.abs(dx)/(r.width+o.width)>Math.abs(dy)/(r.height+o.height)){L=dx>0?o.right+G:o.left-G-r.width;T=o.top+(o.height-r.height)/2;
-  if(L<8||L+r.width>innerWidth-8){L=dx>0?o.left-G-r.width:o.right+G}}
- else{T=dy>0?o.bottom+G:o.top-G-r.height;L=o.left+o.width/2>innerWidth/2?o.right-r.width:o.left;
-  if(T<8||T+r.height>innerHeight-8){T=dy>0?o.top-G-r.height:o.bottom+G}}
- L=Math.max(8,Math.min(L,innerWidth-r.width-8));T=Math.max(8,Math.min(T,innerHeight-r.height-8));
- const h=L+r.width/2<innerWidth/2?'l':'r',v=T+r.height/2<innerHeight/2?'t':'b';
- return {h,v,x:Math.round(h==='l'?L:innerWidth-L-r.width),y:Math.round(v==='t'?T:innerHeight-T-r.height)}}
-window.DSE_SNAPNEXT=snapNext;
-/* één en hetzelfde vergroot/verklein-icoon voor timer en speler */
-const SIZEICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>';
-window.DSE_SIZEICON=SIZEICON;setTimeout(()=>{const b=$('fw-size');if(b){b.innerHTML=SIZEICON;b.classList.add('wsize')}},0);
-/* Net als de Spotify-speler: bovenaan de pagina staat de timer in de kopbalk (links van de speler).
-   Scroll je naar beneden, dan komt hij los en glijdt hij naar jouw plek; scroll je terug omhoog, dan schuift hij terug in de kopbalk. */
-let fwMode='';const EDGE=12;
-/* instelling: timer en Spotify altijd in de kopbalk (per toestel) */
-function pinned(){try{return localStorage.getItem('dse-pin-head')==='1'}catch(e){return false}}
-window.DSE_PINNED=pinned;
-function pinUI(){const c=$('s-pin');if(!c||c.dataset.on)return;c.dataset.on=1;c.checked=pinned();
- c.onchange=()=>{try{localStorage.setItem('dse-pin-head',c.checked?'1':'0')}catch(e){}dispatchEvent(new Event('scroll'))}}
-setTimeout(pinUI,0);
-function inSub(){const nav=$('modes');return !!nav&&nav.offsetParent!==null&&nav.children.length>0}
-/* op de startpagina maakt de kopbalk plaats voor de widgets die erin staan */
-function room(){const wrap=document.querySelector('header.top .wrap');if(!wrap)return;let pad=0;
- if(!inSub()&&innerWidth>=700){const fw=$('fwid'),sp=$('spmini');if(fw&&!fw.hidden)pad=Math.max(pad,fw.offsetHeight);if(sp&&!sp.hidden&&sp.offsetHeight)pad=Math.max(pad,sp.offsetHeight)}
- wrap.style.paddingBottom=pad?(pad+20)+'px':''}
-window.DSE_ROOM=room;
-function dockSpot(w){if(innerWidth<700)return null;const wrap=document.querySelector('header.top .wrap');if(!wrap)return null;
- const sp=$('spmini'),spIn=sp&&!sp.hidden&&sp.offsetHeight&&sp.classList.contains('docked'),right=spIn?sp.offsetWidth+12:0;
- const wr=wrap.getBoundingClientRect(),h=w.offsetHeight,top=wr.bottom-10-h;if(top<EDGE&&!pinned())return null;
- const left=wr.right-right-w.offsetWidth;if(inSub()){const last=$('modes').lastElementChild.getBoundingClientRect();if(last.right+14>left)return null}
- const tr=document.querySelector('header.top .tr');if(tr&&tr.getBoundingClientRect().bottom-wr.top+8>wr.height-10-h)return null;
- return {right}}
-function flip(w,from){const to=w.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;if(!from.width||Math.abs(dx)+Math.abs(dy)<3)return;
- w.style.transition='none';w.style.transform='translate('+dx+'px,'+dy+'px)';w.offsetWidth;w.style.transition='transform .38s cubic-bezier(.2,.8,.2,1)';w.style.transform='';setTimeout(()=>{w.style.transition=''},420)}
-function floatPos(w){const p=corner(),r=w.getBoundingClientRect();
- const x=Math.max(8,Math.min(p.x,innerWidth-r.width-8));let y=Math.max(8,Math.min(p.y,innerHeight-r.height-8));y=clearTop(x,y,r,p);
- w.style.left=p.h==='l'?x+'px':'auto';w.style.right=p.h==='r'?x+'px':'auto';w.style.top=p.v==='t'?y+'px':'auto';w.style.bottom=p.v==='b'?y+'px':'auto'}
-function place(){const w=$('fwid');if(!w)return;room();if(w.hidden||fwDrag)return;const d=dockSpot(w),prev=fwMode;
- if(d){if(prev!=='dock'){const from=w.getBoundingClientRect();document.querySelector('header.top .wrap').appendChild(w);w.classList.add('docked');w.style.left=w.style.top='auto';w.style.bottom='10px';w.style.right=d.right+'px';fwMode='dock';if(prev)flip(w,from)}
-  else w.style.right=d.right+'px'}
- else{if(prev==='dock'){const from=w.getBoundingClientRect();document.body.appendChild(w);w.classList.remove('docked');fwMode='float';floatPos(w);flip(w,from)}else{fwMode='float';floatPos(w)}}
- document.body.classList.toggle('has-fw',fwMode==='float'&&corner().v==='b'&&corner().y<120);
- dispatchEvent(new Event('dse-fw'))}
-function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;if(!show)document.body.classList.remove('has-fw');document.body.classList.toggle('fw-small',show&&!!F.cfg.small);if(!show)return;
- const small=!!F.cfg.small;w.classList.toggle('small',small);w.classList.toggle('brk',F.phase==='break');w.classList.toggle('idle',!!F.idle);
- const om=open()?elapsed()/60000:F.m,T=tierOf(om),p=F.phase==='focus'?prog():1,key=[F.phase,T.id,Math.round(p*200),small,F.seed].join();
- if(key!==lastKey){$('fw-tree').innerHTML=treeSVG(T.id,F.phase==='focus'?(open()?(nextTier(om)?.25+.75*p:1):p):1,false,F.seed);lastKey=key}
- $('fw-time').textContent=F.phase==='done'?'✓':shown();
- $('fw-lab').hidden=!(F.idle||F.phase!=='focus');w.title=F.idle?'Inactief: 2 min teruggezet':'';$('fw-lab').hidden=!(F.idle||F.phase!=='focus')||!!(F.held&&F.paused);$('fw-lab').textContent=F.phase==='focus'?(F.idle?'Inactief':(F.paused?'Gepauzeerd · ':'')+(open()?'Studeertijd · ':'')+T.name+' groeit'):F.phase==='break'?'Pauze · even rusten':F.after==='brk'?'Pauze voorbij':T.name+' geplant! +'+fmtH(F.m);
- $('fw-pause').hidden=!(F.phase==='focus'||F.phase==='break')||F.idle;$('fw-pause').textContent=F.paused?'Hervat':'Pauze';
- $('fw-stop').hidden=F.phase==='done';$('fw-stop').textContent=F.phase==='break'?'Overslaan':open()?'Stop en plant':stopArm?'Zeker? Hij sterft uit':'Stop';$('fw-stop').classList.toggle('warn',stopArm);
- $('fw-again').hidden=F.phase!=='done';$('fw-close').hidden=F.phase!=='done';
- const ring=$('fw-ring');if(ring){const C=2*Math.PI*46;ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C*(1-(F.phase==='focus'?prog():F.phase==='break'?1-msLeft()/total():1))}
- place()}
+/* de timer-widget tekenen; waar hij staat regelt js/dock.js */
+function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;
+ if(show){const small=!!F.cfg.small;w.classList.toggle('small',small);w.classList.toggle('brk',F.phase==='break');w.classList.toggle('idle',!!F.idle);w.classList.toggle('done',F.phase==='done');
+  const om=open()?elapsed()/60000:F.m,T=tierOf(om),p=F.phase==='focus'?prog():1,key=[F.phase,T.id,Math.round(p*200),F.seed].join();
+  if(key!==lastKey){$('fw-tree').innerHTML=treeSVG(T.id,F.phase==='focus'?(open()?(nextTier(om)?.25+.75*p:1):p):1,false,F.seed);lastKey=key}
+  $('fw-time').textContent=F.phase==='done'?T.name+' geplant':shown();
+  /* korte regel enkel als er iets te melden is */
+  const lab=F.idle?'Inactief · 2 min teruggezet':F.phase==='break'?'Pauze · even rusten':F.phase==='done'?(F.after==='brk'?'Pauze voorbij':'+'+fmtH(F.m)+' in je bos'):'';
+  $('fw-lab').hidden=!lab;$('fw-lab').textContent=lab;
+  $('fw-pause').hidden=!(F.phase==='focus'||F.phase==='break')||F.idle;$('fw-pause').textContent=F.paused?'Hervat':'Pauze';
+  $('fw-stop').hidden=F.phase==='done';$('fw-stop').textContent=F.phase==='break'?'Overslaan':open()?'Stop en plant':stopArm?'Zeker? Hij sterft uit':'Stop';$('fw-stop').classList.toggle('warn',stopArm);
+  $('fw-again').hidden=F.phase!=='done';$('fw-close').hidden=F.phase!=='done';
+  const ring=$('fw-ring');if(ring){const C=2*Math.PI*46;ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C*(1-(F.phase==='focus'?prog():F.phase==='break'?1-msLeft()/total():1))}
+  const z=$('fw-size');if(z){if(!z.firstChild&&window.DSE_DOCK)z.innerHTML=DSE_DOCK.icon;z.title=z.ariaLabel=small?'Groter':'Kleiner';}
+  $('fw-art').title=small?'Groter':''}
+ if(window.DSE_DOCK)DSE_DOCK.update()}
 const durLab=m=>m>=60&&m%60===0?(m/60)+' u':m>=60?fmtH(m).replace(' min','m'):m+' min';
 function panel(){const R=rec();
  const T=tierOf(F.cfg.m);$('fp-prev').innerHTML=treeSVG(T.id,1,false,'voorbeeld-'+T.id);$('fp-tier').textContent=T.name;$('fp-min').textContent=fmtH(F.cfg.m)+(F.cfg.m>=120?' · grootste boom':'');
@@ -294,17 +242,6 @@ function rhythm(w){const h=el('h3','grh','Jouw ritme');w.appendChild(h);
  if(!learned()){const left=Math.max(0,LEARN_MIN-manual().reduce((a,x)=>a+x.m,0));w.appendChild(el('p','tnote','Start en stop je focus-sessies zelf. Na 10 u (nog '+fmtH(left)+') zie je hier per moment van de dag welke focusduur en pauze het best werken voor jou.'));return}
  const g=el('div','gstats rhy');PARTS.forEach(P=>{const r=rec(P[2]),t=el('div','gtile'+(partOf(new Date().getHours())===P?' now':''));t.append(el('span',null,P[0][0].toUpperCase()+P[0].slice(1)+' ('+P[2]+'u–'+P[3]+'u)'),el('b',null,durLab(r.m)+' focus'),el('span',null,(r.b?r.b+' min':'geen')+' pauze'+(r.own?'':' · nog te weinig data')));g.appendChild(t)});w.appendChild(g)}
 
-/* ---------- slepen ---------- */
-function drag(){const w=$('fwid');let sx,sy,ox,oy,moved=false,on=false;
- w.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=w.getBoundingClientRect();on=true;moved=false;sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;w.setPointerCapture(e.pointerId)});
- w.addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(fwMode==='dock'||(!moved&&Math.hypot(dx,dy)<5))return;moved=true;fwDrag=true;w.classList.add('drag');
-  const r=w.getBoundingClientRect(),x=Math.min(Math.max(8,ox+dx),innerWidth-r.width-8),y=Math.min(Math.max(8,oy+dy),innerHeight-r.height-8);
-  w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';w.style.bottom='auto'});
- w.addEventListener('pointerup',e=>{if(!on)return;on=false;fwDrag=false;w.classList.remove('drag');
-  if(moved){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const h=cx<innerWidth/2?'l':'r',v=cy<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;if(x<50)x=M;if(y<50)y=M;F.cfg.pos=snapNext(r,w)||{h,v,x:Math.round(x),y:Math.round(y)};save();w.classList.add('snap');place();setTimeout(()=>w.classList.remove('snap'),260)}
-  else if(F.cfg.small&&e.target.closest('.fw-art')){F.cfg.small=false;save();draw()}});
- addEventListener('resize',place);addEventListener('scroll',place,{passive:true});addEventListener('dse-sp',place);addEventListener('hashchange',()=>setTimeout(place,0));w.addEventListener('pointercancel',()=>{on=false;fwDrag=false;w.classList.remove('drag');place()})}
-
 /* ---------- koppelen ---------- */
 function wire(){
  $('fbtn').onclick=e=>{e.stopPropagation();$('fpanel').hidden?openPanel():closePanel()};
@@ -319,7 +256,7 @@ function wire(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fpanel').hidden)closePanel()});
  document.addEventListener('pointerdown',e=>{const P=$('fpanel');if(!P.hidden&&!P.contains(e.target)&&!$('fbtn').contains(e.target))closePanel()});
  ['keydown','pointerdown','pointermove','wheel','touchstart','input'].forEach(t=>addEventListener(t,act,{passive:true,capture:true}));
- drag();addEventListener('hashchange',closePanel);
+ if(window.DSE_DOCK)DSE_DOCK.register($('fwid'));$('fw-art').onclick=()=>{if(F.cfg.small){F.cfg.small=false;save();draw()}};addEventListener('hashchange',closePanel);
  setInterval(()=>{idleCheck();if(F.phase==='focus'&&!open()&&!F.paused&&Date.now()>=F.endAt)finish();else if(F.phase==='break'&&!F.paused&&Date.now()>=F.endAt)finish();else if(F.phase==='focus'||F.phase==='break')draw()},500);
  // bij het openen: was je weg? dan telt alles na je laatste actie niet mee
  if(F.phase==='focus'&&!F.paused&&Date.now()-F.lastAct>IDLE){idleCheck()}

@@ -53,49 +53,30 @@ function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appe
  const img=(it.album&&it.album.images||it.images||[]).slice(-1)[0];if(img){const i=el('img','sp-art');i.src=img.url;i.alt='';w.appendChild(i)}
  const tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));w.appendChild(tx);return w}
 /* losse speler rechtsboven, onder de kopbalk; blijft bovenaan als je scrolt */
-/* De speler staat in de kopbalk (rechtsonder). Scroll je naar beneden, dan glijdt hij mee en zweeft hij rechtsboven.
-   Je kan hem ook vrij verslepen zoals de timer; dan blijft hij daar staan (dichtbij een hoek klikt hij in de hoek).
-   Botst hij met de timer, dan schuift de speler netjes boven of onder de timer. */
-const SPOS='dse-spmini-pos',SSM='dse-spmini-small',GAP=10,EDGE=12;let dragging=false,mode='';
-function mini(){let m=$('spmini');if(!m){m=el('div','spmini');m.id='spmini';m.setAttribute('aria-label','Spotify');document.querySelector('header.top .wrap').appendChild(m);
-  addEventListener('scroll',spot,{passive:true});addEventListener('resize',spot);addEventListener('hashchange',()=>setTimeout(spot,0));drag(m)}return m}
-function homeRoom(){if(window.DSE_ROOM)DSE_ROOM()}
-function freePos(){return get(SPOS,null)}
-function setMode(m,next,anim){if(mode===next&&!anim){return}setTimeout(()=>dispatchEvent(new Event('dse-sp')),0);const from=m.getBoundingClientRect();mode=next;
- m.classList.toggle('float',next==='float');m.classList.toggle('docked',next==='dock');
- if(next==='dock'){m.style.left=m.style.top=m.style.right=m.style.bottom=''}
- if(anim&&from.width){if(next==='float')floatPlace(m);const to=m.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;
-  if(Math.abs(dx)+Math.abs(dy)>2){m.style.transition='none';m.style.transform='translate('+dx+'px,'+dy+'px)';m.offsetWidth;m.style.transition='transform .38s cubic-bezier(.2,.8,.2,1)';m.style.transform='';setTimeout(()=>{m.style.transition=''},420)}}}
-/* zwevende plek: elk op zijn eigen plek, los van de timer */
-function floatPlace(m){m.style.width='';m.classList.remove('stuck');const p=freePos()||{h:'r',v:'t',x:18,y:EDGE},r=m.getBoundingClientRect();
- const x=Math.max(8,Math.min(p.x,innerWidth-r.width-8));let y=Math.max(8,Math.min(p.y,innerHeight-r.height-8));
- if(window.DSE_CLEARTOP)y=DSE_CLEARTOP(x,y,r,p);
- m.style.left=p.h==='l'?x+'px':'auto';m.style.right=p.h==='r'?x+'px':'auto';m.style.top=p.v==='t'?y+'px':'auto';m.style.bottom=p.v==='b'?y+'px':'auto'}
-function spot(){const m=$('spmini');if(!m||m.hidden||dragging)return;
- const nav=$('modes'),inSub=!!nav&&nav.offsetParent!==null&&nav.children.length>0;homeRoom(!inSub);
- /* bovenaan: altijd in de kopbalk. Zodra hij uit beeld zou schuiven, komt hij los en zweeft hij (op de plek waar jij hem het laatst neerzette). */
- const w=document.querySelector('header.top .wrap').getBoundingClientRect(),dockTop=w.bottom-10-m.offsetHeight;
- if(dockTop<EDGE&&!(window.DSE_PINNED&&DSE_PINNED())){if(mode!=='float')setMode(m,'float',mode==='dock');else floatPlace(m)}else if(mode!=='dock')setMode(m,'dock',mode==='float')}
-function drag(m){let sx,sy,ox,oy,moved=false,on=false;
- m.addEventListener('pointerdown',e=>{if(e.target.closest('button')||mode!=='float')return;const r=m.getBoundingClientRect();on=true;moved=false;sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;m.setPointerCapture(e.pointerId)});
- m.addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;
-  if(!moved){moved=true;dragging=true;m.classList.add('drag');m.style.right=m.style.bottom='auto'}
-  const r=m.getBoundingClientRect();m.style.left=Math.min(Math.max(8,ox+dx),innerWidth-r.width-8)+'px';m.style.top=Math.min(Math.max(8,oy+dy),innerHeight-r.height-8)+'px'});
- m.addEventListener('pointercancel',()=>{if(!on)return;on=false;dragging=false;m.classList.remove('drag');spot()});
- m.addEventListener('pointerup',()=>{if(!on)return;on=false;m.classList.remove('drag');if(!moved)return;dragging=false;
-  const r=m.getBoundingClientRect(),h=r.left+r.width/2<innerWidth/2?'l':'r',v=r.top+r.height/2<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;
-  if(x<50)x=18;if(y<50)y=EDGE;put(SPOS,(window.DSE_SNAPNEXT&&DSE_SNAPNEXT(r,m))||{h,v,x:Math.round(x),y:Math.round(y)});m.classList.add('snap');spot();setTimeout(()=>m.classList.remove('snap'),280);draw()})}
-function dock(){put(SPOS,null);const m=$('spmini');if(m){mode='';m.style.left=m.style.top=m.style.right=m.style.bottom=''}draw()}
-function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);const fw=$('fw-music');if(fw){fw.hidden=true;fw.innerHTML=''}
- const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();m.hidden=!on;if(!on){homeRoom(false);return}if(dragging)return;m.innerHTML='';const sm=!!get(SSM,false);m.classList.toggle('small',sm);m.append(bar(sm));
- const z=el('button','sp-size wsize');z.innerHTML=window.DSE_SIZEICON||'⤡';z.type='button';z.title=sm?'Groter':'Kleiner (alleen vorige, hoes en volgende)';z.setAttribute('aria-label',z.title);z.onclick=e=>{e.stopPropagation();put(SSM,!sm);draw()};m.appendChild(z);
- spot()}
-/* kaartje: [pauze] [vorige] [HOES] [volgende] [herhalen], met titel en artiest gecentreerd eronder */
-function bar(sm){const it=P.item,f=document.createDocumentFragment(),tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));
- const c=controls(true),bs=[...c.children],play=bs[2],img=(it.album&&it.album.images||it.images||[]).slice(-2)[0]||(it.album&&it.album.images||[])[0],art=el('div','sp-mid');
- if(img){const i=el('img');i.src=img.url;i.alt='';i.draggable=false;art.appendChild(i)}else art.textContent='♪';art.title=it.name;
- c.innerHTML='';if(sm){art.title=(P.is_playing?'Pauze':'Afspelen')+' · '+it.name;art.classList.add('tap');art.onclick=e=>{e.stopPropagation();C.toggle()};if(!P.is_playing)art.classList.add('paused');c.append(bs[1],art,bs[3]);f.append(c);return f}
- c.append(play,bs[1],art,bs[3],bs[4]);f.append(c,tx);return f}
+/* De speler-widget. Waar hij staat (kopbalk / zwevend / slepen) regelt js/dock.js, net als bij de timer.
+   Klein: vorige · hoes · volgende (tik op de hoes = pauze/afspelen).
+   Groot: pauze · vorige · HOES · volgende · herhalen, met titel en artiest eronder. */
+const SSM='dse-spmini-small';
+function mini(){let m=$('spmini');if(!m){m=el('div','dw spmini');m.id='spmini';m.dataset.order='2';m.hidden=true;m.setAttribute('role','group');m.setAttribute('aria-label','Spotify');document.body.appendChild(m);if(window.DSE_DOCK)DSE_DOCK.register(m)}return m}
+function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);
+ const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();
+ if(!on){if(!m.hidden){m.hidden=true;m.dataset.sig='';if(window.DSE_DOCK)DSE_DOCK.update()}return}
+ const sm=!!get(SSM,false),it=P.item,img=cover(it),sig=JSON.stringify([sm,it.id||it.name,img,!!P.is_playing,P.repeat_state]);
+ if(m.dataset.sig===sig&&!m.hidden)return;if(m.classList.contains('dragging'))return;
+ m.dataset.sig=sig;m.hidden=false;m.classList.toggle('small',sm);m.innerHTML='';m.append(...build(sm));if(window.DSE_DOCK)DSE_DOCK.update()}
+function cover(it){const im=(it.album&&it.album.images)||it.images||[];return (im[1]||im[0]||{}).url||''}
+function build(sm){const it=P.item,play=!!P.is_playing,rs=P.repeat_state||'off',url=cover(it);
+ const btn=(ic,label,fn,cls)=>{const x=el('button','sp-b'+(cls?' '+cls:''));x.type='button';x.innerHTML=svg(ic);x.title=label;x.setAttribute('aria-label',label);x.onclick=e=>{e.stopPropagation();fn()};return x};
+ const cv=el('div','sp-cover'+(play?'':' paused'));cv.setAttribute('role','button');cv.tabIndex=0;cv.title=(play?'Pauze':'Afspelen')+' · '+it.name;cv.setAttribute('aria-label',play?'Pauze':'Afspelen');
+ if(url){const i=el('img');i.src=url;i.alt='';i.draggable=false;cv.appendChild(i)}else cv.appendChild(el('span','sp-note','♪'));
+ if(!play){const o=el('span','sp-ov');o.innerHTML=svg('play');cv.appendChild(o)}
+ cv.onclick=()=>C.toggle();cv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();C.toggle()}};
+ const row=el('div','sp-row'),size=el('button','dw-size');size.type='button';size.innerHTML=window.DSE_DOCK?DSE_DOCK.icon:'⤡';size.title=sm?'Groter':'Kleiner';size.setAttribute('aria-label',size.title);size.onclick=e=>{e.stopPropagation();put(SSM,!sm);draw()};
+ if(sm){row.append(btn('prev','Vorige',C.prev),cv,btn('next','Volgende',C.next));return [row,size]}
+ const rep=btn('repeat',rs==='track'?'Dit nummer herhalen (aan)':rs==='context'?'Herhalen (aan)':'Herhalen',C.repeat,rs!=='off'?'on':'');if(rs==='track')rep.appendChild(el('i','sp-one','1'));
+ row.append(btn(play?'pause':'play',play?'Pauze':'Afspelen',C.toggle,'sp-play'),btn('prev','Vorige (of terug naar het begin)',C.prev),cv,btn('next','Volgende',C.next),rep);
+ const tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));
+ return [row,tx,size]}
 function panel(box){box.innerHTML='';box.appendChild(el('div','fp-lab','Muziek'));
  if(!get(TOK,null)){const w=el('div','sp-setup');
   if(clientId()){const c=el('button','btn sp-con',linked()?'Verbinden op dit toestel':'Verbinden met Spotify');c.type='button';c.onclick=connect;w.appendChild(c);
