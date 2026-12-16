@@ -570,3 +570,11 @@ pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .fwid.small .fw-music{display:none}
 .sp-steps li{word-break:normal;overflow-wrap:anywhere}
 .fpanel{overflow-y:auto}
+/* v25: widget altijd netjes in een hoek */
+.fwid{max-width:calc(100vw - 36px)}
+.fwid.snap{transition:left .25s ease,right .25s ease,top .25s ease,bottom .25s ease}
+.fwid:not(.small) .fw-info{padding-right:20px;min-width:0}
+.fwid:not(.small) .fw-acts .btn{white-space:nowrap}
+.fwid:not(.small) .fw-acts{flex-wrap:nowrap}
+.fwid:not(.small) .fw-size{top:8px;right:10px}
+.fwid.small .fw-size{margin-left:2px}

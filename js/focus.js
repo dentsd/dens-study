@@ -168,9 +168,12 @@ function head(){const b=$('fbtn');if(!b)return;const run=F.phase==='focus'||F.ph
  b.classList.toggle('run',run);b.classList.toggle('brk',F.phase==='break');$('ftime').hidden=!run;$('ftime').textContent=run?shown():'';
  const base=document.title.replace(/^[\d:]+ · (Focus|Pauze|Studeren) · /,'');document.title=run&&!F.paused?shown()+' · '+(F.phase==='break'?'Pauze':open()?'Studeren':'Focus')+' · '+base:base}
 function draw(){head();widget();if(!$('fpanel').hidden)panel()}
-function place(){const w=$('fwid');if(!F.cfg.pos||w.hidden)return;const r=w.getBoundingClientRect(),x=Math.min(Math.max(8,F.cfg.pos.x*innerWidth),innerWidth-r.width-8),y=Math.min(Math.max(8,F.cfg.pos.y*innerHeight),innerHeight-r.height-8);
- w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';w.style.bottom='auto'}
-function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;document.body.classList.toggle('has-fw',show&&!F.cfg.pos);document.body.classList.toggle('fw-small',show&&!!F.cfg.small);if(!show)return;
+/* de widget zit altijd in een hoek; slepen laat hem naar de dichtste hoek springen. Groter of kleiner maken houdt hem in die hoek. */
+const M=18;
+function corner(){const p=F.cfg.pos;return p&&p.h?p:{h:'r',v:'b'}}
+function place(){const w=$('fwid');if(w.hidden)return;const p=corner();
+ w.style.left=p.h==='l'?M+'px':'auto';w.style.right=p.h==='r'?M+'px':'auto';w.style.top=p.v==='t'?M+'px':'auto';w.style.bottom=p.v==='b'?M+'px':'auto'}
+function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;document.body.classList.toggle('has-fw',show&&corner().v==='b');document.body.classList.toggle('fw-small',show&&!!F.cfg.small);if(!show)return;
  const small=!!F.cfg.small;w.classList.toggle('small',small);w.classList.toggle('brk',F.phase==='break');w.classList.toggle('idle',!!F.idle);
  const om=open()?elapsed()/60000:F.m,T=tierOf(om),p=F.phase==='focus'?prog():1,key=[F.phase,T.id,Math.round(p*200),small,F.seed].join();
  if(key!==lastKey){$('fw-tree').innerHTML=treeSVG(T.id,F.phase==='focus'?(open()?(nextTier(om)?.25+.75*p:1):p):1,false,F.seed);lastKey=key}
@@ -245,7 +248,7 @@ function drag(){const w=$('fwid');let sx,sy,ox,oy,moved=false,on=false;
   const r=w.getBoundingClientRect(),x=Math.min(Math.max(8,ox+dx),innerWidth-r.width-8),y=Math.min(Math.max(8,oy+dy),innerHeight-r.height-8);
   w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';w.style.bottom='auto'});
  w.addEventListener('pointerup',e=>{if(!on)return;on=false;w.classList.remove('drag');
-  if(moved){const r=w.getBoundingClientRect();F.cfg.pos={x:r.left/innerWidth,y:r.top/innerHeight};save();document.body.classList.remove('has-fw')}
+  if(moved){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;F.cfg.pos={h:cx<innerWidth/2?'l':'r',v:cy<innerHeight/2?'t':'b'};save();w.classList.add('snap');place();setTimeout(()=>w.classList.remove('snap'),260)}
   else if(F.cfg.small&&e.target.closest('.fw-art')){F.cfg.small=false;save();draw()}});
  addEventListener('resize',place)}
 
