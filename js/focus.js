@@ -177,10 +177,33 @@ function clearTop(x,y,r,p){const tr=document.querySelector('header.top .tr');if(
  const L=p.h==='l'?x:innerWidth-x-r.width,T=p.v==='t'?y:innerHeight-y-r.height;
  if(L<b.right+10&&L+r.width>b.left-10&&T<b.bottom+10){const nt=b.bottom+10;return p.v==='t'?nt:innerHeight-nt-r.height}return y}
 window.DSE_CLEARTOP=clearTop;
-function place(){const w=$('fwid');if(w.hidden||fwDrag)return;const p=corner(),r=w.getBoundingClientRect();
+/* Net als de Spotify-speler: bovenaan de pagina staat de timer in de kopbalk (links van de speler).
+   Scroll je naar beneden, dan komt hij los en glijdt hij naar jouw plek; scroll je terug omhoog, dan schuift hij terug in de kopbalk. */
+let fwMode='';const EDGE=12;
+function inSub(){const nav=$('modes');return !!nav&&nav.offsetParent!==null&&nav.children.length>0}
+/* op de startpagina maakt de kopbalk plaats voor de widgets die erin staan */
+function room(){const wrap=document.querySelector('header.top .wrap');if(!wrap)return;let pad=0;
+ if(!inSub()&&innerWidth>=700){const fw=$('fwid'),sp=$('spmini');if(fw&&!fw.hidden)pad=Math.max(pad,fw.offsetHeight);if(sp&&!sp.hidden&&sp.offsetHeight)pad=Math.max(pad,sp.offsetHeight)}
+ wrap.style.paddingBottom=pad?(pad+20)+'px':''}
+window.DSE_ROOM=room;
+function dockSpot(w){if(innerWidth<700)return null;const wrap=document.querySelector('header.top .wrap');if(!wrap)return null;
+ const sp=$('spmini'),spIn=sp&&!sp.hidden&&sp.offsetHeight&&sp.classList.contains('docked'),right=spIn?sp.offsetWidth+12:0;
+ const wr=wrap.getBoundingClientRect(),h=w.offsetHeight,top=wr.bottom-10-h;if(top<EDGE)return null;
+ const left=wr.right-right-w.offsetWidth;if(inSub()){const last=$('modes').lastElementChild.getBoundingClientRect();if(last.right+14>left)return null}
+ const tr=document.querySelector('header.top .tr');if(tr&&tr.getBoundingClientRect().bottom+8>top)return null;
+ return {right}}
+function flip(w,from){const to=w.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;if(!from.width||Math.abs(dx)+Math.abs(dy)<3)return;
+ w.style.transition='none';w.style.transform='translate('+dx+'px,'+dy+'px)';w.offsetWidth;w.style.transition='transform .38s cubic-bezier(.2,.8,.2,1)';w.style.transform='';setTimeout(()=>{w.style.transition=''},420)}
+function floatPos(w){const p=corner(),r=w.getBoundingClientRect();
  const x=Math.max(8,Math.min(p.x,innerWidth-r.width-8));let y=Math.max(8,Math.min(p.y,innerHeight-r.height-8));y=clearTop(x,y,r,p);
- w.style.left=p.h==='l'?x+'px':'auto';w.style.right=p.h==='r'?x+'px':'auto';w.style.top=p.v==='t'?y+'px':'auto';w.style.bottom=p.v==='b'?y+'px':'auto';dispatchEvent(new Event('dse-fw'))}
-function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;document.body.classList.toggle('has-fw',show&&corner().v==='b'&&corner().y<120);document.body.classList.toggle('fw-small',show&&!!F.cfg.small);if(!show)return;
+ w.style.left=p.h==='l'?x+'px':'auto';w.style.right=p.h==='r'?x+'px':'auto';w.style.top=p.v==='t'?y+'px':'auto';w.style.bottom=p.v==='b'?y+'px':'auto'}
+function place(){const w=$('fwid');if(!w)return;room();if(w.hidden||fwDrag)return;const d=dockSpot(w),prev=fwMode;
+ if(d){if(prev!=='dock'){const from=w.getBoundingClientRect();document.querySelector('header.top .wrap').appendChild(w);w.classList.add('docked');w.style.left=w.style.top='auto';w.style.bottom='10px';w.style.right=d.right+'px';fwMode='dock';if(prev)flip(w,from)}
+  else w.style.right=d.right+'px'}
+ else{if(prev==='dock'){const from=w.getBoundingClientRect();document.body.appendChild(w);w.classList.remove('docked');fwMode='float';floatPos(w);flip(w,from)}else{fwMode='float';floatPos(w)}}
+ document.body.classList.toggle('has-fw',fwMode==='float'&&corner().v==='b'&&corner().y<120);
+ dispatchEvent(new Event('dse-fw'))}
+function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;if(!show)document.body.classList.remove('has-fw');document.body.classList.toggle('fw-small',show&&!!F.cfg.small);if(!show)return;
  const small=!!F.cfg.small;w.classList.toggle('small',small);w.classList.toggle('brk',F.phase==='break');w.classList.toggle('idle',!!F.idle);
  const om=open()?elapsed()/60000:F.m,T=tierOf(om),p=F.phase==='focus'?prog():1,key=[F.phase,T.id,Math.round(p*200),small,F.seed].join();
  if(key!==lastKey){$('fw-tree').innerHTML=treeSVG(T.id,F.phase==='focus'?(open()?(nextTier(om)?.25+.75*p:1):p):1,false,F.seed);lastKey=key}
@@ -251,13 +274,13 @@ function rhythm(w){const h=el('h3','grh','Jouw ritme');w.appendChild(h);
 /* ---------- slepen ---------- */
 function drag(){const w=$('fwid');let sx,sy,ox,oy,moved=false,on=false;
  w.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=w.getBoundingClientRect();on=true;moved=false;sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;w.setPointerCapture(e.pointerId)});
- w.addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;fwDrag=true;w.classList.add('drag');
+ w.addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(fwMode==='dock'||(!moved&&Math.hypot(dx,dy)<5))return;moved=true;fwDrag=true;w.classList.add('drag');
   const r=w.getBoundingClientRect(),x=Math.min(Math.max(8,ox+dx),innerWidth-r.width-8),y=Math.min(Math.max(8,oy+dy),innerHeight-r.height-8);
   w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';w.style.bottom='auto'});
  w.addEventListener('pointerup',e=>{if(!on)return;on=false;fwDrag=false;w.classList.remove('drag');
   if(moved){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const h=cx<innerWidth/2?'l':'r',v=cy<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;if(x<SNAP&&y<SNAP){x=M;y=M}F.cfg.pos={h,v,x:Math.round(x),y:Math.round(y)};save();w.classList.add('snap');place();setTimeout(()=>w.classList.remove('snap'),260)}
   else if(F.cfg.small&&e.target.closest('.fw-art')){F.cfg.small=false;save();draw()}});
- addEventListener('resize',place);addEventListener('scroll',place,{passive:true});w.addEventListener('pointercancel',()=>{on=false;fwDrag=false;w.classList.remove('drag');place()})}
+ addEventListener('resize',place);addEventListener('scroll',place,{passive:true});addEventListener('dse-sp',place);addEventListener('hashchange',()=>setTimeout(place,0));w.addEventListener('pointercancel',()=>{on=false;fwDrag=false;w.classList.remove('drag');place()})}
 
 /* ---------- koppelen ---------- */
 function wire(){

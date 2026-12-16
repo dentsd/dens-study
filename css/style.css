@@ -688,3 +688,11 @@ header.top.sp-room .wrap{padding-bottom:118px}
 header.top.sp-room.sp-sm .wrap{padding-bottom:62px}
 
 .spmini.docked{cursor:default}
+
+/* v34: timer in de kopbalk */
+.fwid.docked{position:absolute;z-index:14;background:linear-gradient(180deg,#ffffff1f,#ffffff0d);border-color:#ffffff2b;color:#fff;box-shadow:0 10px 30px -16px #0009;cursor:default}
+.fwid.docked .fw-time{color:#fff}.fwid.docked .fw-lab{color:#ffffffb3}
+.fwid.docked .fw-size{color:#fff}
+.fwid.docked .fw-track{fill:#ffffff14;stroke:#ffffff33}
+.fwid.docked .fw-acts .btn{background:#ffffff1a;border-color:#ffffff33;color:#fff}
+.fwid.docked .fw-acts .btn:hover{background:#ffffff2e}

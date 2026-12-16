@@ -59,9 +59,9 @@ function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appe
 const SPOS='dse-spmini-pos',SSM='dse-spmini-small',GAP=10,EDGE=12;let dragging=false,mode='';
 function mini(){let m=$('spmini');if(!m){m=el('div','spmini');m.id='spmini';m.setAttribute('aria-label','Spotify');document.querySelector('header.top .wrap').appendChild(m);
   addEventListener('scroll',spot,{passive:true});addEventListener('resize',spot);addEventListener('hashchange',()=>setTimeout(spot,0));addEventListener('dse-fw',()=>{if(mode==='float')spot()});drag(m)}return m}
-function homeRoom(on){const h=document.querySelector('header.top');h.classList.toggle('sp-room',on);h.classList.toggle('sp-sm',!!get(SSM,false))}
+function homeRoom(){if(window.DSE_ROOM)DSE_ROOM()}
 function freePos(){return get(SPOS,null)}
-function setMode(m,next,anim){if(mode===next&&!anim){return}const from=m.getBoundingClientRect();mode=next;
+function setMode(m,next,anim){if(mode===next&&!anim){return}setTimeout(()=>dispatchEvent(new Event('dse-sp')),0);const from=m.getBoundingClientRect();mode=next;
  m.classList.toggle('float',next==='float');m.classList.toggle('docked',next==='dock');
  if(next==='dock'){m.style.left=m.style.top=m.style.right=m.style.bottom=''}
  if(anim&&from.width){if(next==='float')floatPlace(m);const to=m.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;
