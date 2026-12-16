@@ -57,7 +57,7 @@ function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appe
    Klein: vorige · hoes · volgende (tik op de hoes = pauze/afspelen).
    Groot: pauze · vorige · HOES · volgende · herhalen (titel en artiest als tooltip op de hoes). */
 const SSM='dse-spmini-small';
-function mini(){let m=$('spmini');if(!m){m=el('div','dw spmini');m.id='spmini';m.dataset.order='2';m.hidden=true;m.setAttribute('role','group');m.setAttribute('aria-label','Spotify');document.body.appendChild(m);if(window.DSE_DOCK)DSE_DOCK.register(m)}return m}
+function mini(){let m=$('spmini');if(!m){m=el('div','dw spmini');m.id='spmini';m.dataset.order='1';m.hidden=true;m.setAttribute('role','group');m.setAttribute('aria-label','Spotify');document.body.appendChild(m);if(window.DSE_DOCK)DSE_DOCK.register(m)}return m}
 function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);
  const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();
  if(!on){if(!m.hidden){m.hidden=true;m.dataset.sig='';if(window.DSE_DOCK)DSE_DOCK.update()}return}

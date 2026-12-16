@@ -647,3 +647,46 @@ body.dw-pad main{padding-bottom:150px}
 .pinrow b{display:block;font-size:14.5px}.pinrow small{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:2px;line-height:1.4}
 .fpanel{z-index:45}
 .tuinc{border:1px solid var(--line)!important;border-left:1px solid var(--line)!important}.tuinc .tc-forest{border-radius:15px 15px 0 0;overflow:hidden}
+
+/* ================= Nacht + flashcards (v43) ================= */
+.sacts{grid-template-columns:1fr 1fr auto}
+.sacts #t-learn{grid-column:1/-1}
+.sacts #t-night{min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.sacts #t-night .moon{width:18px;height:18px;fill:currentColor;stroke:none;opacity:.85}
+@media(max-width:760px){.sacts{grid-template-columns:1fr 1fr 1fr auto}.sacts #t-learn{grid-column:auto}}
+.step.night{background:#1c2b4d;color:#ffe08a}
+/* de kaart */
+.flash{position:relative;margin:18px auto 6px;max-width:560px;min-height:230px;perspective:1200px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;border-radius:20px}
+.flash:focus-visible{box-shadow:0 0 0 3px var(--ok)}
+.fl-in{position:relative;width:100%;min-height:230px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.flash.flipped .fl-in{transform:rotateY(180deg)}
+.fl-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;
+ padding:26px 28px;border-radius:20px;border:1px solid var(--line);background:color-mix(in srgb,var(--tint) 22%,var(--bg));box-shadow:0 18px 40px -26px #000c}
+.fl-back{transform:rotateY(180deg);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.fl-k{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.fl-face .q{margin:0}
+.fl-a{font:800 clamp(22px,3.4vw,32px)/1.15 "Inter Tight",sans-serif;overflow-wrap:anywhere}
+.fl-d{margin:0;color:var(--mute);font-size:14.5px;line-height:1.45;max-width:46ch}
+.fl-hint{font-size:12.5px;color:var(--mute);opacity:.8}
+.fl-tag{position:absolute;top:14px;z-index:3;padding:4px 10px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;transition:opacity .12s;pointer-events:none}
+.fl-tag.no{left:14px;background:color-mix(in srgb,var(--bad) 22%,var(--bg));color:var(--bad);border:1px solid var(--bad)}
+.fl-tag.yes{right:14px;background:color-mix(in srgb,var(--ok) 22%,var(--bg));color:var(--ok);border:1px solid var(--ok)}
+.flash.lean-no .fl-tag.no,.flash.lean-yes .fl-tag.yes{opacity:1}
+.fl-acts{justify-content:center;flex-wrap:wrap}
+.fl-acts .fl-no{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}
+.fl-keys{text-align:center;color:var(--mute);font-size:12.5px;margin:6px 0 0}
+/* Nacht-sfeer */
+.card.nightc{background:radial-gradient(120% 90% at 50% 0%,#1b2a4a 0%,#121b31 60%,#0e1526 100%);border-color:#2a3a60;color:#e9eefc}
+.card.nightc .cmeta,.card.nightc .fl-keys,.card.nightc .fl-k,.card.nightc .fl-hint,.card.nightc .fl-d{color:#a9b6d6}
+.card.nightc .fl-face{background:#18233f;border-color:#2e3f68;color:#eef2ff}
+.card.nightc .fl-back{background:#1d2b4f}
+.card.nightc .prog span{background:#ffd36b}
+.card.nightc .btn{background:#1b2746;border-color:#33456f;color:#e9eefc}
+.card.nightc .btn.pri{background:#ffd36b;border-color:#ffd36b;color:#1a1a1a}
+.card.nightc .done .big{color:#ffe08a}
+/* de timer in Nacht-modus: sterren in plaats van een plant */
+.fwid.night .fw-bar{stroke:#ffd36b}
+.fwid.night .fw-track{fill:#0d1730;stroke:#2a3a60}
+.fwid.night .fw-tree{inset:7%;border-radius:50%;overflow:hidden}
+.fl-in{display:grid}.fl-face{position:relative;inset:auto;grid-area:1/1;min-height:230px;box-sizing:border-box}
+.sacts #t-night .moon{flex:none;min-width:18px}

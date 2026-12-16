@@ -10,11 +10,15 @@ const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- stappen en instellingen (per toestel) ---------- */
-const STEPS={kies:'Kies uit 4',hint:'Typ met hint',typ:'Typ uit je hoofd'};
-const DEF_SET={order:['kies','hint','typ'],on:{kies:true,hint:true,typ:true},round:8};
-function loadSet(){try{const s=JSON.parse(localStorage.getItem('dse-settings')||'null');if(s&&Array.isArray(s.order))return Object.assign(JSON.parse(JSON.stringify(DEF_SET)),s)}catch(e){}return JSON.parse(JSON.stringify(DEF_SET))}
+/* stappen van Studeren; per account bewaard (dse:_settings wordt gesynchroniseerd), dus je studeert overal zoals de laatste keer */
+const STEPS={flash:'Flashcards',kies:'Kies uit 4',hint:'Typ met hint',typ:'Typ uit je hoofd'};
+const DEF_SET={order:['flash','kies','hint','typ'],on:{flash:true,kies:true,hint:true,typ:true},round:8};
+function loadSet(){const def=JSON.parse(JSON.stringify(DEF_SET));let s=null;
+ try{s=JSON.parse(localStorage.getItem('dse:_settings')||'null')||JSON.parse(localStorage.getItem('dse-settings')||'null')}catch(e){}
+ if(!s||!Array.isArray(s.order))return def;const o=Object.assign(def,s);o.on=Object.assign({},s.on||{});
+ if(!o.order.includes('flash')){o.order.unshift('flash');o.on.flash=true}o.order=o.order.filter(k=>STEPS[k]);return o}
 let SET=loadSet();
-const saveSet=()=>{try{localStorage.setItem('dse-settings',JSON.stringify(SET))}catch(e){}};
+const saveSet=()=>{SET._t=Date.now();try{localStorage.setItem('dse:_settings',JSON.stringify(SET))}catch(e){}if(window.DSE_SYNC&&DSE_SYNC.changed)DSE_SYNC.changed('_settings')};
 const steps=()=>{const s=SET.order.filter(k=>STEPS[k]&&SET.on[k]);return s.length?s:['typ']};
 
 /* ---------- opslag per vak ---------- */
@@ -98,7 +102,7 @@ function openSubject(s){
 function setTab(m){tab=m;const X=['oef','code','sql','db'].includes(m);if(m!=='code'&&m!=='sql'&&m!=='db')$('stage').classList.remove('codemode');$('v-ex').hidden=m!=='oef';$('v-code').hidden=m!=='code';$('v-sql').hidden=m!=='sql'&&m!=='db';$('stage').classList.toggle('exmode',X);if(X||m==='subnet'){if(S.tab!==m&&m!=='subnet'){S.tab=m;try{localStorage.setItem(keyOf(sub.id),JSON.stringify(S))}catch(e){}}}
  if(m==='abbr'||m==='termen'){mode=m;D=AB()?abbrData(sub):sub.terms;TALL=AB()?abbrOf(sub):termsOf(sub);if(S.tab!==m){S.tab=m;try{localStorage.setItem(keyOf(sub.id),JSON.stringify(S))}catch(e){}}stat();$('t-search').value='';thide=false;trev={}}
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===m)));
- $('exacts').hidden=true;$('exacts').style.gridTemplateColumns='';if(X){view=m;if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=true;['v-terms','v-card','v-sub'].forEach(i=>$(i).hidden=true);$('rcol').hidden=false;$('sacts').hidden=true;$('sstop').hidden=true;
+ $('exacts').hidden=true;$('exacts').style.gridTemplateColumns='';if(X){view=m;if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;FC=null;$('pick').hidden=true;['v-terms','v-card','v-sub'].forEach(i=>$(i).hidden=true);$('rcol').hidden=false;$('sacts').hidden=true;$('sstop').hidden=true;
   const ctx={sub:()=>sub,S:()=>S,save,barRow,running:v=>{$('sstop').hidden=v!==true;$('exacts').hidden=v!==false;if(v!==true&&window.DSE_FOCUS)DSE_FOCUS.halt()}};if(m==='oef'&&window.DSE_OEF)DSE_OEF.open(ctx);if(m==='code'&&window.DSE_CODE)DSE_CODE.open(ctx);if((m==='sql'||m==='db')&&window.DSE_SQL)DSE_SQL.open(ctx,m)}
  else if(m==='subnet'){$('pick').hidden=true;['v-terms','v-card'].forEach(i=>$(i).hidden=true);$('v-sub').hidden=false;$('rcol').hidden=true;sp=null;snew()}
  else{$('v-sub').hidden=true;$('rcol').hidden=false;showList()}}
@@ -128,6 +132,8 @@ function side(){
  const s=$('side');s.innerHTML='';const tl=selTerms();
  if(view==='exam'&&EX){s.appendChild(el('h2',null,'Examen'));s.appendChild(el('p',null,'Enkel de uitleg, geen hints. Fouten tellen niet mee als gekend en komen terug bij Studeren.'));
   s.appendChild(barRow('Beantwoord',EX.done,EX.total));s.appendChild(barRow('Juist',EX.right,EX.done||0));return}
+ if(view==='night'){s.appendChild(el('h2',null,'Nacht'));s.appendChild(el('p',null,'Rustig herhalen met flashcards. Weet je het: → of veeg naar rechts. Weet je het niet: ← of veeg naar links, dan komt de kaart later terug. De timer telt enkel je studeertijd en laat sterren groeien.'));
+  if(FC)s.appendChild(barRow('Gekend deze ronde',FC.ok,FC.total));s.appendChild(barRow('Gekend',tl.filter(known).length,tl.length));return}
  s.appendChild(el('h2',null,view==='learn'?'Studeren':'Voortgang'));
  s.appendChild(pipe(view==='learn'&&L?L.step:null));
  if(!tl.length){s.appendChild(el('p',null,'Kies eerst één of meer lessen.'));return}
@@ -140,10 +146,10 @@ function side(){
 /* ---------- termenlijst ---------- */
 function hl(txt,q){const e=esc(txt);if(!q)return e;const i=txt.toLowerCase().indexOf(q);if(i<0)return e;return esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+q.length))+'</mark>'+esc(txt.slice(i+q.length))}
 function showList(){if(window.DSE_FOCUS)DSE_FOCUS.halt();
- view='list';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=false;$('v-terms').hidden=false;$('v-card').hidden=true;$('sacts').hidden=false;$('sstop').hidden=true;chips();side();
+ view='list';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;FC=null;$('pick').hidden=false;$('v-terms').hidden=false;$('v-card').hidden=true;$('sacts').hidden=false;$('sstop').hidden=true;chips();side();
  const q=$('t-search').value.trim().toLowerCase(),w=$('t-list');w.innerHTML='';const ks=selKeys();
  const w2=AB()?'Voluit':'Uitleg';$('t-hide').textContent=thide?w2+' tonen':w2+' verbergen';$('t-search').placeholder=AB()?'Zoek een afkorting':'Zoek een term';$('t-hide').setAttribute('aria-pressed',String(thide));
- $('t-learn').disabled=$('t-exam').disabled=!ks.length;
+ $('t-learn').disabled=$('t-exam').disabled=$('t-night').disabled=!ks.length;
  if(!ks.length){$('t-note').textContent='';w.appendChild(el('p','empty','Kies hierboven welke lessen je wilt studeren: één, een paar of allemaal. Hun '+nn(2)+' verschijnen dan hier onder elkaar.'));return}
  const tl=selTerms();
  $('t-note').textContent=NN(tl.length)+'. '+(thide?(AB()?'Bedenk waar ze voor staan en tik dan om het te tonen.':'Bedenk de uitleg zelf en tik dan om ze te tonen.'):(AB()?'Leer waar elke afkorting voor staat en klik dan op Studeren.':'Lees ze eerst door en klik dan op Studeren.'));
@@ -200,7 +206,7 @@ function diffEl(t,a){const x=t.toLowerCase(),y=a.toLowerCase(),n=x.length,m=y.le
  const w=el('div','diff');w.append(row('Jij typte',A),row('Juist',B));return w}
 /* ---------- Studeren: eerst alle kies-kaarten, dan alle hints, dan alles uit je hoofd ---------- */
 let L=null; // {all, step, si, q, cur, ans, opts, tmr}
-function learnStart(){const tl=selTerms();if(!tl.length)return;view='learn';$('sacts').hidden=true;$('sstop').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.auto();$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
+function learnStart(){const tl=selTerms();if(!tl.length)return;view='learn';FC=null;$('sacts').hidden=true;$('sstop').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.auto();$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
  if(!tl.some(c=>!known(c))){L=null;learnDone(true);return}
  L={all:tl,si:-1};nextStep(false)}
 /* volgende stap die nog werk heeft; tussen twee stappen een korte overgang die vanzelf doorgaat */
@@ -210,7 +216,7 @@ function nextStep(trans){if(!L)return;const ss=steps(),prev=L.step;
  L.step=ss[L.si];L.q=shuf(L.all.filter(c=>!doneStep(c,L.step)));side();
  if(trans&&prev){transition(prev,()=>runStep());return}
  runStep()}
-function runStep(){if(!L)return;if(L.step==='kies')knext();else wbegin(L.q,L.step==='hint',()=>nextStep(true))}
+function runStep(){if(!L)return;if(L.step==='flash'){fbegin(L.q,'learn',()=>nextStep(true));return}if(L.step==='kies')knext();else wbegin(L.q,L.step==='hint',()=>nextStep(true))}
 function transition(prev,go){const c=$('card');c.className='card';c.innerHTML='';const d=el('div','done trans'),a=el('div','acts');
  d.appendChild(el('div','tick','✓'));d.appendChild(el('div','big',STEPS[prev]+' klaar'));
  d.appendChild(el('p',null,'Alle '+NN(L.all.length)+' zijn door deze stap. Nu: '+STEPS[L.step]+' ('+L.q.length+' te gaan).'));
@@ -282,9 +288,57 @@ function typeBox(c,st,x,check,next,override){
  if(st){const n=a.querySelector('.pri');n&&n.focus({preventScroll:true})}else inp.focus({preventScroll:true});
 }
 
+/* ---------- Flashcards: omdraaien, rechts = weet ik, links = weet ik niet ----------
+   Gebruikt als stap in Studeren en als eigen modus 'Nacht' (rustig herhalen, timer met sterren). */
+let FC=null; // {q, cur, flip, ctx, total, ok, miss:Set, done}
+function fbegin(list,ctx,done){FC={q:list.slice(),cur:null,flip:false,ctx,total:list.length,ok:0,miss:new Set(),done};fnext()}
+function fnext(){if(!FC)return;FC.cur=FC.q.shift()||null;FC.flip=false;if(!FC.cur){const f=FC.done;f&&f();return}fdraw()}
+function fdraw(){const c=$('card');c.className='card fcwrap'+(FC.ctx==='night'?' nightc':'');c.innerHTML='';const x=FC.cur;
+ if(FC.ctx==='learn')lmeta(c,x,stepLabel(),'nog '+(FC.q.length+1));
+ else{const m=el('div','cmeta'),l=el('span');l.append(el('span','step night','Nacht'),' '+unitName(sub,x.k).split(' · ')[0]);m.append(l,el('span','num',FC.ok+' / '+FC.total+' gekend'));c.appendChild(m);
+  const p=el('div','prog'),sp=el('span');sp.style.width=(100*FC.ok/FC.total)+'%';p.appendChild(sp);c.appendChild(p)}
+ const card=el('div','flash'+(FC.flip?' flipped':''));card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label',FC.flip?'Antwoord, tik om terug te draaien':'Vraag, tik om om te draaien');
+ const inner=el('div','fl-in'),front=el('div','fl-face fl-front'),back=el('div','fl-face fl-back');
+ front.append(el('span','fl-k',AB()?'Afkorting':'Uitleg'),prompt(x),el('span','fl-hint','Tik of spatie om om te draaien'));
+ back.append(el('span','fl-k',AB()?'Voluit':'Term'),el('div','fl-a',x.q));if(AB()&&x.d)back.appendChild(el('p','fl-d',x.d));else if(!AB())back.appendChild(el('p','fl-d',x.a));
+ inner.append(front,back);card.append(el('span','fl-tag no','Weet ik niet'),el('span','fl-tag yes','Weet ik'),inner);c.appendChild(card);
+ const a=el('div','acts fl-acts');
+ a.append(btn('fl-no','← Weet ik niet',()=>fanswer(false)),btn('fl-turn',FC.flip?'Terugdraaien':'Omdraaien',()=>fflip()),btn('pri fl-yes','Weet ik →',()=>fanswer(true)));
+ c.appendChild(a);c.appendChild(el('p','fl-keys','← / → of veeg naar links of rechts · spatie draait om'));
+ swipe(card)}
+function fflip(){if(!FC||!FC.cur)return;FC.flip=!FC.flip;const f=document.querySelector('#card .flash');if(f){f.classList.toggle('flipped',FC.flip);const t=document.querySelector('#card .fl-turn');if(t)t.textContent=FC.flip?'Terugdraaien':'Omdraaien'}}
+function fanswer(ok){if(!FC||!FC.cur||FC.busy)return;const x=FC.cur;
+ if(ok){FC.ok++;markStep(x,'flash')}
+ else{FC.miss.add(x.id);const st=Object.assign({},stOf(x));delete st.flash;S.st[x.id]=st;S.box[x.id]=Math.min(S.box[x.id]||0,1);FC.q.splice(Math.min(3,FC.q.length),0,x)}
+ save();stat();side();
+ const f=document.querySelector('#card .flash');if(!f){fnext();return}
+ FC.busy=true;f.style.transition='transform .28s ease-in, opacity .28s ease-in';f.style.transform=`translateX(${ok?'':'-'}120%) rotate(${ok?14:-14}deg)`;f.style.opacity='0';
+ setTimeout(()=>{if(FC){FC.busy=false;fnext()}},260)}
+/* vegen met muis of vinger; kort tikken = omdraaien */
+function swipe(card){let s=null;
+ card.addEventListener('pointerdown',e=>{if(e.button>0)return;s={x:e.clientX,y:e.clientY,dx:0,id:e.pointerId,moved:false};card.setPointerCapture(e.pointerId)});
+ card.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;s.dx=e.clientX-s.x;if(!s.moved&&Math.abs(s.dx)<6)return;s.moved=true;
+  card.style.transition='none';card.style.transform=`translateX(${s.dx}px) rotate(${s.dx/18}deg)`;card.classList.toggle('lean-yes',s.dx>40);card.classList.toggle('lean-no',s.dx<-40)});
+ const end=e=>{if(!s||e.pointerId!==s.id)return;const {dx,moved}=s;s=null;card.classList.remove('lean-yes','lean-no');
+  if(!moved){fflip();return}if(Math.abs(dx)>90){fanswer(dx>0);return}
+  card.style.transition='transform .2s ease';card.style.transform=''};
+ card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fflip()}})}
+/* Nacht: alleen flashcards, rustig; de timer telt enkel je studeertijd en laat sterren groeien (geen pauzes) */
+function nightStart(only){const tl=only||selTerms();if(!tl.length)return;view='night';L=null;W=null;EX=null;$('sacts').hidden=true;$('sstop').hidden=false;
+ if(window.DSE_FOCUS)DSE_FOCUS.auto(true);$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
+ fbegin(shuf(tl),'night',nightDone);side()}
+function nightDone(){const r=FC;const c=$('card');c.className='card nightc';c.innerHTML='';const d=el('div','done'),a=el('div','acts');
+ const first=r.total-r.miss.size;d.appendChild(el('div','big',first===r.total?'Alles meteen gekend':first+' van '+r.total+' meteen gekend'));
+ d.appendChild(el('p',null,r.miss.size?NN(r.miss.size)+' kwam'+(r.miss.size===1?'':'en')+' terug tot je ze wist. Goed bezig, slaap zacht.':'Sterk. Tijd om te rusten.'));
+ const miss=selTerms().filter(x=>r.miss.has(x.id));
+ if(miss.length)a.appendChild(btn('pri','Moeilijke nog eens ('+miss.length+')',()=>nightStart(miss)));
+ a.appendChild(btn(miss.length?'':'pri','Nieuwe ronde',()=>nightStart()));a.appendChild(btn('','Terug naar de lijst',showList));
+ d.appendChild(a);c.appendChild(d);FC=null;side();a.querySelector('.btn').focus({preventScroll:true})}
+
 /* ---------- Examen: enkel de uitleg, alles uit je hoofd ---------- */
 let EX=null; // {q, cur, st, done, right, total, wrong:[]}
-function examStart(only){const tl=only||selTerms();if(!tl.length)return;view='exam';$('sacts').hidden=true;$('sstop').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.auto();L=null;W=null;$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
+function examStart(only){const tl=only||selTerms();if(!tl.length)return;view='exam';FC=null;$('sacts').hidden=true;$('sstop').hidden=false;if(window.DSE_FOCUS)DSE_FOCUS.auto();L=null;W=null;$('pick').hidden=true;$('v-terms').hidden=true;$('v-card').hidden=false;
  EX={q:shuf(tl),cur:null,st:null,done:0,right:0,total:tl.length,wrong:[],typed:{}};enext()}
 function enext(){EX.cur=EX.q.shift()||null;EX.st=null;if(!EX.cur){eresult();return}edraw()}
 function edraw(){const c=$('card');c.className='card';c.innerHTML='';const x=EX.cur;
@@ -304,7 +358,7 @@ function eresult(){S.exam=[EX.right,EX.total];save();side();const c=$('card');c.
  a.appendChild(btn(EX.wrong.length?'':'pri','Nieuw examen',()=>examStart()));a.appendChild(btn('','Terug naar de lijst',showList));c.appendChild(a);
  a.querySelector('.btn').focus({preventScroll:true})}
 
-$('t-learn').onclick=learnStart;$('t-exam').onclick=()=>examStart();
+$('t-learn').onclick=learnStart;$('t-exam').onclick=()=>examStart();$('t-night').onclick=()=>nightStart();
 
 /* ---------- instellingen ---------- */
 function drawSet(){const w=$('s-steps');w.innerHTML='';
@@ -341,6 +395,9 @@ document.querySelectorAll('#v-sub input').forEach(i=>i.addEventListener('keydown
 
 /* ---------- toetsen ---------- */
 document.addEventListener('keydown',e=>{if(!sub||!$('sdlg').hidden)return;
+ if(FC&&FC.cur&&!$('v-card').hidden&&(view==='learn'||view==='night')&&$('fpanel').hidden){
+  const k=e.key;if(k==='ArrowRight'){e.preventDefault();fanswer(true);return}if(k==='ArrowLeft'||(k==='Tab'&&!e.shiftKey)){e.preventDefault();fanswer(false);return}
+  if(k===' '||k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();fflip();return}}
  if(view!=='list'&&!$('v-card').hidden){
   if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){let did=true;
    if(view==='learn'&&L&&L.step==='kies'&&L.cur&&!L.ans)kpick('?');else if(W&&W.cur&&!W.st)wcheck('');else if(EX&&EX.cur&&!EX.st)echeck('');else did=false;
@@ -355,7 +412,7 @@ document.addEventListener('keydown',e=>{if(!sub||!$('sdlg').hidden)return;
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 const on=()=>{$('offline').hidden=navigator.onLine};window.addEventListener('online',on);window.addEventListener('offline',on);on();
 /* na synchronisatie: scherm bijwerken zonder je oefening te onderbreken */
-window.DSE_REFRESH=()=>{if(!sub||location.hash==='#tuin'){route();return}const n=loadState(sub.id);['box','st','sub','exam','ex','code','sqlx'].forEach(k=>{S[k]=n[k]});if(view==='oef'){if(window.DSE_OEF)DSE_OEF.refresh();return}if(view==='code'){if(window.DSE_CODE)DSE_CODE.refresh();return}if(view==='sql'||view==='db'){if(window.DSE_SQL)DSE_SQL.refresh();return}stat();if(view==='list')showList();else side()};
+window.DSE_REFRESH=()=>{SET=loadSet();if(!sub||location.hash==='#tuin'){route();return}const n=loadState(sub.id);['box','st','sub','exam','ex','code','sqlx'].forEach(k=>{S[k]=n[k]});if(view==='oef'){if(window.DSE_OEF)DSE_OEF.refresh();return}if(view==='code'){if(window.DSE_CODE)DSE_CODE.refresh();return}if(view==='sql'||view==='db'){if(window.DSE_SQL)DSE_SQL.refresh();return}stat();if(view==='list')showList();else side()};
 if(SY)SY.wire();
 route();
 $('sstop').onclick=()=>{if(view==='oef'&&window.DSE_OEF)DSE_OEF.stop();else if(view==='code'&&window.DSE_CODE)DSE_CODE.stop();else if((view==='sql'||view==='db')&&window.DSE_SQL)DSE_SQL.stop();else showList()};
