@@ -7,7 +7,7 @@ const btn=(c,t,f)=>{const b=el('button','btn '+c,t);b.type='button';b.onclick=f;
 let C=null,R=null,Q=[];
 const sub=()=>C.sub(),U=()=>sub().code.units;
 function st(){const S=C.S();S.code=S.code||{};S.code.done=S.code.done||{};if(!Array.isArray(S.code.sel))S.code.sel=[];return S.code}
-const fmt=t=>{const f=document.createDocumentFragment();String(t).split(/(`[^`]+`)/).forEach(p=>{if(/^`.+`$/.test(p))f.appendChild(el('code',null,p.slice(1,-1)));else f.appendChild(document.createTextNode(p))});return f};
+const fmt=t=>{const f=document.createDocumentFragment();String(t).split(/(`[^`]+`)/).forEach(p=>{if(/^`.+`$/.test(p))f.appendChild(el('code','ic',p.slice(1,-1)));else f.appendChild(document.createTextNode(p))});return f};
 const uname=k=>sub().units[k]||k;
 
 /* ---------- overzicht ---------- */
@@ -36,7 +36,7 @@ function side(){const s=$('side');s.innerHTML='';s.appendChild(el('h2',null,'Voo
 
 /* ---------- opdracht ---------- */
 const WIDTHS=[['Gsm',375],['Tablet',768],['Desktop',0]];
-let pw=0,timer=null;
+const pw=0;let timer=null;
 function start(list){if(!list.length)return;R={list,i:0,res:[]};C.running(true);if(window.DSE_FOCUS)DSE_FOCUS.auto();$('exacts').hidden=true;
  document.getElementById('stage').classList.add('codemode');task()}
 function cur(){return R.list[R.i]}
@@ -62,7 +62,7 @@ function acts(){const a=$('c-acts');a.innerHTML='';
  else{a.appendChild(btn('pri','Controleer (Ctrl+Enter)',check));a.appendChild(btn(R.tries>=2?'warnb':'','Toon oplossing',showSol));a.appendChild(btn('','Overslaan',()=>{R.res.push({t:cur(),ok:false,skip:true});next()}))}}
 /* preview rechts */
 function preview(){const s=$('side');s.innerHTML='';const box=el('div','pv');
- const bar=el('div','pvbar');bar.appendChild(el('span','pvdots'));WIDTHS.forEach(([n,v])=>{const b=el('button','dur',n);b.type='button';b.setAttribute('aria-pressed',String(pw===v));b.onclick=()=>{pw=v;bar.querySelectorAll('.dur').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));size()};bar.appendChild(b)});
+ const bar=el('div','pvbar');bar.appendChild(el('span','pvdots'));bar.appendChild(el('span','pvtitle','Voorbeeld'));
  const wrap=el('div','pvwrap');const f=document.createElement('iframe');f.id='c-frame';f.title='Voorbeeld';f.setAttribute('sandbox','allow-same-origin');wrap.appendChild(f);box.append(bar,wrap);
  s.appendChild(box);size()}
 function size(){const f=$('c-frame');if(!f)return;f.style.width=pw?pw+'px':'100%';f.parentNode.classList.toggle('fixedw',!!pw)}

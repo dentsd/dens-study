@@ -495,3 +495,10 @@ pre.code.ro{max-height:220px}
 .exlist h3.unit:first-child{margin-top:4px}
 .opts .opt{white-space:pre-wrap}
 @media(max-width:760px){.stage.codemode{display:flex}.codemode .side{order:1}.pvwrap{height:55vh}.editor{font-size:13px}}
+
+/* v19: code in vragen als inline-blokje */
+code.ic,.cq code,.fmsg code,.checks code{display:inline-block;white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;line-height:1.35;background:color-mix(in srgb,var(--ink) 11%,transparent);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);padding:0 6px;border-radius:6px;vertical-align:baseline;margin:1px 0}
+.exqq code.ic{font-size:.8em}
+pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
+.opt pre.qcode{margin:0;font-size:13px;flex:1}
+.pvtitle{font-size:12.5px;color:var(--mute);margin-right:4px}

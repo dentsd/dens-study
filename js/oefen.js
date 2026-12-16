@@ -7,7 +7,12 @@ const btn=(c,t,f)=>{const b=el('button','btn '+c,t);b.type='button';b.onclick=f;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const pct=(a,b)=>b?Math.round(100*a/b):0;
-let C=null,R=null; // context van app.js, lopende oefening
+let C=null,R=null;
+/* tekst met code: meerregelige code wordt een blok, tags en `code` worden inline-blokjes */
+function rich(t){const f=document.createDocumentFragment();
+ const parts=String(t).split(/((?:^|\n)(?:[ \t]*[<.#a-z*][^\n]*\{[^]*?\}|[ \t]*<[^\n]*>(?:\n[ \t]*<[^\n]*>|\n[ \t]+[^\n]*)+))/);
+ parts.forEach(p=>{if(!p)return;if(!p.includes('\n')&&/^\s*<[^]*>\s*$/.test(p)||!p.includes('\n')&&p.length<100&&/^[^{}]*\{[^{}]*\}\s*$/.test(p)){f.appendChild(el('code','ic',p.trim()));return}if(p.includes('\n')&&/[<{]/.test(p)&&p.trim().split('\n').length>1){f.appendChild(el('pre','code qcode',p.replace(/^\n/,'')));return}
+  p.split(/(`[^`]+`|<\/?[a-zA-Z!][^<>]*>|:[a-z-]+\(\w*\)|\b[a-z-]+:\s?[a-z0-9#%-]+;)/).forEach(x=>{if(!x)return;if(/^`.+`$/.test(x))f.appendChild(el('code','ic',x.slice(1,-1)));else if(/^<\/?[a-zA-Z!]|^:[a-z]|;$/.test(x))f.appendChild(el('code','ic',x));else f.appendChild(document.createTextNode(x))})});return f} // context van app.js, lopende oefening
 
 /* ---------- vragen ---------- */
 function mods(){const s=C.sub();return Object.keys(s.ex.quiz).concat(GEN_ONLY.filter(k=>!s.ex.quiz[k]))}
@@ -110,9 +115,9 @@ function draw(){const w=$('v-ex');w.innerHTML='';const c=el('div','card exq');co
  const m=el('div','cmeta'),l=el('span');l.append(el('span','step'+(R.kind==='f'?' exam':''),R.kind==='f'?'Examen':(isCisco()?mnum(x.m):mname(x.m))),' '+(R.kind==='f'?(isCisco()?mnum(x.m):mname(x.m))+' · ':'')+'Vraag '+(R.i+1)+' van '+R.qs.length);
  m.append(l,el('span','num',R.fb?R.ans.filter(a=>a.ok).length+' juist':''));c.appendChild(m);
  const p=el('div','prog'),ps=el('span');ps.style.width=(100*R.i/R.qs.length)+'%';p.appendChild(ps);c.appendChild(p);
- c.appendChild(el('div','q exqq',x.q));
+ const qq=el('div','q exqq');qq.appendChild(rich(x.q));c.appendChild(qq);
  if(x.type==='mc'){if(x.multi)c.appendChild(el('p','tnote','Kies '+x.n+' antwoorden.'));
-  const o=el('div','opts');x.opts.forEach((t,i)=>{const b=el('button','opt'+(x.multi?' multi':''));b.type='button';b.append(el('span','k',String(i+1)),t.t);
+  const o=el('div','opts');x.opts.forEach((t,i)=>{const b=el('button','opt'+(x.multi?' multi':''));b.type='button';b.append(el('span','k',String(i+1)),rich(t.t));
    if(R.st){if(t.ok)b.classList.add('right');else if(R.st.pick.has(i))b.classList.add('wrong')}else if(R.sel.has(i))b.classList.add('sel');
    b.onclick=()=>choose(i);o.appendChild(b)});c.appendChild(o)}
  else{const wrap=el('div','win'),inp=el('input');inp.id='ex-in';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocapitalize','off');wrap.appendChild(inp);c.appendChild(wrap);
@@ -217,5 +222,5 @@ document.addEventListener('keydown',e=>{if(!R||R.over||$('v-ex').hidden||!$('sdl
 function stop(){clearInterval(tmr);tmr=null;Q=[];overview()}
 
 document.addEventListener('pointerdown',e=>{const pop=document.querySelector('.expop');if(pop&&!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('.exgear'))pop.hidden=true});
-window.DSE_OEF={open(ctx){C=ctx;overview()},stop,refresh(){if(!R||R.over)overview()},busy:()=>!!R&&!R.over};
+window.DSE_OEF={rich,open(ctx){C=ctx;overview()},stop,refresh(){if(!R||R.over)overview()},busy:()=>!!R&&!R.over};
 }
