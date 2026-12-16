@@ -24,21 +24,23 @@ const inSub=()=>{const n=$('modes');return !!n&&n.children.length>0&&n.getClient
 const hit=(a,b,p)=>a.left<b.right+p&&a.right>b.left-p&&a.top<b.bottom+p&&a.bottom>b.top-p;
 const R=(l,t,w,h)=>({left:l,top:t,right:l+w,bottom:t+h,width:w,height:h});
 
-/* De kopbalk maakt plaats: op de startpagina onderaan, in een vak boven de tabbladen (rechts).
-   Zo bedekken ze nooit de titel, de knoppen of de tabbladen. */
-const dockH=v=>innerWidth>=MINW&&v.length?Math.max(...v.map(e=>e.offsetHeight)):0;
-function room(v){const w=wrap(),n=$('modes');if(!w)return;const h=dockH(v),sub=inSub();
- const pad=!sub&&h?(h+24)+'px':'';if(w.style.paddingBottom!==pad)w.style.paddingBottom=pad;
- if(!n)return;if(!sub||!h){if(n.style.marginTop)n.style.marginTop='';return}
+/* In de kopbalk zijn ze altijd klein (200 × 56) en staan ze rechtsonder.
+   In een vak: op de hoogte van de tabbladen als dat past, anders net boven de tabbladen (de kopbalk maakt dan plaats).
+   Op de startpagina: onderaan de kopbalk, die daarvoor wat hoger wordt. */
+const HW=200,HH=56;
+const rowW=v=>HW*v.length+GAP*(v.length-1);
+function lastTab(){const n=$('modes');return n&&n.lastElementChild?n.lastElementChild.getBoundingClientRect():null}
+function variant(v){if(!inSub())return 'home';const t=lastTab(),wr=wrap().getBoundingClientRect();return t&&wr.right-rowW(v)-14>t.right?'tabs':'above'}
+function room(v){const w=wrap(),n=$('modes');if(!w)return;const on=innerWidth>=MINW&&v.length,k=on?variant(v):'';
+ const pad=k==='home'?(HH+24)+'px':'';if(w.style.paddingBottom!==pad)w.style.paddingBottom=pad;
+ if(!n)return;if(k!=='above'){if(n.style.marginTop)n.style.marginTop='';return}
  const cur=parseFloat(n.style.marginTop)||0,tr=document.querySelector('header.top .tr').getBoundingClientRect(),top=n.getBoundingClientRect().top-cur;
- const need=Math.max(0,Math.ceil(h+24-(top-tr.bottom)));if(cur!==need)n.style.marginTop=need?need+'px':''}
-/* onderrand van het rijtje: boven de tabbladen in een vak, anders onderaan de kopbalk */
-function dockBottom(wr){if(!inSub())return 12;const n=$('modes').getBoundingClientRect();return wr.bottom-n.top+12}
-/* past het rijtje in de kopbalk zonder iets te bedekken? */
-function dockBox(v){if(innerWidth<MINW||!v.length)return null;const wr=wrap().getBoundingClientRect(),b=dockBottom(wr);
- const h=dockH(v),w=v.reduce((a,e)=>a+e.offsetWidth,0)+GAP*(v.length-1),box=R(wr.right-w,wr.bottom-b-h,w,h);box.b=b;
+ const need=Math.max(0,Math.ceil(HH+24-(top-tr.bottom)));if(cur!==need)n.style.marginTop=need?need+'px':''}
+function dockBox(v){if(innerWidth<MINW||!v.length)return null;const wr=wrap().getBoundingClientRect(),k=variant(v);
+ const b=k==='above'?wr.bottom-$('modes').getBoundingClientRect().top+12:k==='tabs'?Math.max(8,(wr.bottom-lastTab().bottom)+(lastTab().height-HH)/2):12;
+ const w=rowW(v),box=R(wr.right-w,wr.bottom-b-HH,w,HH);box.b=b;
  const obs=document.querySelectorAll('header.top .brand span,header.top #crumb,header.top .stat>span,header.top .tr>*,#modes>*');
- for(const o of obs){if(o.closest('#hdock'))continue;const r=o.getBoundingClientRect();if(r.width&&hit(box,r,8))return null}
+ for(const o of obs){if(o.closest('#hdock'))continue;const r=o.getBoundingClientRect();if(r.width&&hit(box,r,6))return null}
  return box}
 
 function flip(e,from){if(!from||!from.width)return;const to=e.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;if(Math.abs(dx)+Math.abs(dy)<2)return;

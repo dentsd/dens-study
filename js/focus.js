@@ -193,10 +193,7 @@ function panel(){const R=rec();
  const bs=$('fp-brks');bs.innerHTML='';const cur=brkOf(),rb=R.learned&&R.m===F.cfg.m?R.b:defBrk(F.cfg.m);
  [0,5,10,15,20,30].forEach(v=>{const b=el('button','dur'+(v===rb?' rec':''));b.type='button';b.setAttribute('aria-pressed',String(cur===v));b.textContent=v?v+' min':'Geen';if(v===rb)b.title='Aanbevolen';b.onclick=()=>{F.cfg.brkSel=v;save();panel()};bs.appendChild(b)});
  $('fp-snd').checked=!!F.cfg.sound;
- const n=$('fp-rec');if(R.learned)n.innerHTML='<b>Voor jou '+R.part[1].replace(/^s /,"'s ")+':</b> '+durLab(R.m)+' focus, '+(R.b?R.b+' min':'geen')+' pauze'+(R.own?'':' (nog weinig sessies op dit moment van de dag)');
- else{const left=Math.max(0,LEARN_MIN-manual().reduce((a,x)=>a+x.m,0));n.innerHTML='Nog <b>'+fmtH(left)+'</b> zelf gestarte focus, dan leert hij welke duur en pauze '+R.part[1].replace(/^s /,"'s ")+' het best werken voor jou.'}
  const g=garden(),today=dayKey(Date.now()),tm=g.items.filter(x=>x.ok&&dayKey(x.t)===today).reduce((n,x)=>n+x.m,0);
- if(window.DSE_SPOTIFY)DSE_SPOTIFY.panel();
  const st=$('fp-start');st.textContent=F.phase==='idle'?'Start focus':'Klaar · geldt vanaf je volgende sessie';
  $('fp-today').textContent=tm?'Vandaag al '+fmtH(tm)+' gestudeerd.':'Vandaag nog niet gestudeerd.'}
 function openPanel(){const P=$('fpanel'),b=$('fbtn').getBoundingClientRect();const R=rec();if(R.learned&&F.cfg.recPart!==R.part[0]+dayKey(Date.now())){F.cfg.m=R.m;F.cfg.brkSel=null;F.cfg.recPart=R.part[0]+dayKey(Date.now());save()}P.hidden=false;panel();

@@ -563,63 +563,66 @@ pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .sp-ctl .sp-one{position:absolute;top:3px;right:5px;font:700 8px/10px system-ui;font-style:normal;background:#1ed760;color:#000;border-radius:50%;width:10px;height:10px}
 .dlg{z-index:60}
 
-/* ================= Zwevende widgets: plant-timer + Spotify (v38, opnieuw opgebouwd) =================
-   Eén ontwerp voor allebei: klein = pil van 56 px hoog, groot = kaart van 120 px hoog.
-   Zwevend: kaartkleur van het thema. In de kopbalk: glas op het groen. */
-.dw{position:fixed;left:auto;top:auto;z-index:30;box-sizing:border-box;display:flex;align-items:center;
+/* ================= Zwevende widgets: plant-timer + Spotify (v40) =================
+   Klein = pil 200 × 56, voor allebei exact even groot. In de kopbalk altijd klein.
+   Groot = kaart 340 × 120, enkel als ze los over de pagina zweven. */
+.dw{position:fixed;z-index:30;box-sizing:border-box;display:flex;align-items:center;
  background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
  border:1px solid var(--line);color:var(--ink);box-shadow:0 18px 44px -22px #000c,0 2px 8px -4px #0005;
  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .dw[hidden]{display:none}
-.dw.small{height:56px;border-radius:999px;padding:6px 42px 6px 6px;gap:12px;min-width:184px}
-.dw:not(.small){height:120px;border-radius:24px;padding:12px 44px 12px 12px;gap:16px;width:300px}
 .dw.dragging{cursor:grabbing;box-shadow:0 34px 70px -24px #000e,0 4px 14px -6px #0006;scale:1.03;transition:scale .15s}
 .dw.settle{transition:left .26s cubic-bezier(.22,.9,.25,1),top .26s cubic-bezier(.22,.9,.25,1)}
 .dw .btn,.dw .sp-b,.dw .sp-cover,.dw .dw-size{cursor:pointer}
-/* vergroot/verklein: overal hetzelfde knopje */
-.dw-size{position:absolute;top:10px;right:10px;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;opacity:.5;display:grid;place-items:center}
-.dw.small .dw-size{top:50%;right:10px;translate:0 -50%}
+/* maten */
+.dw.small,.dw.in-head{width:200px;height:56px;border-radius:999px;padding:6px 40px 6px 6px;gap:12px}
+.dw.in-head{padding-right:12px}
+.dw:not(.small):not(.in-head){width:340px;height:120px;border-radius:24px;padding:12px 16px 12px 12px;gap:18px}
+/* vergroot/verklein: overal hetzelfde knopje; in de kopbalk niet nodig */
+.dw-size{position:absolute;top:8px;right:8px;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;opacity:.5;display:grid;place-items:center}
+.dw.small .dw-size{top:50%;right:8px;translate:0 -50%}
+.dw.in-head .dw-size{display:none}
 .dw-size:hover,.dw-size:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .dw-size svg{width:15px;height:15px}
-/* in de kopbalk */
+/* kopbalk */
 .top .wrap{position:relative}
-.hdock{position:absolute;right:0;bottom:12px;display:flex;align-items:flex-end;gap:12px;z-index:5}
+.hdock{position:absolute;right:0;bottom:12px;display:flex;align-items:center;gap:12px;z-index:5}
 .hdock:empty{display:none}
-.dw.in-head{position:relative;cursor:default;background:#ffffff16;border-color:#ffffff2c;color:#fff;box-shadow:0 12px 30px -20px #0008}
-.dw.in-head .fw-lab,.dw.in-head .sp-tx span{color:#ffffffb3}
+.dw.in-head{position:relative;cursor:default;background:#ffffff16;border-color:#ffffff2c;color:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .dw.in-head .fw-track{fill:#ffffff12;stroke:#ffffff2e}
-.dw.in-head .fw-acts .btn{background:#ffffff18;border-color:#ffffff33;color:#fff}
-.dw.in-head .fw-acts .btn:hover{background:#ffffff2a}
-.dw.in-head .sp-b.sp-play{background:#fff;color:#0b0b0b}
 body.dw-pad main{padding-bottom:150px}
 
 /* plant-timer */
 .fw-art{position:relative;flex:none;width:96px;height:96px}
-.dw.small .fw-art{width:44px;height:44px;cursor:pointer}
+.dw.small .fw-art,.dw.in-head .fw-art{width:44px;height:44px}
+.dw.small .fw-art{cursor:pointer}
 .fw-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .fw-track{fill:color-mix(in srgb,var(--tint) 30%,transparent);stroke:var(--line);stroke-width:5}
 .fw-bar{fill:none;stroke:var(--ok);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
 .fwid.brk .fw-bar{stroke:var(--acc)}.fwid.idle .fw-bar{stroke:var(--mute)}
 .fw-tree{position:absolute;inset:10%;pointer-events:none}.fw-tree svg{width:100%;height:100%;display:block}
-.fw-info{display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
-.fw-time{font:800 32px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.fw-info{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+.fw-time{font:800 32px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;margin-right:28px}
+.dw.small .fw-time,.dw.in-head .fw-time{font-size:21px;margin:0}
 .fwid.done .fw-time{font-size:19px;line-height:1.15;white-space:normal}
-.dw.small .fw-time{font-size:21px}
+.dw.small.fwid.done .fw-time,.dw.in-head.fwid.done .fw-time{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fwid.idle .fw-time{opacity:.55}
 .fw-lab{font-size:12.5px;color:var(--mute);margin-top:-5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fw-acts{display:flex;gap:6px}
-.fw-acts .btn{margin:0;min-height:30px;padding:0 13px;font-size:13px;border-radius:999px;white-space:nowrap}
-.dw.small .fw-lab,.dw.small .fw-acts{display:none}
-.dw.small .fw-info{gap:0}
+.fw-acts{display:flex;flex-wrap:nowrap;gap:6px}
+.fw-acts .btn{flex:none;margin:0;min-height:30px;padding:0 14px;font-size:13px;border-radius:999px;white-space:nowrap}
+.dw.small .fw-lab,.dw.small .fw-acts,.dw.in-head .fw-lab,.dw.in-head .fw-acts{display:none}
+.dw.small .fw-info,.dw.in-head .fw-info{gap:0}
 
-/* Spotify */
-.spmini:not(.small){flex-direction:column;justify-content:center;align-items:stretch;gap:8px;padding:10px 40px 10px 14px}
-.sp-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.dw.small .sp-row{gap:8px;padding-left:4px}
-.sp-cover{position:relative;flex:none;width:64px;height:64px;border-radius:14px;overflow:hidden;display:grid;place-items:center;
+/* Spotify: één rij; klein verbergt pauze en herhalen (tik op de hoes = pauze) */
+.sp-row{flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.dw.small .sp-row,.dw.in-head .sp-row{justify-content:center;gap:14px}
+.dw.small .sp-b.sp-play,.dw.small .sp-b.sp-rep,.dw.in-head .sp-b.sp-play,.dw.in-head .sp-b.sp-rep{display:none}
+.dw.small.spmini,.dw.in-head.spmini{padding-left:12px}
+.spmini:not(.small):not(.in-head){padding:12px 18px}
+.sp-cover{position:relative;flex:none;width:92px;height:92px;border-radius:16px;overflow:hidden;display:grid;place-items:center;
  background:color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 10px 22px -10px #000b;transition:transform .15s}
 .sp-cover:hover{transform:scale(1.04)}
-.dw.small .sp-cover{width:44px;height:44px;border-radius:50%}
+.dw.small .sp-cover,.dw.in-head .sp-cover{width:44px;height:44px;border-radius:50%}
 .sp-cover img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .sp-cover.paused img{filter:grayscale(.45) brightness(.6)}
 .sp-ov{position:absolute;inset:0;display:grid;place-items:center;color:#fff;pointer-events:none}.sp-ov svg{width:20px;height:20px;filter:drop-shadow(0 1px 3px #000a)}
@@ -629,15 +632,12 @@ body.dw-pad main{padding-bottom:150px}
 .spmini .sp-b svg{width:18px;height:18px}
 .spmini .sp-b.on{color:#1ed760;opacity:1}
 .spmini .sp-b.on::after{content:'';position:absolute;bottom:0;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#1ed760}
-.spmini .sp-b.sp-play{width:36px;height:36px;background:var(--ink);color:var(--bg);opacity:1}
+.spmini .sp-b.sp-play{width:40px;height:40px;background:var(--ink);color:var(--bg);opacity:1}
 .spmini .sp-b.sp-play:hover{transform:scale(1.06);background:var(--ink)}
 .spmini .sp-b.sp-play svg{width:16px;height:16px}
 .spmini .sp-one{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#1ed760;color:#000;font:800 8px/11px system-ui;font-style:normal;text-align:center}
-.spmini .sp-tx{text-align:center;min-width:0;line-height:1.25}
-.spmini .sp-tx b,.spmini .sp-tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spmini .sp-tx b{font-size:13px}.spmini .sp-tx span{font-size:11.5px;color:var(--mute)}
 @media(max-width:700px){.spmini{display:none!important}}
-@media(max-width:600px){.dw:not(.small){width:auto;max-width:calc(100vw - 32px);height:104px;padding-right:40px}.fw-art{width:80px;height:80px}.fw-time{font-size:28px}}
+@media(max-width:600px){.dw:not(.small):not(.in-head){width:auto;max-width:calc(100vw - 32px);height:104px}.fw-art{width:80px;height:80px}.fw-time{font-size:28px}}
 
 /* instelling: altijd in de kopbalk */
 .s-pin{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
@@ -646,14 +646,3 @@ body.dw-pad main{padding-bottom:150px}
 .pinrow input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
 .pinrow b{display:block;font-size:14.5px}.pinrow small{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:2px;line-height:1.4}
 .fpanel{z-index:45}
-
-/* v39: rustiger groot formaat, geen titel meer bij de speler */
-.dw:not(.small){width:340px;padding:12px 16px 12px 12px;gap:18px}
-.fw-info{flex:1}
-.fw-acts{flex-wrap:nowrap}.fw-acts .btn{flex:none;padding:0 14px}
-.fw-time{margin-right:30px}
-.spmini:not(.small){flex-direction:row;padding:12px 18px;justify-content:center}
-.spmini:not(.small) .sp-row{width:100%;justify-content:space-between}
-.spmini:not(.small) .sp-cover{width:92px;height:92px;border-radius:16px}
-.spmini:not(.small) .sp-b.sp-play{width:40px;height:40px}
-.spmini:not(.small) .dw-size{top:8px;right:8px}

@@ -62,7 +62,7 @@ function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);
  const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();
  if(!on){if(!m.hidden){m.hidden=true;m.dataset.sig='';if(window.DSE_DOCK)DSE_DOCK.update()}return}
  const sm=!!get(SSM,false),it=P.item,img=cover(it),sig=JSON.stringify([sm,it.id||it.name,img,!!P.is_playing,P.repeat_state]);
- if(m.dataset.sig===sig&&!m.hidden)return;if(m.classList.contains('dragging'))return;
+ m.classList.toggle('small',sm);if(m.dataset.sig===sig&&!m.hidden)return;if(m.classList.contains('dragging'))return;
  m.dataset.sig=sig;m.hidden=false;m.classList.toggle('small',sm);m.innerHTML='';m.append(...build(sm));if(window.DSE_DOCK)DSE_DOCK.update()}
 function cover(it){const im=(it.album&&it.album.images)||it.images||[];return (im[1]||im[0]||{}).url||''}
 function build(sm){const it=P.item,play=!!P.is_playing,rs=P.repeat_state||'off',url=cover(it);
@@ -72,8 +72,7 @@ function build(sm){const it=P.item,play=!!P.is_playing,rs=P.repeat_state||'off',
  if(!play){const o=el('span','sp-ov');o.innerHTML=svg('play');cv.appendChild(o)}
  cv.onclick=()=>C.toggle();cv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();C.toggle()}};
  const row=el('div','sp-row'),size=el('button','dw-size');size.type='button';size.innerHTML=window.DSE_DOCK?DSE_DOCK.icon:'⤡';size.title=sm?'Groter':'Kleiner';size.setAttribute('aria-label',size.title);size.onclick=e=>{e.stopPropagation();put(SSM,!sm);draw()};
- if(sm){row.append(btn('prev','Vorige',C.prev),cv,btn('next','Volgende',C.next));return [row,size]}
- const rep=btn('repeat',rs==='track'?'Dit nummer herhalen (aan)':rs==='context'?'Herhalen (aan)':'Herhalen',C.repeat,rs!=='off'?'on':'');if(rs==='track')rep.appendChild(el('i','sp-one','1'));
+ const rep=btn('repeat',rs==='track'?'Dit nummer herhalen (aan)':rs==='context'?'Herhalen (aan)':'Herhalen',C.repeat,'sp-rep'+(rs!=='off'?' on':''));if(rs==='track')rep.appendChild(el('i','sp-one','1'));
  row.append(btn(play?'pause':'play',play?'Pauze':'Afspelen',C.toggle,'sp-play'),btn('prev','Vorige (of terug naar het begin)',C.prev),cv,btn('next','Volgende',C.next),rep);
  return [row,size]}
 function panel(box){box.innerHTML='';box.appendChild(el('div','fp-lab','Muziek'));
