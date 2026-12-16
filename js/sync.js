@@ -26,6 +26,7 @@ function merge(a,b){if(!a)return b;if(!b)return a;
  ['quiz','sub'].forEach(k=>{const x=n[k]||[0,0],y=o[k]||[0,0];out[k]=x[1]>=y[1]?x:y});
  if(n.ex||o.ex){const x=n.ex||{},y=o.ex||{},e={q:{},lab:{},f:[]};['q','lab'].forEach(k=>{const A=x[k]||{},B=y[k]||{};new Set(Object.keys(A).concat(Object.keys(B))).forEach(id=>{const p=A[id],q=B[id];e[k][id]=!p?q:!q?p:Object.assign({},(p.t||0)>=(q.t||0)?p:q,{b:Math.max(p.b||0,q.b||0),n:Math.max(p.n||0,q.n||0)})})});
   const fm={};(y.f||[]).concat(x.f||[]).forEach(r=>{fm[r.t]=r});e.f=Object.values(fm).sort((a,b)=>a.t-b.t).slice(-20);out.ex=e}
+ if(n.code||o.code){const x=n.code||{},y=o.code||{},d=Object.assign({},y.done||{});Object.entries(x.done||{}).forEach(([k,v])=>{const w=d[k];d[k]=!w?v:Object.assign({},(v.t||0)>=(w.t||0)?v:w,{ok:!!(v.ok||w.ok),n:Math.max(v.n||0,w.n||0)})});out.code=Object.assign({},y,x,{done:d})}
  out._t=Math.max(a._t||0,b._t||0);return out}
 
 async function api(path,opt={},auth=true){

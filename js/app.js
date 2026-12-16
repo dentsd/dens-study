@@ -91,15 +91,15 @@ function openSubject(s){
  $('home').hidden=true;$('v-tuin').hidden=true;$('crumb').hidden=false;$('brandt').textContent=s.title||s.name;$('subjname').textContent='';$('stage').hidden=false;
  const nav=$('modes');nav.innerHTML='';
  mode='termen';D=s.terms;TALL=termsOf(s);stat();
- const tabs=[];if(s.abbr)tabs.push(['abbr','Afkortingen']);tabs.push(['termen','Termen']);if(s.ex)tabs.push(['oef','Cisco-oefeningen']);if((s.tools||[]).includes('subnet'))tabs.push(['subnet','Extra: subnet-trainer']);
+ const tabs=[];if(s.abbr)tabs.push(['abbr','Afkortingen']);tabs.push(['termen','Termen']);if(s.code)tabs.push(['code','Code-oefeningen']);if(s.ex)tabs.push(['oef',s.ex.label||'Cisco-oefeningen']);if((s.tools||[]).includes('subnet'))tabs.push(['subnet','Extra: subnet-trainer']);
  if(tabs.length>1)tabs.forEach(([m,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('role','tab');b.dataset.m=m;b.onclick=()=>setTab(m);nav.appendChild(b)});
  setTab(tabs.some(t=>t[0]===S.tab)&&S.tab!=='subnet'?S.tab:'termen');
 }
-function setTab(m){tab=m;$('v-ex').hidden=m!=='oef';$('stage').classList.toggle('exmode',m==='oef');if(m==='oef'||m==='subnet'){if(S.tab!==m&&m==='oef'){S.tab=m;try{localStorage.setItem(keyOf(sub.id),JSON.stringify(S))}catch(e){}}}
+function setTab(m){tab=m;if(window.DSE_CODE&&m!=='code')$('stage').classList.remove('codemode');$('v-ex').hidden=m!=='oef';$('v-code').hidden=m!=='code';$('stage').classList.toggle('exmode',m==='oef'||m==='code');if(m==='oef'||m==='subnet'||m==='code'){if(S.tab!==m&&m!=='subnet'){S.tab=m;try{localStorage.setItem(keyOf(sub.id),JSON.stringify(S))}catch(e){}}}
  if(m==='abbr'||m==='termen'){mode=m;D=AB()?abbrData(sub):sub.terms;TALL=AB()?abbrOf(sub):termsOf(sub);if(S.tab!==m){S.tab=m;try{localStorage.setItem(keyOf(sub.id),JSON.stringify(S))}catch(e){}}stat();$('t-search').value='';thide=false;trev={}}
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===m)));
- $('exacts').hidden=true;if(m==='oef'){view='oef';if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=true;['v-terms','v-card','v-sub'].forEach(i=>$(i).hidden=true);$('rcol').hidden=false;$('sacts').hidden=true;$('sstop').hidden=true;
-  if(window.DSE_OEF)DSE_OEF.open({sub:()=>sub,S:()=>S,save,barRow,running:v=>{$('sstop').hidden=v!==true;$('exacts').hidden=v!==false}})}
+ $('exacts').hidden=true;$('exacts').style.gridTemplateColumns='';if(m==='oef'||m==='code'){view=m;if(L&&L.tmr)clearTimeout(L.tmr);L=null;EX=null;W=null;$('pick').hidden=true;['v-terms','v-card','v-sub'].forEach(i=>$(i).hidden=true);$('rcol').hidden=false;$('sacts').hidden=true;$('sstop').hidden=true;
+  const ctx={sub:()=>sub,S:()=>S,save,barRow,running:v=>{$('sstop').hidden=v!==true;$('exacts').hidden=v!==false}};if(m==='oef'&&window.DSE_OEF)DSE_OEF.open(ctx);if(m==='code'&&window.DSE_CODE)DSE_CODE.open(ctx)}
  else if(m==='subnet'){$('pick').hidden=true;['v-terms','v-card'].forEach(i=>$(i).hidden=true);$('v-sub').hidden=false;$('rcol').hidden=true;sp=null;snew()}
  else{$('v-sub').hidden=true;$('rcol').hidden=false;showList()}}
 
@@ -355,8 +355,8 @@ document.addEventListener('keydown',e=>{if(!sub||!$('sdlg').hidden)return;
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 const on=()=>{$('offline').hidden=navigator.onLine};window.addEventListener('online',on);window.addEventListener('offline',on);on();
 /* na synchronisatie: scherm bijwerken zonder je oefening te onderbreken */
-window.DSE_REFRESH=()=>{if(!sub||location.hash==='#tuin'){route();return}const n=loadState(sub.id);['box','st','sub','exam','ex'].forEach(k=>{S[k]=n[k]});if(view==='oef'){if(window.DSE_OEF)DSE_OEF.refresh();return}stat();if(view==='list')showList();else side()};
+window.DSE_REFRESH=()=>{if(!sub||location.hash==='#tuin'){route();return}const n=loadState(sub.id);['box','st','sub','exam','ex','code'].forEach(k=>{S[k]=n[k]});if(view==='oef'){if(window.DSE_OEF)DSE_OEF.refresh();return}if(view==='code'){if(window.DSE_CODE)DSE_CODE.refresh();return}stat();if(view==='list')showList();else side()};
 if(SY)SY.wire();
 route();
-$('sstop').onclick=()=>{if(view==='oef'&&window.DSE_OEF)DSE_OEF.stop();else showList()};
+$('sstop').onclick=()=>{if(view==='oef'&&window.DSE_OEF)DSE_OEF.stop();else if(view==='code'&&window.DSE_CODE)DSE_CODE.stop();else showList()};
 }

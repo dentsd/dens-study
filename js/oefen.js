@@ -13,7 +13,10 @@ let C=null,R=null; // context van app.js, lopende oefening
 function mods(){const s=C.sub();return Object.keys(s.ex.quiz).concat(GEN_ONLY.filter(k=>!s.ex.quiz[k]))}
 const GEN_ONLY=[];
 const mname=k=>{const u=C.sub().units[k]||k;return u};
-const mnum=k=>k.replace(/^M/,'Module ');
+const isCisco=()=>C.sub().ex.unit!=='';
+const mnum=k=>isCisco()?k.replace(/^M/,'Module '):'';
+const full=k=>isCisco()?mnum(k)+' · '+mname(k):mname(k);
+const L_=(k,d)=>C.sub().ex[k]||d;
 function fromData(k){return (C.sub().ex.quiz[k]||[]).map(([q,n,o,e],i)=>({id:k+':'+i,m:k,type:'mc',q,multi:n>1,n,opts:shuf(o.map((t,j)=>({t,ok:j<n}))),e}))}
 
 /* gegenereerde rekenvragen: telkens nieuw */
@@ -56,17 +59,17 @@ function overview(){R=null;C.running(false);const w=$('v-ex');w.innerHTML='';con
  const mk=Object.keys(s.ex.quiz),lk=s.ex.labs.map(L=>'lab:'+L.id),all=mk.concat(lk);
  const toggleAll=(keys,label)=>{const on=keys.every(k=>cur.includes(k));const a=el('button','chip all',on?label+' uit':label);a.type='button';a.setAttribute('aria-pressed',String(on));a.onclick=()=>setSel(on?cur.filter(k=>!keys.includes(k)):cur.concat(keys.filter(k=>!cur.includes(k))));return a};
  const chip=(k,label,info)=>{const b=el('button','chip');b.type='button';b.setAttribute('aria-pressed',String(cur.includes(k)));b.append(el('span','ck',cur.includes(k)?'✓':''),label);if(info)b.appendChild(el('span','cn',info));b.onclick=()=>setSel(cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k));return b};
- const pk=el('section','pick');const ph=el('div','pickhead');ph.append(el('h2',null,'Kies je modules'));const pa=el('span');pa.appendChild(toggleAll(all,'Alles'));ph.appendChild(pa);
+ const pk=el('section','pick');const ph=el('div','pickhead');ph.append(el('h2',null,L_('pick',isCisco()?'Kies je modules':'Kies je hoofdstukken')));const pa=el('span');pa.appendChild(toggleAll(all,'Alles'));ph.appendChild(pa);
  const nq=cur.filter(k=>mk.includes(k)).reduce((n,k)=>n+s.ex.quiz[k].length+(GEN[k]?5:0),0),nl=cur.filter(k=>lk.includes(k)).length;
  ph.appendChild(el('span','tnote',cur.length?nq+' vragen'+(nl?' · '+nl+(nl===1?' lab':' labs'):''):''));pk.appendChild(ph);
  const box=el('div','chips grouped');
- [['Modules',mk,k=>chip(k,mnum(k).replace('Module ','M')+' · '+mname(k),E.q[k]?E.q[k].b+'%':'')],['Packet Tracer-labs',lk,k=>{const L=s.ex.labs.find(x=>'lab:'+x.id===k);return chip(k,L.t,E.lab[L.id]?E.lab[L.id].b+'%':'')}]].forEach(([name,keys,mkChip])=>{
+ [[L_('groupTitle',isCisco()?'Modules':'Hoofdstukken'),mk,k=>chip(k,isCisco()?mnum(k).replace('Module ','M')+' · '+mname(k):mname(k),E.q[k]?E.q[k].b+'%':'')],[L_('labTitle','Packet Tracer-labs'),lk,k=>{const L=s.ex.labs.find(x=>'lab:'+x.id===k);return chip(k,L.t,E.lab[L.id]?E.lab[L.id].b+'%':'')}]].forEach(([name,keys,mkChip])=>{
   const g=el('div','cgroup'),h=el('div','cghead');h.append(el('h3',null,name),toggleAll(keys,'Alle '+name.toLowerCase()));g.appendChild(h);const r=el('div','chips');keys.forEach(k=>r.appendChild(mkChip(k)));g.appendChild(r);box.appendChild(g)});
  pk.appendChild(box);w.appendChild(pk);
  // lijst van de gekozen modules en labs
  const lp=el('div','tpanel exlist');
- if(!cur.length)lp.appendChild(el('p','tnote','Kies hierboven één of meer modules of labs. Studeren = quiz met uitleg na elke vraag. Examen = zoals het echte examen, de uitslag pas op het einde. Een lab start je met de knop in de lijst. De vragen zijn zelf geschreven op basis van je samenvatting, geen officiële Cisco-vragen.'));
- cur.filter(k=>mk.includes(k)).forEach(k=>{const o=E.q[k],r=el('div','exrow'+(o?(o.b>=pass?' ok':' no'):''));const t=el('div');t.append(el('b',null,mnum(k)+' · '+mname(k)),el('span',null,s.ex.quiz[k].length+' vragen'+(GEN[k]?' + 5 rekenvragen':'')));
+ if(!cur.length)lp.appendChild(el('p','tnote',L_('note','Kies hierboven één of meer modules of labs. Studeren = quiz met uitleg na elke vraag. Examen = zoals het echte examen, de uitslag pas op het einde. Een lab start je met de knop in de lijst. De vragen zijn zelf geschreven op basis van je samenvatting, geen officiële Cisco-vragen.')));
+ cur.filter(k=>mk.includes(k)).forEach(k=>{const o=E.q[k],r=el('div','exrow'+(o?(o.b>=pass?' ok':' no'):''));const t=el('div');t.append(el('b',null,full(k)),el('span',null,s.ex.quiz[k].length+' vragen'+(GEN[k]?' + 5 rekenvragen':'')));
   const sc=el('div','exsc');sc.textContent=o?'beste '+o.b+'% · laatst '+o.l+'%':'nog niet gedaan';r.append(t,sc);lp.appendChild(r)});
  cur.filter(k=>lk.includes(k)).forEach(k=>{const L=s.ex.labs.find(x=>'lab:'+x.id===k),o=E.lab[L.id],r=el('div','exrow lab'+(o?(o.b>=pass?' ok':' no'):''));const t=el('div');t.append(el('b',null,'Lab · '+L.t),el('span',null,L.s.length+' commando\'s · '+L.i));
   const sc=el('div','exsc');sc.textContent=o?'beste '+o.b+'%':'nog niet gedaan';sc.appendChild(btn('pri small','Start lab',()=>{Q=[];startLab(L)}));r.append(t,sc);lp.appendChild(r)});
@@ -82,7 +85,7 @@ function actions(cur,mk,lk){const a=$('exacts');a.innerHTML='';const hasM=cur.so
  a.append(st,exb,gear,pop)}
 function sideOverview(){const s=$('side');s.innerHTML='';const E=ex(),sub=C.sub(),pass=sub.ex.pass;s.appendChild(el('h2',null,'Voortgang'));
  const ks=Object.keys(sub.ex.quiz),ok=ks.filter(k=>E.q[k]&&E.q[k].b>=pass);
- s.appendChild(C.barRow('Modules geslaagd',ok.length,ks.length));
+ s.appendChild(C.barRow(isCisco()?'Modules geslaagd':'Hoofdstukken geslaagd',ok.length,ks.length));
  const ls=sub.ex.labs,lok=ls.filter(L=>E.lab[L.id]&&E.lab[L.id].b>=pass);s.appendChild(C.barRow('Labs geslaagd',lok.length,ls.length));
  if(E.f.length){s.appendChild(el('h3','exh3','Laatste examens'));const h=el('div','exhist');E.f.slice(-4).reverse().forEach(r=>{const d=el('div','exh '+(r.p>=pass?'ok':'no'));d.append(el('b',null,r.p+'%'),el('span',null,r.r+'/'+r.n+' · '+new Date(r.t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'})));h.appendChild(d)});s.appendChild(h)}
  const weak=ks.filter(k=>E.q[k]&&E.q[k].b<pass);if(weak.length)s.appendChild(el('p',null,'Nog oefenen: '+weak.map(k=>k).join(', ')+'.'));
@@ -93,10 +96,10 @@ let Q=[]; // labs die nog volgen na de quiz
 function selMods(){const s=C.sub();return sel().filter(k=>s.ex.quiz[k])}
 function selLabs(){const s=C.sub();return sel().filter(k=>k.startsWith('lab:')).map(k=>s.ex.labs.find(L=>'lab:'+L.id===k)).filter(Boolean)}
 function startStudy(){const ms=selMods();Q=[];if(ms.length){let qs=[];ms.forEach(k=>{qs=qs.concat(fromData(k));if(GEN[k])for(let i=0;i<5;i++)qs.push(gen(k))});
-  run({kind:'q',key:ms.join(','),title:ms.length===1?mnum(ms[0])+' · '+mname(ms[0]):'Studeren · '+ms.length+' modules',qs:shuf(qs),fb:true})}
+  run({kind:'q',key:ms.join(','),title:ms.length===1?full(ms[0]):'Studeren · '+ms.length+(isCisco()?' modules':' hoofdstukken'),qs:shuf(qs),fb:true})}
  else nextLab()}
 function nextLab(){const L=Q.shift();if(L)startLab(L);else overview()}
-function startQuiz(k){Q=[];run({kind:'q',key:k,title:mnum(k),qs:shuf(fromData(k).concat(GEN[k]?[0,1,2,3,4].map(()=>gen(k)):[])),fb:true})}
+function startQuiz(k){Q=[];run({kind:'q',key:k,title:full(k),qs:shuf(fromData(k).concat(GEN[k]?[0,1,2,3,4].map(()=>gen(k)):[])),fb:true})}
 function startFinal(){Q=[];const ms=selMods();if(!ms.length)return;const pool=[];ms.forEach(k=>pool.push(...fromData(k)));
  const want=+(localStorage.getItem('dse-exsize')||40),gk=ms.filter(k=>GEN[k]);let n=want||pool.length+gk.length*3;
  const gn=gk.length?Math.max(1,Math.round(n*.15)):0;n=Math.min(n,pool.length+gn);const base=shuf(pool).slice(0,n-gn);for(let i=0;i<gn;i++)base.push(gen(gk[i%gk.length]));
@@ -104,7 +107,7 @@ function startFinal(){Q=[];const ms=selMods();if(!ms.length)return;const pool=[]
 function run(o){R=Object.assign(o,{i:0,ans:[],st:null,sel:new Set()});C.running(true);if(window.DSE_FOCUS)DSE_FOCUS.auto();draw()}
 function cur(){return R.qs[R.i]}
 function draw(){const w=$('v-ex');w.innerHTML='';const c=el('div','card exq');const x=cur();
- const m=el('div','cmeta'),l=el('span');l.append(el('span','step'+(R.kind==='f'?' exam':''),R.kind==='f'?'Eindexamen':mnum(x.m)),' '+(R.kind==='f'?mnum(x.m)+' · ':'')+'Vraag '+(R.i+1)+' van '+R.qs.length);
+ const m=el('div','cmeta'),l=el('span');l.append(el('span','step'+(R.kind==='f'?' exam':''),R.kind==='f'?'Examen':(isCisco()?mnum(x.m):mname(x.m))),' '+(R.kind==='f'?(isCisco()?mnum(x.m):mname(x.m))+' · ':'')+'Vraag '+(R.i+1)+' van '+R.qs.length);
  m.append(l,el('span','num',R.fb?R.ans.filter(a=>a.ok).length+' juist':''));c.appendChild(m);
  const p=el('div','prog'),ps=el('span');ps.style.width=(100*R.i/R.qs.length)+'%';p.appendChild(ps);c.appendChild(p);
  c.appendChild(el('div','q exqq',x.q));
@@ -138,7 +141,7 @@ function result(why){if(!R)return;C.running('done');const ok=R.ans.filter(a=>a.o
  if(R.kind==='q'||R.kind==='f')Object.keys(by).forEach(k=>{if(by[k][1]>=3||R.kind==='q')record('q',k,pct(...by[k]))});
  const w=$('v-ex');w.innerHTML='';const c=el('div','card exres');
  const top=el('div','done');top.append(el('div','tick '+(p>=pass?'':'bad'),p>=pass?'✓':'✗'),el('div','big',p+'%'),el('p',null,(why==='time'?'De tijd is om. ':'')+ok+' van '+n+' juist · '+(p>=pass?'Geslaagd!':'Niet geslaagd, je hebt '+pass+'% nodig.')));c.appendChild(top);
- if(Object.keys(by).length>1){const bm=el('div','exby');bm.appendChild(el('h3',null,'Per module'));Object.keys(by).sort((a,b)=>+a.slice(1)-+b.slice(1)).forEach(k=>{const r=C.barRow(mnum(k)+' · '+mname(k),by[k][0],by[k][1]);if(pct(...by[k])<pass)r.classList.add('weak');bm.appendChild(r)});c.appendChild(bm)}
+ if(Object.keys(by).length>1){const bm=el('div','exby');bm.appendChild(el('h3',null,isCisco()?'Per module':'Per hoofdstuk'));const ord=Object.keys(C.sub().ex.quiz);Object.keys(by).sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).forEach(k=>{const r=C.barRow(full(k),by[k][0],by[k][1]);if(pct(...by[k])<pass)r.classList.add('weak');bm.appendChild(r)});c.appendChild(bm)}
  const wrong=R.ans.filter(a=>!a.ok);
  if(wrong.length){const wl=el('div','exwrong');wl.appendChild(el('h3',null,'Fout of overgeslagen ('+wrong.length+')'));wrong.forEach(a=>{const r=el('div','exw');r.appendChild(el('div','exwq',a.x.q));
   const yours=a.skip?'(overgeslagen)':a.x.type==='mc'?[...a.pick].map(i=>a.x.opts[i].t).join(' + ')||'(niets)':a.v||'(niets)';
@@ -162,9 +165,10 @@ let tmr=null;function tick(){const t=$('extimer');if(!R||!R.end||R.over){clearIn
 /* ---------- labs ---------- */
 const PR={u:'>',p:'#',c:'(config)#',ci:'(config-if)#',cl:'(config-line)#'};
 const IFT=['gigabitethernet','fastethernet','ethernet','serial','vlan','loopback'];
-function prompt(L){const st=L.s[R.i];return st[0]==='pc'?'C:\\>':R.dev+PR[st[0]]}
+function prompt(L){const st=L.s[R.i];return st[0]==='pc'?(L.prompt||'C:\\>'):R.dev+PR[st[0]]}
 function norm(v){return v.trim().replace(/\s+/g,' ').replace(/\b([a-zA-Z]+)\s+(\d+(\/\d+)+)/g,(m,a,b)=>IFT.some(t=>t.startsWith(a.toLowerCase()))?a+b:m)}
-function match(v,pat,pc){const ut=norm(v).split(' '),pt=pat.match(/\{[^}]+\}|\S+/g);if(ut.length!==pt.length)return false;
+const toks=v=>v.match(/"[^"]*"|'[^']*'|\S+/g)||[];
+function match(v,pat,pc){const ut=toks(norm(v)),pt=pat.match(/\{[^}]+\}|\S+/g);if(ut.length!==pt.length)return false;
  return pt.every((p,i)=>{const u=ut[i],ul=u.toLowerCase();
   if(p.startsWith('{if:')){const want=p.slice(4,-1).toLowerCase(),m=ul.match(/^([a-z]+)([\d/.]+)$/),wm=want.match(/^([a-z]+)([\d/.]+)$/);return !!m&&wm[1].startsWith(m[1])&&m[2]===wm[2]}
   if(p.startsWith('{')){const a=p.slice(1,-1),prev=(pt[i-1]||'').toLowerCase();return /password|secret/.test(prev)?u===a:ul===a.toLowerCase()}
