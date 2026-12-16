@@ -91,19 +91,20 @@ function hint(m){const r=[[/column "([^"]+)" does not exist/,(x,c)=>'De kolom '+
  for(const [re,f] of r){const x=m.match(re);if(x)return f(...x)}return ''}
 
 /* ---------- terminal ---------- */
-function Terminal(box,opts){const t={hist:[],hi:-1,tx:false,busy:false};
+function Terminal(box,opts){opts=opts||{};const t={hist:[],hi:-1,tx:false,busy:false};const OB=opts.out||null;
  const log=el('div','pslog'),line=el('div','psline'),gut=el('div','psgut'),inp=el('textarea','psin');inp.spellcheck=false;inp.rows=1;inp.setAttribute('autocapitalize','off');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','psql-invoer');
  line.append(gut,inp);box.append(log,line);box.classList.add('psql');box.onclick=()=>{if(!String(window.getSelection()))inp.focus()};
  const P=()=>'postgres='+(t.tx?'*':'')+'#',P2=()=>'postgres-'+(t.tx?'*':'')+'#';
  const fit=()=>{const n=inp.value.split('\n').length;inp.rows=n;gut.textContent=[P()].concat(Array(n-1).fill(P2())).join('\n');box.scrollTop=box.scrollHeight};
  const add=(cls,txt)=>{const d=el('pre',cls,txt);log.appendChild(d);box.scrollTop=box.scrollHeight;return d};
- t.sys=m=>add('pssys',m);t.focus=()=>inp.focus({preventScroll:true});t.clear=()=>{log.innerHTML=''};t.value=()=>inp.value;t.set=v=>{inp.value=v;fit()};
- t.show=(out)=>{out.forEach(o=>{if(o.clear){log.innerHTML='';return}if(o.msg){add('psmsg',o.msg);return}
+ const put=(cls,txt)=>{if(!OB)return add(cls,txt);const d=el('pre',cls,txt);OB.appendChild(d);OB.scrollTop=OB.scrollHeight;return d};
+ t.sys=m=>put('pssys',m);t.note=m=>add('pssys',m);t.focus=()=>inp.focus({preventScroll:true});t.clear=()=>{log.innerHTML=''};t.value=()=>inp.value;t.set=v=>{inp.value=v;fit()};
+ t.show=(out)=>{out.forEach(o=>{if(o.clear){log.innerHTML='';if(OB)OB.innerHTML='';return}if(o.msg){put('psmsg',o.msg);return}
   if(o.err){const lines=['ERROR:  '+o.err];if(o.pos&&o.sql){const before=o.sql.slice(0,o.pos-1),ln=before.split('\n').length,cur=o.sql.split('\n')[ln-1],col=before.length-before.lastIndexOf('\n')-1;lines.push('LINE '+ln+': '+cur);lines.push(' '.repeat(7+String(ln).length+col)+'^')}
-   add('pserr',lines.join('\n'));const h=hint(o.err);if(h)add('pshint','💡 '+h);return}
-  if(o.res){add('psout',asTable(o.res,o.title,o.noCount)+(o.foot&&o.foot.length?'\n'+o.foot.join('\n'):''));return}
-  if(o.tag){add('pstag',o.tag);if(/^(BEGIN|START)/.test(o.tag))t.tx=true;if(/^(COMMIT|END)/.test(o.tag)||(o.tag==='ROLLBACK'&&!/\bTO\b/i.test(o.sql)))t.tx=false}})};
- t.run=async(text)=>{if(t.busy)return;t.busy=true;const echo=text.split('\n').map((l,i)=>(i?P2():P())+' '+l).join('\n');add('psecho',echo);
+   put('pserr',lines.join('\n'));const h=hint(o.err);if(h)put('pshint','💡 '+h);if(OB)add('pserr','→ ERROR');return}
+  if(o.res){put('psout',asTable(o.res,o.title,o.noCount)+(o.foot&&o.foot.length?'\n'+o.foot.join('\n'):''));if(OB)add('pssum','→ '+(o.noCount||o.title?(o.title||'ok'):o.res.rows.length+(o.res.rows.length===1?' row':' rows')));return}
+  if(o.tag){put('pstag',o.tag);if(OB)add('pssum','→ '+o.tag);if(/^(BEGIN|START)/.test(o.tag))t.tx=true;if(/^(COMMIT|END)/.test(o.tag)||(o.tag==='ROLLBACK'&&!/\bTO\b/i.test(o.sql)))t.tx=false}})};
+ t.run=async(text)=>{if(t.busy)return;t.busy=true;const echo=text.split('\n').map((l,i)=>(i?P2():P())+' '+l).join('\n');add('psecho',echo);if(OB&&text.trim()){const h=el('pre','pscmd',echo);OB.appendChild(h)}
   if(text.trim()){t.hist.push(text);t.hi=t.hist.length}inp.value='';fit();
   try{const out=await execInput(text);t.show(out);if(opts&&opts.after)opts.after(text,out)}catch(e){add('pserr','ERROR:  '+e.message)}t.busy=false;fit()};
  inp.addEventListener('input',fit);
@@ -114,7 +115,7 @@ function Terminal(box,opts){const t={hist:[],hi:-1,tx:false,busy:false};
   if(e.key==='ArrowUp'&&!inp.value.slice(0,inp.selectionStart).includes('\n')&&t.hist.length){e.preventDefault();t.hi=Math.max(0,t.hi-1);inp.value=t.hist[t.hi];fit()}
   if(e.key==='ArrowDown'&&!inp.value.slice(inp.selectionEnd).includes('\n')&&t.hist.length){e.preventDefault();t.hi=Math.min(t.hist.length,t.hi+1);inp.value=t.hist[t.hi]||'';fit()}
   if(e.key==='Tab'){e.preventDefault();inp.setRangeText('  ',inp.selectionStart,inp.selectionEnd,'end')}
-  if(e.key==='l'&&e.ctrlKey){e.preventDefault();log.innerHTML=''}});
+  if(e.key==='l'&&e.ctrlKey){e.preventDefault();log.innerHTML='';if(OB)OB.innerHTML=''}});
  fit();return t}
 
 /* ---------- overzicht oefeningen ---------- */
@@ -142,15 +143,16 @@ async function task(){const t=cur(),w=$('v-sql');w.innerHTML='';Object.assign(R,
  const p=el('div','prog'),ps=el('span');ps.style.width=(100*R.i/R.list.length)+'%';p.appendChild(ps);c.appendChild(p);
  c.appendChild(el('h2','ctitle',t.t));const q=el('p','cq');q.appendChild(fmt(t.q));c.appendChild(q);
  const how=el('p','tnote');how.appendChild(fmt(t.check?'Voer je commando\'s uit in de terminal (eindig met `;` en Enter). Dien daarna in met `Ctrl+Enter`: alles wat je uitvoerde, wordt gecontroleerd.':'Test je query in de terminal (eindig met `;` en Enter). Dien in met `Ctrl+Enter`: je laatst uitgevoerde query wordt gecontroleerd.'));c.appendChild(how);
+ const tw=el('div','pswin');const th=el('div','pvbar');th.append(el('span','pvdots'),el('span','pvtitle','psql · Data Essentials'));const tb=el('div','psbox');tw.append(th,tb);c.appendChild(tw);
  const fb=el('div','cfb');fb.id='q-fb';c.appendChild(fb);const a=el('div','acts');a.id='q-acts';c.appendChild(a);w.appendChild(c);acts();
- const sd=$('side');sd.innerHTML='';const head=el('div','pvbar');head.append(el('span','pvdots'),el('span','pvtitle','psql · Data Essentials'));const tb=el('div','psbox');sd.append(head,tb);
- T=Terminal(tb,{submit:()=>submit(),after:(text,out)=>{out.forEach(o=>{if(!o.sql)return;if(/^\s*(SELECT|WITH|\()/i.test(o.sql))R.lastSel=o.sql;if(!o.err)R.ran.push(o.sql)})}});
- T.sys('psql (16) – HR-databank. Typ \\dt voor de tabellen, \\d employees voor een tabel.');
+ const sd=$('side');sd.innerHTML='';const head=el('div','pvbar');head.append(el('span','pvdots'),el('span','pvtitle','Resultaat'));const ob=el('div','psout-box');sd.append(head,ob);
+ T=Terminal(tb,{out:ob,submit:()=>submit(),after:(text,out)=>{out.forEach(o=>{if(!o.sql)return;if(/^\s*(SELECT|WITH|\()/i.test(o.sql))R.lastSel=o.sql;if(!o.err)R.ran.push(o.sql)})}});
+ T.note('psql (16) – HR-databank. Typ \\dt voor de tabellen, \\d employees voor een tabel.');T.sys('Hier verschijnt het resultaat van je commando\'s.');
  try{await reset(t.setup)}catch(e){T.sys('PostgreSQL kon niet laden: '+e.message)}setTimeout(()=>T.focus(),0)}
 function acts(){const a=$('q-acts');a.innerHTML='';if(R.ok||R.gaveUp){a.appendChild(btn('pri','Volgende',next));if(R.gaveUp)a.appendChild(btn('','Toch zelf nog proberen',()=>{R.gaveUp=false;acts();$('q-fb').innerHTML='';T.focus()}));return}
  a.appendChild(btn('pri','Indienen (Ctrl+Enter)',submit));
  if(R.tries>=1){a.appendChild(btn('','Verwacht resultaat',showExp));a.appendChild(btn(R.tries>=2?'warnb':'','Ik weet het niet: toon oplossing',giveUp))}
- a.appendChild(btn('','Database resetten',async()=>{await reset(cur().setup);R.ran=[];R.lastSel='';T.sys('De databank is teruggezet.');T.focus()}));
+ if(cur().check)a.appendChild(btn('','Database resetten',async()=>{await reset(cur().setup);R.ran=[];R.lastSel='';T.sys('De databank is teruggezet: alles wat je in deze opdracht uitvoerde, is ongedaan gemaakt.');T.focus()}));
  a.appendChild(btn('','Overslaan',()=>{R.res.push({t:cur(),ok:false,skip:true});next()}))}
 /* resultaten berekenen voor controle */
 async function results(stmts,t){await reset(t.setup);for(const s of stmts){try{await DB.exec(s,OPT)}catch(e){return {err:e.message}}}
@@ -206,10 +208,11 @@ function result(){C.running('done');T=null;$('stage').classList.remove('codemode
 async function pad(){R=null;C.running(false);$('exacts').hidden=true;$('stage').classList.add('codemode');const w=$('v-sql');w.innerHTML='';
  const c=el('div','card codecard');c.appendChild(el('h2','ctitle','SQL-venster'));
  const q=el('p','cq');q.appendChild(fmt('Een psql-terminal met de HR-databank, ook zonder internet. Typ je query, eindig met `;` en druk op Enter. Enter zonder `;` = nieuwe regel, ↑ = vorig commando, `\\dt` = tabellen, `\\d employees` = structuur, `\\! cls` of Ctrl+L = scherm leegmaken.'));c.appendChild(q);
+ const tw=el('div','pswin');const th=el('div','pvbar');th.append(el('span','pvdots'),el('span','pvtitle','psql · Data Essentials'));const box=el('div','psbox');tw.append(th,box);c.appendChild(tw);
  const a=el('div','acts');a.append(btn('','Database resetten',async()=>{await reset();T.sys('De databank is teruggezet naar de begintoestand.');tables();T.focus()}));c.appendChild(a);
  const tb=el('div','tablelist');tb.id='p-tables';c.appendChild(tb);w.appendChild(c);
- const sd=$('side');sd.innerHTML='';const head=el('div','pvbar');head.append(el('span','pvdots'),el('span','pvtitle','psql · Data Essentials'));const box=el('div','psbox tall');sd.append(head,box);
- T=Terminal(box,{after:()=>tables()});T.sys('psql (16)\nTyp \\dt voor de tabellen.');
+ const sd=$('side');sd.innerHTML='';const head=el('div','pvbar');head.append(el('span','pvdots'),el('span','pvtitle','Resultaat'));const ob=el('div','psout-box tall');sd.append(head,ob);
+ T=Terminal(box,{out:ob,after:()=>tables()});T.note('psql (16)\nTyp \\dt voor de tabellen.');T.sys('Hier verschijnt het resultaat van je commando\'s.');
  try{await boot();tables()}catch(e){T.sys('PostgreSQL kon niet laden: '+e.message)}setTimeout(()=>T.focus(),0)}
 async function tables(){const tb=$('p-tables');if(!tb||!DB)return;const r=await DB.exec("SELECT table_name, string_agg(column_name, ', ' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema='public' GROUP BY table_name ORDER BY 1",OPT);
  tb.innerHTML='';tb.appendChild(el('h3','unit','Tabellen'));r[0].rows.forEach(([t,cols])=>{const d=el('details','tbl');const s=el('summary');s.append(el('b',null,t));d.appendChild(s);d.appendChild(el('p','cols',cols));

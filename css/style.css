@@ -530,3 +530,16 @@ pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .psgut{white-space:pre;color:#fff;padding-right:6px;user-select:none;flex:none}
 .psin{flex:1;background:transparent;border:0;outline:0;color:#fff;font:inherit;resize:none;padding:0;margin:0;overflow:hidden;white-space:pre;caret-color:#fff;box-shadow:none!important;min-width:0}
 .codemode #side .pvbar{background:#1f1f1f;border-bottom-color:#333}.codemode #side .pvbar .pvtitle{color:#ccc}
+
+/* v22: zwarte terminal links, resultaat rechts */
+.psbox{background:#0c0c0c;color:#e6e6e6;height:auto;min-height:220px;max-height:46vh;border-radius:0 0 12px 12px}
+.pswin{border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;margin:6px 0 4px}
+.pswin .pvbar{background:#1f1f1f;border-bottom:1px solid #333;display:flex;align-items:center;gap:6px;padding:8px 10px}.pswin .pvtitle{color:#ccc;font-size:12.5px}
+.psbox .pssum{color:#8fd18f;margin:-2px 0 8px}.psbox .pserr{color:#ff8080}
+.psout-box{background:#0c0c0c;color:#e6e6e6;font:13.5px/1.45 Consolas,"Cascadia Mono","Lucida Console",ui-monospace,monospace;padding:10px 12px;height:min(72vh,680px);overflow:auto}
+.psout-box.tall{height:min(78vh,740px)}
+.psout-box pre{margin:0 0 6px;white-space:pre;font:inherit}
+.psout-box .pscmd{color:#7d7d7d;margin-top:10px;border-top:1px dashed #333;padding-top:8px}
+.psout-box .pscmd:first-child{border-top:0;margin-top:0;padding-top:0}
+.psout-box .pserr{color:#ff8080}.psout-box .pshint{color:#ffd479;white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:13px;margin-bottom:10px}
+.psout-box .pssys,.psout-box .psmsg{color:#8a8a8a;white-space:pre-wrap}
