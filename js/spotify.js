@@ -55,7 +55,7 @@ function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appe
 /* losse speler rechtsboven, onder de kopbalk; blijft bovenaan als je scrolt */
 /* De speler-widget. Waar hij staat (kopbalk / zwevend / slepen) regelt js/dock.js, net als bij de timer.
    Klein: vorige · hoes · volgende (tik op de hoes = pauze/afspelen).
-   Groot: pauze · vorige · HOES · volgende · herhalen, met titel en artiest eronder. */
+   Groot: pauze · vorige · HOES · volgende · herhalen (titel en artiest als tooltip op de hoes). */
 const SSM='dse-spmini-small';
 function mini(){let m=$('spmini');if(!m){m=el('div','dw spmini');m.id='spmini';m.dataset.order='2';m.hidden=true;m.setAttribute('role','group');m.setAttribute('aria-label','Spotify');document.body.appendChild(m);if(window.DSE_DOCK)DSE_DOCK.register(m)}return m}
 function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);
@@ -67,7 +67,7 @@ function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);
 function cover(it){const im=(it.album&&it.album.images)||it.images||[];return (im[1]||im[0]||{}).url||''}
 function build(sm){const it=P.item,play=!!P.is_playing,rs=P.repeat_state||'off',url=cover(it);
  const btn=(ic,label,fn,cls)=>{const x=el('button','sp-b'+(cls?' '+cls:''));x.type='button';x.innerHTML=svg(ic);x.title=label;x.setAttribute('aria-label',label);x.onclick=e=>{e.stopPropagation();fn()};return x};
- const cv=el('div','sp-cover'+(play?'':' paused'));cv.setAttribute('role','button');cv.tabIndex=0;cv.title=(play?'Pauze':'Afspelen')+' · '+it.name;cv.setAttribute('aria-label',play?'Pauze':'Afspelen');
+ const cv=el('div','sp-cover'+(play?'':' paused'));cv.setAttribute('role','button');cv.tabIndex=0;cv.title=(play?'Pauze':'Afspelen')+' · '+it.name+' · '+(it.artists||[]).map(a=>a.name).join(', ');cv.setAttribute('aria-label',play?'Pauze':'Afspelen');
  if(url){const i=el('img');i.src=url;i.alt='';i.draggable=false;cv.appendChild(i)}else cv.appendChild(el('span','sp-note','♪'));
  if(!play){const o=el('span','sp-ov');o.innerHTML=svg('play');cv.appendChild(o)}
  cv.onclick=()=>C.toggle();cv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();C.toggle()}};
@@ -75,8 +75,7 @@ function build(sm){const it=P.item,play=!!P.is_playing,rs=P.repeat_state||'off',
  if(sm){row.append(btn('prev','Vorige',C.prev),cv,btn('next','Volgende',C.next));return [row,size]}
  const rep=btn('repeat',rs==='track'?'Dit nummer herhalen (aan)':rs==='context'?'Herhalen (aan)':'Herhalen',C.repeat,rs!=='off'?'on':'');if(rs==='track')rep.appendChild(el('i','sp-one','1'));
  row.append(btn(play?'pause':'play',play?'Pauze':'Afspelen',C.toggle,'sp-play'),btn('prev','Vorige (of terug naar het begin)',C.prev),cv,btn('next','Volgende',C.next),rep);
- const tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));
- return [row,tx,size]}
+ return [row,size]}
 function panel(box){box.innerHTML='';box.appendChild(el('div','fp-lab','Muziek'));
  if(!get(TOK,null)){const w=el('div','sp-setup');
   if(clientId()){const c=el('button','btn sp-con',linked()?'Verbinden op dit toestel':'Verbinden met Spotify');c.type='button';c.onclick=connect;w.appendChild(c);
