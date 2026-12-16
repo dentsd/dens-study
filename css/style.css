@@ -519,3 +519,14 @@ pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .tablelist{margin-top:14px}.tablelist .tbl{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:6px}
 .tablelist summary{cursor:pointer;font-family:ui-monospace,Menlo,Consolas,monospace}.tablelist .cols{font-size:13px;color:var(--mute);margin:6px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
 .sqled{min-height:180px}
+/* ---------- psql-terminal (v21) ---------- */
+.psbox{background:#012456;color:#eeedf0;font:13.5px/1.45 Consolas,"Cascadia Mono","Lucida Console",ui-monospace,monospace;padding:10px 12px;height:min(72vh,660px);overflow:auto;cursor:text}
+.psbox.tall{height:min(78vh,720px)}
+.psbox pre{margin:0 0 6px;white-space:pre;font:inherit}
+.psbox .psecho{color:#fff;margin-top:6px}.psbox .psout{color:#e9e9e9}.psbox .pstag{color:#e9e9e9}
+.psbox .pserr{color:#ff8080}.psbox .pshint{color:#ffd479;white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:13px;margin-bottom:10px}
+.psbox .pssys,.psbox .psmsg{color:#9fb6d9;white-space:pre-wrap}
+.psline{display:flex;align-items:flex-start}
+.psgut{white-space:pre;color:#fff;padding-right:6px;user-select:none;flex:none}
+.psin{flex:1;background:transparent;border:0;outline:0;color:#fff;font:inherit;resize:none;padding:0;margin:0;overflow:hidden;white-space:pre;caret-color:#fff;box-shadow:none!important;min-width:0}
+.codemode #side .pvbar{background:#1f1f1f;border-bottom-color:#333}.codemode #side .pvbar .pvtitle{color:#ccc}
