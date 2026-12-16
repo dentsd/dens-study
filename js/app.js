@@ -266,13 +266,14 @@ function wnext(){W.cur=W.q.shift()||null;W.st=null;if(!W.cur){const f=W.done;W=n
 function wdraw(){const c=$('card');c.className='card';c.innerHTML='';const x=W.cur;
  lmeta(c,x,stepLabel(),'nog '+(W.q.length+1));c.appendChild(prompt(x));
  if(W.hint&&!W.st){const h=el('div','hint');h.append(el('span','hl','Hint'),hintOf(x.q,AB()?2:1));c.appendChild(h)}
- typeBox(c,W.st,x,wcheck,wnext,()=>{W.q=W.q.filter(y=>y!==x);markStep(x,L.step);save();stat();side();wnext()});
+ typeBox(c,W.st,x,wcheck,wnext,()=>{W.q=W.q.filter(y=>y!==x);markStep(x,L.step);save();stat();side();wnext()},
+  ()=>{const s=Object.assign({},stOf(x));delete s[L.step];S.st[x.id]=s;S.box[x.id]=Math.min(S.box[x.id]||0,1);W.q.splice(Math.min(3,W.q.length),0,x);save();stat();side();wnext()});
 }
 function wcheck(v){const x=W.cur,r=judge(v,x.q,selTerms(),strict(x));W.st={inp:v,ok:r.ok,other:r.other,near:r.near};
  if(r.ok)markStep(x,L.step);else{const s=Object.assign({},stOf(x));delete s[L.step];S.st[x.id]=s;S.box[x.id]=Math.min(S.box[x.id]||0,1);W.q.splice(Math.min(3,W.q.length),0,x)}
  save();stat();side();wdraw()}
 /* invoerveld + feedback, gedeeld door typen en examen */
-function typeBox(c,st,x,check,next,override){
+function typeBox(c,st,x,check,next,override,wrongIt){
  const wrap=el('div','win'),lab=el('label',null,AB()?'Waar staat deze afkorting voor?':'Welke term is dit?'),inp=el('input');lab.htmlFor='w-in';inp.id='w-in';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocapitalize','off');inp.setAttribute('autocorrect','off');wrap.append(lab,inp);c.appendChild(wrap);
  const a=el('div','acts');
  if(!st){a.appendChild(btn('pri','Controleer (Enter)',()=>check(inp.value.trim())));a.appendChild(btn('','Weet ik niet (Tab)',()=>check('')))}
@@ -285,7 +286,9 @@ function typeBox(c,st,x,check,next,override){
    else{if(st.near)fb.appendChild(fbLine(strict(x)?'Bijna, maar een commando moet exact kloppen.':'Bijna, maar bij een afkorting telt elke letter.'));const df=diffEl(st.inp,x.q);if(df)fb.appendChild(df)}}
   if(AB()&&x.d)fb.appendChild(fbLine(el('b',null,x.a+': '),x.d));
   c.appendChild(fb);a.appendChild(btn('pri','Volgende (Enter)',next));
-  if(!st.ok&&st.inp&&override)a.appendChild(btn('','Ik had het juist',override))}
+  if(!st.ok&&st.inp&&override)a.appendChild(btn('','Ik had het juist',override));
+  /* bijna-juist toch als fout tellen, bv. als je zelf vindt dat het niet goed genoeg was */
+  if(st.ok===1&&wrongIt)a.appendChild(btn('','Toch fout rekenen',wrongIt))}
  c.appendChild(a);
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();st?next():check(inp.value.trim())}});
  if(st){const n=a.querySelector('.pri');n&&n.focus({preventScroll:true})}else inp.focus({preventScroll:true});
@@ -348,7 +351,8 @@ function edraw(){const c=$('card');c.className='card';c.innerHTML='';const x=EX.
  const m=el('div','cmeta'),l=el('span');l.append(el('span','step exam','Examen'),' Vraag '+(EX.done+(EX.st?0:1))+' van '+EX.total);m.append(l,el('span','num',EX.right+' juist'));c.appendChild(m);
  const p=el('div','prog'),s=el('span');s.style.width=(100*EX.done/EX.total)+'%';p.appendChild(s);c.appendChild(p);
  c.appendChild(prompt(x));
- typeBox(c,EX.st,x,echeck,enext,()=>{EX.right++;EX.wrong=EX.wrong.filter(y=>y!==x);S.box[x.id]=Math.max(2,S.box[x.id]||0);save();stat();side();enext()});side()}
+ typeBox(c,EX.st,x,echeck,enext,()=>{EX.right++;EX.wrong=EX.wrong.filter(y=>y!==x);S.box[x.id]=Math.max(2,S.box[x.id]||0);save();stat();side();enext()},
+  ()=>{EX.right--;EX.wrong.push(x);EX.typed[x.id]=EX.st.inp;unmark(x);save();stat();side();enext()});side()}
 function echeck(v){const x=EX.cur,r=judge(v,x.q,selTerms(),strict(x));EX.st={inp:v,ok:r.ok,other:r.other,near:r.near};EX.done++;
  if(r.ok){EX.right++;S.box[x.id]=Math.max(2,S.box[x.id]||0)}else{EX.wrong.push(x);EX.typed[x.id]=v;unmark(x)}
  save();stat();edraw()}
