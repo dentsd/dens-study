@@ -714,3 +714,14 @@ header.top.sp-room.sp-sm .wrap{padding-bottom:62px}
 .fwid.small{min-width:180px}.spmini.small{min-width:180px}
 .dlg{z-index:60}
 .pinrow small{font-weight:400}.s-pin h3{font-weight:700}
+
+/* v37: zelfde vergroot-knop in timer en speler */
+.wsize{border:0;background:none;color:inherit;opacity:.55;cursor:pointer;width:24px;height:24px;padding:3px;display:grid;place-items:center;border-radius:7px;line-height:0}
+.wsize:hover{opacity:1;background:#ffffff14}.wsize svg{width:16px;height:16px}
+.fwid .fw-size.wsize{color:var(--ink)}.fwid.docked .fw-size.wsize{color:#fff}
+.fwid:not(.small) .fw-size.wsize,.spmini:not(.small) .sp-size{position:absolute;top:8px;right:8px;width:24px;height:24px}
+.fwid:not(.small){padding-right:38px}
+.fwid.small .fw-size.wsize,.spmini.small .sp-size{position:absolute;top:50%;right:8px;transform:translateY(-50%)}
+.fwid.small{padding-right:38px}
+.spmini.small{padding-right:38px}
+.fwid.small,.spmini.small{min-width:192px;box-sizing:border-box}

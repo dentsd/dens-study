@@ -58,7 +58,7 @@ function now(small){const it=P&&P.item;const w=el('div','sp-now');if(!it){w.appe
    Botst hij met de timer, dan schuift de speler netjes boven of onder de timer. */
 const SPOS='dse-spmini-pos',SSM='dse-spmini-small',GAP=10,EDGE=12;let dragging=false,mode='';
 function mini(){let m=$('spmini');if(!m){m=el('div','spmini');m.id='spmini';m.setAttribute('aria-label','Spotify');document.querySelector('header.top .wrap').appendChild(m);
-  addEventListener('scroll',spot,{passive:true});addEventListener('resize',spot);addEventListener('hashchange',()=>setTimeout(spot,0));addEventListener('dse-fw',()=>{if(mode==='float')spot()});drag(m)}return m}
+  addEventListener('scroll',spot,{passive:true});addEventListener('resize',spot);addEventListener('hashchange',()=>setTimeout(spot,0));drag(m)}return m}
 function homeRoom(){if(window.DSE_ROOM)DSE_ROOM()}
 function freePos(){return get(SPOS,null)}
 function setMode(m,next,anim){if(mode===next&&!anim){return}setTimeout(()=>dispatchEvent(new Event('dse-sp')),0);const from=m.getBoundingClientRect();mode=next;
@@ -66,20 +66,11 @@ function setMode(m,next,anim){if(mode===next&&!anim){return}setTimeout(()=>dispa
  if(next==='dock'){m.style.left=m.style.top=m.style.right=m.style.bottom=''}
  if(anim&&from.width){if(next==='float')floatPlace(m);const to=m.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;
   if(Math.abs(dx)+Math.abs(dy)>2){m.style.transition='none';m.style.transform='translate('+dx+'px,'+dy+'px)';m.offsetWidth;m.style.transition='transform .38s cubic-bezier(.2,.8,.2,1)';m.style.transform='';setTimeout(()=>{m.style.transition=''},420)}}}
-/* Zwevende plek. Komt de speler dicht bij de zwevende timer, dan klikt hij eraan vast:
-   zelfde breedte, uitgelijnd op dezelfde kant, 10 px erboven (of eronder als er boven geen plaats is). */
-const MAG=60;
-function floatPlace(m){m.style.width='';const p=freePos()||{h:'r',v:'t',x:18,y:EDGE};let r=m.getBoundingClientRect();
- let x=Math.max(8,Math.min(p.x,innerWidth-r.width-8)),y=Math.max(8,Math.min(p.y,innerHeight-r.height-8));
+/* zwevende plek: elk op zijn eigen plek, los van de timer */
+function floatPlace(m){m.style.width='';m.classList.remove('stuck');const p=freePos()||{h:'r',v:'t',x:18,y:EDGE},r=m.getBoundingClientRect();
+ const x=Math.max(8,Math.min(p.x,innerWidth-r.width-8));let y=Math.max(8,Math.min(p.y,innerHeight-r.height-8));
  if(window.DSE_CLEARTOP)y=DSE_CLEARTOP(x,y,r,p);
- let L=p.h==='l'?x:innerWidth-x-r.width,T=p.v==='t'?y:innerHeight-y-r.height;
- const fw=$('fwid');m.classList.remove('stuck');
- if(fw&&!fw.hidden&&!fw.classList.contains('docked')){const t=fw.getBoundingClientRect();
-  if(L<t.right+MAG&&L+r.width>t.left-MAG&&T<t.bottom+MAG&&T+r.height>t.top-MAG){
-   if(t.width>=r.width){m.style.width=t.width+'px';r=m.getBoundingClientRect()}
-   L=t.left+t.width/2>innerWidth/2?t.right-r.width:t.left;
-   const above=t.top-GAP-r.height,below=t.bottom+GAP;T=(T+r.height/2<t.top+t.height/2&&above>=8)||below+r.height>innerHeight-8?above:below;m.classList.add('stuck')}}
- m.style.right=m.style.bottom='auto';m.style.left=Math.round(L)+'px';m.style.top=Math.round(T)+'px'}
+ m.style.left=p.h==='l'?x+'px':'auto';m.style.right=p.h==='r'?x+'px':'auto';m.style.top=p.v==='t'?y+'px':'auto';m.style.bottom=p.v==='b'?y+'px':'auto'}
 function spot(){const m=$('spmini');if(!m||m.hidden||dragging)return;
  const nav=$('modes'),inSub=!!nav&&nav.offsetParent!==null&&nav.children.length>0;homeRoom(!inSub);
  /* bovenaan: altijd in de kopbalk. Zodra hij uit beeld zou schuiven, komt hij los en zweeft hij (op de plek waar jij hem het laatst neerzette). */
@@ -93,11 +84,11 @@ function drag(m){let sx,sy,ox,oy,moved=false,on=false;
  m.addEventListener('pointercancel',()=>{if(!on)return;on=false;dragging=false;m.classList.remove('drag');spot()});
  m.addEventListener('pointerup',()=>{if(!on)return;on=false;m.classList.remove('drag');if(!moved)return;dragging=false;
   const r=m.getBoundingClientRect(),h=r.left+r.width/2<innerWidth/2?'l':'r',v=r.top+r.height/2<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;
-  if(x<50)x=18;if(y<50)y=EDGE;put(SPOS,{h,v,x:Math.round(x),y:Math.round(y)});m.classList.add('snap');spot();setTimeout(()=>m.classList.remove('snap'),280);draw()})}
+  if(x<50)x=18;if(y<50)y=EDGE;put(SPOS,(window.DSE_SNAPNEXT&&DSE_SNAPNEXT(r,m))||{h,v,x:Math.round(x),y:Math.round(y)});m.classList.add('snap');spot();setTimeout(()=>m.classList.remove('snap'),280);draw()})}
 function dock(){put(SPOS,null);const m=$('spmini');if(m){mode='';m.style.left=m.style.top=m.style.right=m.style.bottom=''}draw()}
 function draw(){const box=$('fp-music');if(box&&!$('fpanel').hidden)panel(box);const fw=$('fw-music');if(fw){fw.hidden=true;fw.innerHTML=''}
  const on=!!get(TOK,null)&&!!(P&&P.item),m=mini();m.hidden=!on;if(!on){homeRoom(false);return}if(dragging)return;m.innerHTML='';const sm=!!get(SSM,false);m.classList.toggle('small',sm);m.append(bar(sm));
- const z=el('button','sp-size',sm?'⤢':'⤡');z.type='button';z.title=sm?'Groter':'Kleiner (alleen vorige, hoes en volgende)';z.setAttribute('aria-label',z.title);z.onclick=e=>{e.stopPropagation();put(SSM,!sm);draw()};m.appendChild(z);
+ const z=el('button','sp-size wsize');z.innerHTML=window.DSE_SIZEICON||'⤡';z.type='button';z.title=sm?'Groter':'Kleiner (alleen vorige, hoes en volgende)';z.setAttribute('aria-label',z.title);z.onclick=e=>{e.stopPropagation();put(SSM,!sm);draw()};m.appendChild(z);
  spot()}
 /* kaartje: [pauze] [vorige] [HOES] [volgende] [herhalen], met titel en artiest gecentreerd eronder */
 function bar(sm){const it=P.item,f=document.createDocumentFragment(),tx=el('div','sp-tx');tx.append(el('b',null,it.name),el('span',null,(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||''));

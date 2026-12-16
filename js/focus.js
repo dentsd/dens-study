@@ -177,6 +177,22 @@ function clearTop(x,y,r,p){const tr=document.querySelector('header.top .tr');if(
  const L=p.h==='l'?x:innerWidth-x-r.width,T=p.v==='t'?y:innerHeight-y-r.height;
  if(L<b.right+10&&L+r.width>b.left-10&&T<b.bottom+10){const nt=b.bottom+10;return p.v==='t'?nt:innerHeight-nt-r.height}return y}
 window.DSE_CLEARTOP=clearTop;
+/* Loslaten dicht bij de andere zwevende widget: netjes ernaast (links/rechts, verticaal gecentreerd)
+   of erboven/eronder (zelfde kant uitgelijnd), met 10 px ruimte. Daarna staan ze elk op hun eigen plek. */
+function snapNext(r,self){const other=[$('fwid'),$('spmini')].find(o=>o&&o!==self&&!o.hidden&&o.getClientRects().length&&!o.classList.contains('docked'));if(!other)return null;
+ const o=other.getBoundingClientRect(),N=60,G=10;if(!(r.left<o.right+N&&r.right>o.left-N&&r.top<o.bottom+N&&r.bottom>o.top-N))return null;
+ const dx=(r.left+r.width/2)-(o.left+o.width/2),dy=(r.top+r.height/2)-(o.top+o.height/2);let L,T;
+ if(Math.abs(dx)/(r.width+o.width)>Math.abs(dy)/(r.height+o.height)){L=dx>0?o.right+G:o.left-G-r.width;T=o.top+(o.height-r.height)/2;
+  if(L<8||L+r.width>innerWidth-8){L=dx>0?o.left-G-r.width:o.right+G}}
+ else{T=dy>0?o.bottom+G:o.top-G-r.height;L=o.left+o.width/2>innerWidth/2?o.right-r.width:o.left;
+  if(T<8||T+r.height>innerHeight-8){T=dy>0?o.top-G-r.height:o.bottom+G}}
+ L=Math.max(8,Math.min(L,innerWidth-r.width-8));T=Math.max(8,Math.min(T,innerHeight-r.height-8));
+ const h=L+r.width/2<innerWidth/2?'l':'r',v=T+r.height/2<innerHeight/2?'t':'b';
+ return {h,v,x:Math.round(h==='l'?L:innerWidth-L-r.width),y:Math.round(v==='t'?T:innerHeight-T-r.height)}}
+window.DSE_SNAPNEXT=snapNext;
+/* één en hetzelfde vergroot/verklein-icoon voor timer en speler */
+const SIZEICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>';
+window.DSE_SIZEICON=SIZEICON;setTimeout(()=>{const b=$('fw-size');if(b){b.innerHTML=SIZEICON;b.classList.add('wsize')}},0);
 /* Net als de Spotify-speler: bovenaan de pagina staat de timer in de kopbalk (links van de speler).
    Scroll je naar beneden, dan komt hij los en glijdt hij naar jouw plek; scroll je terug omhoog, dan schuift hij terug in de kopbalk. */
 let fwMode='';const EDGE=12;
@@ -233,6 +249,7 @@ function panel(){const R=rec();
  else{const left=Math.max(0,LEARN_MIN-manual().reduce((a,x)=>a+x.m,0));n.innerHTML='Nog <b>'+fmtH(left)+'</b> zelf gestarte focus, dan leert hij welke duur en pauze '+R.part[1].replace(/^s /,"'s ")+' het best werken voor jou.'}
  const g=garden(),today=dayKey(Date.now()),tm=g.items.filter(x=>x.ok&&dayKey(x.t)===today).reduce((n,x)=>n+x.m,0);
  if(window.DSE_SPOTIFY)DSE_SPOTIFY.panel();
+ const st=$('fp-start');st.textContent=F.phase==='idle'?'Start focus':'Klaar · geldt vanaf je volgende sessie';
  $('fp-today').textContent=tm?'Vandaag al '+fmtH(tm)+' gestudeerd.':'Vandaag nog niet gestudeerd.'}
 function openPanel(){const P=$('fpanel'),b=$('fbtn').getBoundingClientRect();const R=rec();if(R.learned&&F.cfg.recPart!==R.part[0]+dayKey(Date.now())){F.cfg.m=R.m;F.cfg.brkSel=null;F.cfg.recPart=R.part[0]+dayKey(Date.now());save()}P.hidden=false;panel();
  if(innerWidth>600){P.style.top=(b.bottom+10)+'px';P.style.right=Math.max(12,innerWidth-b.right-12)+'px'}else{P.style.top='';P.style.right=''}}
@@ -284,14 +301,14 @@ function drag(){const w=$('fwid');let sx,sy,ox,oy,moved=false,on=false;
   const r=w.getBoundingClientRect(),x=Math.min(Math.max(8,ox+dx),innerWidth-r.width-8),y=Math.min(Math.max(8,oy+dy),innerHeight-r.height-8);
   w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';w.style.bottom='auto'});
  w.addEventListener('pointerup',e=>{if(!on)return;on=false;fwDrag=false;w.classList.remove('drag');
-  if(moved){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const h=cx<innerWidth/2?'l':'r',v=cy<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;if(x<50)x=M;if(y<50)y=M;F.cfg.pos={h,v,x:Math.round(x),y:Math.round(y)};save();w.classList.add('snap');place();setTimeout(()=>w.classList.remove('snap'),260)}
+  if(moved){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const h=cx<innerWidth/2?'l':'r',v=cy<innerHeight/2?'t':'b';let x=h==='l'?r.left:innerWidth-r.right,y=v==='t'?r.top:innerHeight-r.bottom;if(x<50)x=M;if(y<50)y=M;F.cfg.pos=snapNext(r,w)||{h,v,x:Math.round(x),y:Math.round(y)};save();w.classList.add('snap');place();setTimeout(()=>w.classList.remove('snap'),260)}
   else if(F.cfg.small&&e.target.closest('.fw-art')){F.cfg.small=false;save();draw()}});
  addEventListener('resize',place);addEventListener('scroll',place,{passive:true});addEventListener('dse-sp',place);addEventListener('hashchange',()=>setTimeout(place,0));w.addEventListener('pointercancel',()=>{on=false;fwDrag=false;w.classList.remove('drag');place()})}
 
 /* ---------- koppelen ---------- */
 function wire(){
- $('fbtn').onclick=e=>{e.stopPropagation();if(F.phase==='idle'){$('fpanel').hidden?openPanel():closePanel()}else{F.cfg.small=!F.cfg.small;save();draw()}};
- $('fp-close').onclick=closePanel;$('fp-start').onclick=start;
+ $('fbtn').onclick=e=>{e.stopPropagation();$('fpanel').hidden?openPanel():closePanel()};
+ $('fp-close').onclick=closePanel;$('fp-start').onclick=()=>{if(F.phase==='idle')start();else closePanel()};
  $('fp-range').oninput=()=>{F.cfg.m=+$('fp-range').value;F.cfg.brkSel=null;save();panel()};
  $('fp-snd').onchange=()=>{F.cfg.sound=$('fp-snd').checked;save()};
  $('fp-garden').onclick=closePanel;
