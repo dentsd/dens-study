@@ -710,3 +710,33 @@ body.dw-pad main{padding-bottom:150px}
 .diff .good .dtx{color:var(--ink);font-weight:600}
 .diff .dx{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent);text-decoration:line-through;text-decoration-thickness:2px;border-radius:5px;padding:0 2px;font-weight:600}
 .diff .dm{color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent);border-radius:5px;padding:0 2px;font-weight:700}
+
+/* v51: Linux Essentials – terminal en nano */
+.lxwin{border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;background:#0c0c0c}
+.codemode #side .lxwin{border:0;border-radius:0}
+.lxwin .pvbar{background:#1f1f1f!important;border-bottom:1px solid #333!important}.lxwin .pvbar .pvtitle{color:#ccc!important;font-size:12.5px}
+.lxbox{position:relative;background:#0c0c0c;color:#e6e6e6;font:13.5px/1.45 "Ubuntu Mono",Consolas,"Cascadia Mono","Lucida Console",ui-monospace,monospace;padding:10px 12px;height:min(72vh,680px);overflow:auto;cursor:text}
+.lxwin.tall .lxbox{height:min(66vh,640px)}
+.lxscr{white-space:pre-wrap;word-break:break-word}
+.lxscr span{white-space:pre-wrap}
+.lx-err{color:#ff8a80}.lx-note{color:#8a8a8a;font-family:Inter,system-ui,sans-serif;font-size:12.5px;display:block;margin:2px 0 6px}
+.lx-u{color:#8ae234;font-weight:700}.lx-p{color:#729fcf;font-weight:700}
+.lxline{display:flex;align-items:baseline;white-space:pre}
+.lxpr{white-space:pre;flex:none}
+.lxin{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit;padding:0;margin:0;caret-color:#e6e6e6}
+.lxin:disabled{opacity:0}
+.lxbox.innano>.lxscr,.lxbox.innano>.lxline{display:none}
+.nano{display:flex;flex-direction:column;height:100%;min-height:340px;color:#e6e6e6}
+.nano-h{display:flex;justify-content:space-between;gap:10px;background:#e6e6e6;color:#0c0c0c;padding:0 6px;white-space:pre}
+.nano-f{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.nano-t{flex:1;min-height:260px;background:transparent;color:#e6e6e6;border:0;outline:0;resize:none;font:inherit;padding:6px 2px;white-space:pre;overflow:auto;tab-size:8;caret-color:#fff}
+.nano-s{min-height:1.45em;text-align:center}.nano-s:not(:empty){color:#0c0c0c;background:#e6e6e6;justify-self:center;align-self:center;padding:0 8px}
+.nano-ask{display:flex;background:#e6e6e6;color:#0c0c0c;padding:0 6px}.nano-ask input{flex:1;background:transparent;border:0;outline:0;font:inherit;color:#0c0c0c}
+.nano-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 12px;font-size:12.5px;padding-top:4px}
+.nano-k b{background:#e6e6e6;color:#0c0c0c;font-weight:400;padding:0 2px;margin-right:4px}
+.lxshell .cq{margin-bottom:10px}.lxshell .acts{margin-top:10px}
+.lxtip{cursor:pointer;margin:0 0 8px!important}.lxtip:hover code{border-color:var(--acc)}
+.lxcard .cq p{margin:0 0 8px}
+.nano-t,.nano-t:focus{border:0!important;box-shadow:none!important;outline:0!important}
+.lxbox .lxin,.lxbox .lxin:focus{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important;border-radius:0!important;padding:0!important;min-height:0!important;height:auto!important;width:auto}
+.lxcard .cq code.ic,.lxshell .cq code.ic{white-space:normal;word-break:break-word;display:inline}.lxcard,.lxshell{min-width:0;overflow-wrap:anywhere}

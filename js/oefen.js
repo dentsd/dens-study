@@ -64,11 +64,11 @@ function overview(){R=null;C.running(false);const w=$('v-ex');w.innerHTML='';con
  const mk=Object.keys(s.ex.quiz),lk=s.ex.labs.map(L=>'lab:'+L.id),all=mk.concat(lk);
  const toggleAll=(keys,label)=>{const on=keys.every(k=>cur.includes(k));const a=el('button','chip all',on?label+' uit':label);a.type='button';a.setAttribute('aria-pressed',String(on));a.onclick=()=>setSel(on?cur.filter(k=>!keys.includes(k)):cur.concat(keys.filter(k=>!cur.includes(k))));return a};
  const chip=(k,label,info)=>{const b=el('button','chip');b.type='button';b.setAttribute('aria-pressed',String(cur.includes(k)));b.append(el('span','ck',cur.includes(k)?'✓':''),label);if(info)b.appendChild(el('span','cn',info));b.onclick=()=>setSel(cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k));return b};
- const pk=el('section','pick');const ph=el('div','pickhead');ph.append(el('h2',null,L_('pick',isCisco()?'Kies je modules':'Kies je hoofdstukken')));const pa=el('span');pa.appendChild(toggleAll(all,'Alles'));ph.appendChild(pa);
+ const pk=el('section','pick');const ph=el('div','pickhead');ph.append(el('h2',null,L_('pick',isCisco()?'Kies je modules':'Kies je '+L_('groupTitle','hoofdstukken').toLowerCase())));const pa=el('span');pa.appendChild(toggleAll(all,'Alles'));ph.appendChild(pa);
  const nq=cur.filter(k=>mk.includes(k)).reduce((n,k)=>n+s.ex.quiz[k].length+(GEN[k]?5:0),0),nl=cur.filter(k=>lk.includes(k)).length;
  ph.appendChild(el('span','tnote',cur.length?nq+' vragen'+(nl?' · '+nl+(nl===1?' lab':' labs'):''):''));pk.appendChild(ph);
  const box=el('div','chips grouped');
- [[L_('groupTitle',isCisco()?'Modules':'Hoofdstukken'),mk,k=>chip(k,isCisco()?mnum(k).replace('Module ','M')+' · '+mname(k):mname(k),E.q[k]?E.q[k].b+'%':'')],[L_('labTitle','Packet Tracer-labs'),lk,k=>{const L=s.ex.labs.find(x=>'lab:'+x.id===k);return chip(k,L.t,E.lab[L.id]?E.lab[L.id].b+'%':'')}]].forEach(([name,keys,mkChip])=>{
+ [[L_('groupTitle',isCisco()?'Modules':'Hoofdstukken'),mk,k=>chip(k,isCisco()?mnum(k).replace('Module ','M')+' · '+mname(k):mname(k),E.q[k]?E.q[k].b+'%':'')],[L_('labTitle','Packet Tracer-labs'),lk,k=>{const L=s.ex.labs.find(x=>'lab:'+x.id===k);return chip(k,L.t,E.lab[L.id]?E.lab[L.id].b+'%':'')}]].forEach(([name,keys,mkChip])=>{if(!keys.length)return;
   const g=el('div','cgroup'),h=el('div','cghead');h.append(el('h3',null,name),toggleAll(keys,'Alle '+name.toLowerCase()));g.appendChild(h);const r=el('div','chips');keys.forEach(k=>r.appendChild(mkChip(k)));g.appendChild(r);box.appendChild(g)});
  pk.appendChild(box);w.appendChild(pk);
  // lijst van de gekozen modules en labs
@@ -90,8 +90,8 @@ function actions(cur,mk,lk){const a=$('exacts');a.innerHTML='';const hasM=cur.so
  a.append(st,exb,gear,pop)}
 function sideOverview(){const s=$('side');s.innerHTML='';const E=ex(),sub=C.sub(),pass=sub.ex.pass;s.appendChild(el('h2',null,'Voortgang'));
  const ks=Object.keys(sub.ex.quiz),ok=ks.filter(k=>E.q[k]&&E.q[k].b>=pass);
- s.appendChild(C.barRow(isCisco()?'Modules geslaagd':'Hoofdstukken geslaagd',ok.length,ks.length));
- const ls=sub.ex.labs,lok=ls.filter(L=>E.lab[L.id]&&E.lab[L.id].b>=pass);s.appendChild(C.barRow('Labs geslaagd',lok.length,ls.length));
+ s.appendChild(C.barRow(isCisco()?'Modules geslaagd':L_('groupTitle','Hoofdstukken')+' geslaagd',ok.length,ks.length));
+ const ls=sub.ex.labs,lok=ls.filter(L=>E.lab[L.id]&&E.lab[L.id].b>=pass);if(ls.length)s.appendChild(C.barRow('Labs geslaagd',lok.length,ls.length));
  if(E.f.length){s.appendChild(el('h3','exh3','Laatste examens'));const h=el('div','exhist');E.f.slice(-4).reverse().forEach(r=>{const d=el('div','exh '+(r.p>=pass?'ok':'no'));d.append(el('b',null,r.p+'%'),el('span',null,r.r+'/'+r.n+' · '+new Date(r.t).toLocaleDateString('nl-BE',{day:'numeric',month:'short'})));h.appendChild(d)});s.appendChild(h)}
  const weak=ks.filter(k=>E.q[k]&&E.q[k].b<pass);if(weak.length)s.appendChild(el('p',null,'Nog oefenen: '+weak.map(k=>k).join(', ')+'.'));
  s.appendChild(el('p','keyhint','Geslaagd vanaf '+pass+'%.'))}
