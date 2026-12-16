@@ -502,3 +502,20 @@ code.ic,.cq code,.fmsg code,.checks code{display:inline-block;white-space:nowrap
 pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .opt pre.qcode{margin:0;font-size:13px;flex:1}
 .pvtitle{font-size:12.5px;color:var(--mute);margin-right:4px}
+/* ---------- SQL (v20) ---------- */
+.rbox{padding:10px 12px;max-height:min(72vh,680px);overflow:auto;background:var(--card)}
+.rtable{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:56vh}
+.rtable table{border-collapse:collapse;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;width:max-content;min-width:100%}
+.rtable th{position:sticky;top:0;background:color-mix(in srgb,var(--ink) 10%,var(--card));text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-weight:700}
+.rtable td{padding:4px 10px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);white-space:nowrap}
+.rtable td.num{text-align:right;font-variant-numeric:tabular-nums}.rtable td.nul{color:var(--mute);font-style:italic}
+.rtable tbody tr:nth-child(even){background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.rcount,.rmsg{font-size:12.5px;color:var(--mute);margin:6px 2px 12px}.rmsg{color:var(--ok);font-weight:600}
+.rtitle{margin:6px 0 6px;font:700 14px "Inter Tight",sans-serif}
+.sqlerr{border:1px solid color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 10%,var(--card));border-radius:10px;padding:10px 12px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;margin-bottom:10px}
+.sqlerr b{color:var(--bad)}.sqlerr p{font-family:Inter,sans-serif;margin:6px 0 0;font-size:14px}
+.sqlstatus{margin:10px 12px 0;font-size:13px;color:var(--acc)}
+.afterchk{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.tablelist{margin-top:14px}.tablelist .tbl{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:6px}
+.tablelist summary{cursor:pointer;font-family:ui-monospace,Menlo,Consolas,monospace}.tablelist .cols{font-size:13px;color:var(--mute);margin:6px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
+.sqled{min-height:180px}
