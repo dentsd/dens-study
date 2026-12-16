@@ -173,7 +173,7 @@ const M=18,SNAP=70;
 function corner(){const p=F.cfg.pos;return p&&p.h?Object.assign({x:M,y:M},p):{h:'r',v:'b',x:M,y:M}}
 function place(){const w=$('fwid');if(w.hidden)return;const p=corner(),r=w.getBoundingClientRect();
  const x=Math.max(8,Math.min(p.x,innerWidth-r.width-8)),y=Math.max(8,Math.min(p.y,innerHeight-r.height-8));
- w.style.left=p.h==='l'?x+'px':'auto';w.style.right=p.h==='r'?x+'px':'auto';w.style.top=p.v==='t'?y+'px':'auto';w.style.bottom=p.v==='b'?y+'px':'auto'}
+ w.style.left=p.h==='l'?x+'px':'auto';w.style.right=p.h==='r'?x+'px':'auto';w.style.top=p.v==='t'?y+'px':'auto';w.style.bottom=p.v==='b'?y+'px':'auto';dispatchEvent(new Event('dse-fw'))}
 function widget(){const w=$('fwid');if(!w)return;const show=F.phase!=='idle';w.hidden=!show;document.body.classList.toggle('has-fw',show&&corner().v==='b'&&corner().y<120);document.body.classList.toggle('fw-small',show&&!!F.cfg.small);if(!show)return;
  const small=!!F.cfg.small;w.classList.toggle('small',small);w.classList.toggle('brk',F.phase==='break');w.classList.toggle('idle',!!F.idle);
  const om=open()?elapsed()/60000:F.m,T=tierOf(om),p=F.phase==='focus'?prog():1,key=[F.phase,T.id,Math.round(p*200),small,F.seed].join();

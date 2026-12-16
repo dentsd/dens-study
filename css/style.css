@@ -641,3 +641,34 @@ pre.qcode{font-size:14px;margin:10px 0;white-space:pre}
 .spmini .sp-mid{width:44px;height:44px;border-radius:8px;overflow:hidden;flex:none;margin:0 6px;background:#ffffff22;display:grid;place-items:center;font-size:18px;box-shadow:0 4px 14px -4px #0008}
 .spmini .sp-mid img{width:100%;height:100%;object-fit:cover;display:block}
 .spmini .sp-b.sp-play{width:32px;min-height:32px;margin:0 4px 0 0}
+
+/* v30: Spotify-kaartje */
+.spmini,.spmini.low,.spmini.float{height:auto}
+.spmini{position:absolute;right:0;bottom:10px;z-index:14;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:236px;max-width:none;padding:10px 10px 9px;border-radius:20px;
+ background:linear-gradient(180deg,#ffffff1f,#ffffff0d);border:1px solid #ffffff2b;color:#fff;backdrop-filter:blur(10px);box-shadow:0 10px 30px -16px #0009;touch-action:none;cursor:grab;user-select:none}
+.spmini.float{position:fixed;bottom:auto;background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--ink);border-color:var(--line);box-shadow:0 18px 40px -18px #000c}
+.spmini.drag{cursor:grabbing;box-shadow:0 30px 60px -18px #000e}
+.spmini.snap{transition:left .25s ease,right .25s ease,top .25s ease,bottom .25s ease}
+.spmini .sp-ctl{display:flex;justify-content:space-between;align-items:center;gap:0;margin:0}
+.spmini .sp-mid{width:64px;height:64px;margin:0;border-radius:12px;box-shadow:0 8px 20px -8px #000b;background:#ffffff22;font-size:22px}
+.spmini .sp-b{width:30px;min-height:30px}
+.spmini .sp-b.sp-play{width:34px;min-height:34px;margin:0;border-radius:50%}
+.spmini .sp-tx{text-align:center;flex:none;padding:0 4px}
+.spmini .sp-tx b,.spmini .sp-tx span{max-width:100%;margin:0 auto}
+.spmini .sp-tx b{font-size:13px}.spmini .sp-tx span{font-size:11.5px;opacity:.7;color:inherit}
+.spmini.float .sp-tx span{color:var(--mute);opacity:1}
+.sp-dock{position:absolute;top:4px;right:6px;border:0;background:none;color:inherit;opacity:.5;cursor:pointer;font-size:13px;padding:2px}
+.sp-dock:hover{opacity:1}
+header.top.sp-room .wrap{padding-bottom:118px}
+@media(max-width:900px){.spmini{display:none}header.top.sp-room .wrap{padding-bottom:0}}
+/* v30: grote timer netjes: [boom] [tijd + knoppen] [⤡] */
+.fwid:not(.small){gap:14px;padding:12px 10px 12px 12px;border-radius:20px;align-items:center}
+.fwid:not(.small) .fw-art{width:72px;height:72px}
+.fwid:not(.small) .fw-tree{inset:7px}
+.fwid:not(.small) .fw-info{padding:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fwid:not(.small) .fw-time{font-size:26px;line-height:1}
+.fwid:not(.small) .fw-lab{margin:0}
+.fwid:not(.small) .fw-acts{gap:6px}
+.fwid:not(.small) .fw-acts .btn{min-height:28px;padding:2px 11px;font-size:12.5px;border-radius:999px}
+.fwid:not(.small) .fw-size{position:static;align-self:flex-start;transform:none;width:26px;height:26px;display:grid;place-items:center;opacity:.55;border-radius:8px}
+.fwid:not(.small) .fw-size:hover{opacity:1}
